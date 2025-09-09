@@ -86,11 +86,15 @@ public class GameController {
 
                 lastTime = now;
 
+                long sleepTime = (long)((lastTime - System.nanoTime() + nsPerUpdate)/1_000_000);
                 // 控制循环速度
-                try {
-                    Thread.sleep(16);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
+                if (sleepTime > 0) {
+                    try {
+                        Thread.sleep(sleepTime);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
                 }
             }
         }).start();

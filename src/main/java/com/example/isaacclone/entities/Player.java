@@ -5,6 +5,8 @@ import javafx.scene.paint.Color;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
 
+import java.util.Random;
+
 public class Player extends Entity {
     private int health;
     private int maxHealth;
@@ -73,56 +75,37 @@ public class Player extends Entity {
         y += moveY;
     }
 
+    public Random rand = new Random();
     private void handleShooting(InputHandler input, double delta) {
-        // 检查是否可以射击（冷却时间结束）
-        if (fireCooldown > 0) {
-            return;
-        }
+        // 检查是否可以射击（冷却时间结束且按下射击键）
 
-        // 计算射击方向（支持八方向）
-        double dirX = 0;
-        double dirY = 0;
-
-        if (input.isKeyPressed(InputHandler.Key.SHOOT_UP)) {
-            dirY = -1;
-        }
-        if (input.isKeyPressed(InputHandler.Key.SHOOT_DOWN)) {
-            dirY = 1;
-        }
-        if (input.isKeyPressed(InputHandler.Key.SHOOT_LEFT)) {
-            dirX = -1;
-        }
-        if (input.isKeyPressed(InputHandler.Key.SHOOT_RIGHT)) {
-            dirX = 1;
-        }
-
-        // 如果有射击方向输入
-        if (dirX != 0 || dirY != 0) {
-            // 归一化对角线方向
-            if (dirX != 0 && dirY != 0) {
-                double normalized = 1 / Math.sqrt(2);
-                dirX *= normalized;
-                dirY *= normalized;
+        if (fireCooldown <= 0)
+        {
+            double randAngle = rand.nextDouble()*30.0-15.0;
+            if(input.isKeyPressed(InputHandler.Key.SHOOT_RIGHT))
+            {
+                // 创建子弹（暂时向右侧发射击）TODO:修改发射子弹逻辑
+                Bullet bullet = new Bullet(x + width, y + height/2 - 2, 10, 4, damage, 5, randAngle);
+                EntityManager.getInstance().addEntity(bullet);
             }
-
-            // 计算子弹初始位置（从玩家中心发出）
-            double bulletX = x + width / 2 - 2; // 子弹宽度的一半偏移
-            double bulletY = y + height / 2 - 2; // 子弹高度的一半偏移
-
-            // 创建子弹（使用方向向量构造函数）
-            Bullet bullet = new Bullet(
-                    bulletX, bulletY,
-                    10, 4,
-                    damage, tearSpeed,
-                    dirX, dirY
-            );
-
-            // 根据射程计算子弹最大生命周期（帧率60fps时的近似值）
-            int maxLifetime = (int)(tearRange / (tearSpeed * (60/1000.0)));
-            bullet.setMaxLifetime(maxLifetime);
-
-            EntityManager.getInstance().addEntity(bullet);
-
+            else if(input.isKeyPressed(InputHandler.Key.SHOOT_LEFT))
+            {
+                randAngle += 180.0;
+                Bullet bullet = new Bullet(x - width, y + height/2 - 2, 10, 4, damage, 5, randAngle);
+                EntityManager.getInstance().addEntity(bullet);
+            }
+            else if(input.isKeyPressed(InputHandler.Key.SHOOT_UP))
+            {
+                randAngle += 270.0;
+                Bullet bullet = new Bullet(x + width/2, y - height, 10, 4, damage, 5, randAngle);
+                EntityManager.getInstance().addEntity(bullet);
+            }
+            else if(input.isKeyPressed(InputHandler.Key.SHOOT_DOWN))
+            {
+                randAngle += 90.0;
+                Bullet bullet = new Bullet(x + width/2, y + height, 10, 4, damage, 5, randAngle);
+                EntityManager.getInstance().addEntity(bullet);
+            }
             // 重置冷却时间
             fireCooldown = fireRate;
         }
@@ -146,7 +129,8 @@ public class Player extends Entity {
         health = Math.max(0, health - amount);
         if (health <= 0) {
             setAlive(false);
-            System.out.println("GameOver");
+            System.out.println("GameOver, press R to restart");
+            //TODO 添加素材
         }
     }
 

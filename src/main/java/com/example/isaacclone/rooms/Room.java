@@ -1,5 +1,6 @@
 package com.example.isaacclone.rooms;
 
+import com.example.isaacclone.GameController;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import com.example.isaacclone.entities.Enemy;
@@ -30,21 +31,6 @@ public class Room {
     // 门的位置
     public enum DoorPosition {
         TOP, BOTTOM, LEFT, RIGHT
-    }
-
-    // 门类
-    public static class Door {
-        private DoorPosition position;
-        private boolean isOpen;
-
-        public Door(DoorPosition position) {
-            this.position = position;
-            this.isOpen = false; // 初始关闭，清理房间后打开
-        }
-
-        public DoorPosition getPosition() { return position; }
-        public boolean isOpen() { return isOpen; }
-        public void open() { isOpen = true; }
     }
 
     public Room(int roomNumber, RoomType type, int left, int right, int top, int bottom) {
@@ -183,34 +169,48 @@ public class Room {
             int doorWidth = 40;
             int doorHeight = 10;
 
-            switch (door.position) {
+            switch (door.getPosition()) {
                 case TOP:
                     int topDoorX = (leftWall + rightWall - doorWidth) / 2;
-                    gc.fillRect(topDoorX, topWall - doorHeight/2, doorWidth, doorHeight);
+                    door.setX(topDoorX);
+                    door.setY(topWall - doorHeight/2);
+                    door.setWidth(doorWidth);
+                    door.setHeight(doorHeight);
                     break;
                 case BOTTOM:
                     int bottomDoorX = (leftWall + rightWall - doorWidth) / 2;
-                    gc.fillRect(bottomDoorX, bottomWall - doorHeight/2, doorWidth, doorHeight);
+                    door.setX(bottomDoorX);
+                    door.setY(bottomWall - doorHeight/2);
+                    door.setWidth(doorWidth);
+                    door.setHeight(doorHeight);
                     break;
                 case LEFT:
                     int leftDoorY = (topWall + bottomWall - doorWidth) / 2;
-                    gc.fillRect(leftWall - doorHeight/2, leftDoorY, doorHeight, doorWidth);
+                    door.setX(leftWall - doorHeight/2);
+                    door.setY(leftDoorY);
+                    door.setWidth(doorHeight);
+                    door.setHeight(doorWidth);
                     break;
                 case RIGHT:
                     int rightDoorY = (topWall + bottomWall - doorWidth) / 2;
-                    gc.fillRect(rightWall - doorHeight/2, rightDoorY, doorHeight, doorWidth);
+                    door.setX(rightWall - doorHeight/2);
+                    door.setY(rightDoorY);
+                    door.setWidth(doorHeight);
+                    door.setHeight(doorWidth);
                     break;
             }
+
+            gc.fillRect(door.getX(), door.getY(), door.getWidth(), door.getHeight());
 
             // 如果门是关闭的，绘制门板
             if (!door.isOpen()) {
                 gc.setFill(Color.rgb(100, 60, 30));
-                switch (door.position) {
+                switch (door.getPosition()) {
                     case TOP:
                     case BOTTOM:
                         gc.fillRect(
                                 (leftWall + rightWall - doorWidth/2) / 2,
-                                door.position == DoorPosition.TOP ? topWall - doorHeight/2 : bottomWall - doorHeight/2,
+                                door.getPosition() == DoorPosition.TOP ? topWall - doorHeight/2 : bottomWall - doorHeight/2,
                                 doorWidth/2,
                                 doorHeight
                         );
@@ -218,7 +218,7 @@ public class Room {
                     case LEFT:
                     case RIGHT:
                         gc.fillRect(
-                                door.position == DoorPosition.LEFT ? leftWall - doorHeight/2 : rightWall - doorHeight/2,
+                                door.getPosition() == DoorPosition.LEFT ? leftWall - doorHeight/2 : rightWall - doorHeight/2,
                                 (topWall + bottomWall - doorWidth/2) / 2,
                                 doorHeight,
                                 doorWidth/2
@@ -239,4 +239,5 @@ public class Room {
     public int getRoomNumber() { return roomNumber; }
     public int getTotalEnemies() { return totalEnemies; }
     public List<Door> getDoors() { return doors; }
+
 }

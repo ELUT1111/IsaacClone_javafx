@@ -10,7 +10,7 @@ public class InputHandler {
     public enum Key {
         UP, DOWN, LEFT, RIGHT,
         SHOOT_UP, SHOOT_DOWN, SHOOT_LEFT, SHOOT_RIGHT, // 射击方向键
-        NEXT_ROOM, PAUSE
+        NEXT_ROOM, PAUSE, RESTART
     }
 
     // 按键状态映射（是否按下）
@@ -34,13 +34,14 @@ public class InputHandler {
         keyMap.put(Key.LEFT, KeyCode.A);
         keyMap.put(Key.RIGHT, KeyCode.D);
         // 射击方向键（小键盘）
-        keyMap.put(Key.SHOOT_UP, KeyCode.NUMPAD8);
-        keyMap.put(Key.SHOOT_DOWN, KeyCode.NUMPAD2);
-        keyMap.put(Key.SHOOT_LEFT, KeyCode.NUMPAD4);
-        keyMap.put(Key.SHOOT_RIGHT, KeyCode.NUMPAD6);
+        keyMap.put(Key.SHOOT_UP, KeyCode.UP);
+        keyMap.put(Key.SHOOT_DOWN, KeyCode.DOWN);
+        keyMap.put(Key.SHOOT_LEFT, KeyCode.LEFT);
+        keyMap.put(Key.SHOOT_RIGHT, KeyCode.RIGHT);
         // 其他功能键
         keyMap.put(Key.NEXT_ROOM, KeyCode.E);
         keyMap.put(Key.PAUSE, KeyCode.ESCAPE);
+        keyMap.put(Key.RESTART, KeyCode.R);
     }
 
     // 处理按键按下事件

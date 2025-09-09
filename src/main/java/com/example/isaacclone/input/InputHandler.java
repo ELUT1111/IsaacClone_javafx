@@ -6,10 +6,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class InputHandler {
-    // 定义游戏中使用的按键
-    //TODO:修改发射为通过小键盘方向键控制
+    // 定义游戏中使用的按键（新增射击方向键）
     public enum Key {
-        UP, DOWN, LEFT, RIGHT, SHOOT, NEXT_ROOM, PAUSE
+        UP, DOWN, LEFT, RIGHT,
+        SHOOT_UP, SHOOT_DOWN, SHOOT_LEFT, SHOOT_RIGHT, // 射击方向键
+        NEXT_ROOM, PAUSE
     }
 
     // 按键状态映射（是否按下）
@@ -25,17 +26,21 @@ public class InputHandler {
             keyStates.put(key, false);
         }
 
-        // 初始化默认键位映射
+        // 初始化默认键位映射（小键盘控制射击方向）
         keyMap = new HashMap<>();
+        // 移动键（WASD）
         keyMap.put(Key.UP, KeyCode.W);
         keyMap.put(Key.DOWN, KeyCode.S);
         keyMap.put(Key.LEFT, KeyCode.A);
         keyMap.put(Key.RIGHT, KeyCode.D);
-        keyMap.put(Key.SHOOT, KeyCode.SPACE);
+        // 射击方向键（小键盘）
+        keyMap.put(Key.SHOOT_UP, KeyCode.NUMPAD8);
+        keyMap.put(Key.SHOOT_DOWN, KeyCode.NUMPAD2);
+        keyMap.put(Key.SHOOT_LEFT, KeyCode.NUMPAD4);
+        keyMap.put(Key.SHOOT_RIGHT, KeyCode.NUMPAD6);
+        // 其他功能键
         keyMap.put(Key.NEXT_ROOM, KeyCode.E);
         keyMap.put(Key.PAUSE, KeyCode.ESCAPE);
-
-        System.out.println(keyMap);
     }
 
     // 处理按键按下事件
@@ -45,7 +50,6 @@ public class InputHandler {
         // 检查按下的键是否在我们的映射中
         for (Map.Entry<Key, KeyCode> entry : keyMap.entrySet()) {
             if (entry.getValue() == code) {
-                System.out.println("按下键: " + code); // 输出日志
                 keyStates.put(entry.getKey(), true);
                 break;
             }

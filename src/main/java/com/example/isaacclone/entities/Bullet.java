@@ -38,6 +38,12 @@ public class Bullet extends Entity {
         this.lifetime = maxLifetime;
     }
 
+    //Bullet类
+    public void setMaxLifetime(int maxLifetime) {
+        this.maxLifetime = maxLifetime;
+        this.lifetime = maxLifetime; // 重置当前生命周期
+    }
+
     @Override
     public void update(double delta, InputHandler input, Room room) {
 

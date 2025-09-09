@@ -13,7 +13,7 @@ import com.example.isaacclone.entities.Player;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
 import com.example.isaacclone.rooms.RoomGenerator;
-
+///
 public class GameController {
     @FXML private AnchorPane gamePane;
     @FXML private Canvas gameCanvas;

@@ -1,7 +1,6 @@
 package com.example.isaacclone.entities;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
@@ -12,8 +11,8 @@ public class Player extends Entity {
     private double damage;
     private double fireRate; // 射击频率（越低越快）
     private double fireCooldown; // 射击冷却时间
-    private double fireRange;//射程
-    //TODO:实现道具、炸弹、钥匙逻辑（可选）
+    private double tearRange; // 眼泪（子弹）射程
+    private double tearSpeed; // 眼泪（子弹）速度
 
     public Player(double x, double y) {
         super(x, y, 30, 30);
@@ -21,9 +20,10 @@ public class Player extends Entity {
         this.health = maxHealth;
         this.damage = 3.5;
         this.speed = 2.5;
-        this.fireRate = 20;
+        this.fireRate = 20; // 射击间隔（帧数）
         this.fireCooldown = 0;
-        //this.fireRange = 10;
+        this.tearRange = 300; // 眼泪射程
+        this.tearSpeed = 5; // 眼泪速度
     }
 
     @Override
@@ -31,7 +31,7 @@ public class Player extends Entity {
         // 处理移动
         handleMovement(input, delta);
 
-        // 处理射击
+        // 处理射击（多方向）
         handleShooting(input, delta);
 
         // 确保玩家在房间范围内
@@ -74,10 +74,53 @@ public class Player extends Entity {
     }
 
     private void handleShooting(InputHandler input, double delta) {
-        // 检查是否可以射击（冷却时间结束且按下射击键）
-        if (fireCooldown <= 0 && input.isKeyPressed(InputHandler.Key.SHOOT)) {
-            // 创建子弹（暂时向右侧发射击）TODO:修改发射子弹逻辑
-            Bullet bullet = new Bullet(x + width, y + height/2 - 2, 10, 4, damage, 5, 0);
+        // 检查是否可以射击（冷却时间结束）
+        if (fireCooldown > 0) {
+            return;
+        }
+
+        // 计算射击方向（支持八方向）
+        double dirX = 0;
+        double dirY = 0;
+
+        if (input.isKeyPressed(InputHandler.Key.SHOOT_UP)) {
+            dirY = -1;
+        }
+        if (input.isKeyPressed(InputHandler.Key.SHOOT_DOWN)) {
+            dirY = 1;
+        }
+        if (input.isKeyPressed(InputHandler.Key.SHOOT_LEFT)) {
+            dirX = -1;
+        }
+        if (input.isKeyPressed(InputHandler.Key.SHOOT_RIGHT)) {
+            dirX = 1;
+        }
+
+        // 如果有射击方向输入
+        if (dirX != 0 || dirY != 0) {
+            // 归一化对角线方向
+            if (dirX != 0 && dirY != 0) {
+                double normalized = 1 / Math.sqrt(2);
+                dirX *= normalized;
+                dirY *= normalized;
+            }
+
+            // 计算子弹初始位置（从玩家中心发出）
+            double bulletX = x + width / 2 - 2; // 子弹宽度的一半偏移
+            double bulletY = y + height / 2 - 2; // 子弹高度的一半偏移
+
+            // 创建子弹（使用方向向量构造函数）
+            Bullet bullet = new Bullet(
+                    bulletX, bulletY,
+                    10, 4,
+                    damage, tearSpeed,
+                    dirX, dirY
+            );
+
+            // 根据射程计算子弹最大生命周期（帧率60fps时的近似值）
+            int maxLifetime = (int)(tearRange / (tearSpeed * (60/1000.0)));
+            bullet.setMaxLifetime(maxLifetime);
+
             EntityManager.getInstance().addEntity(bullet);
 
             // 重置冷却时间
@@ -93,7 +136,7 @@ public class Player extends Entity {
 
     @Override
     public void render(GraphicsContext gc) {
-        // 绘制玩家（红色圆形） TODO:添加素材
+        // 绘制玩家（红色圆形）
         gc.setFill(Color.RED);
         gc.fillOval(x, y, width, height);
     }
@@ -103,7 +146,6 @@ public class Player extends Entity {
         health = Math.max(0, health - amount);
         if (health <= 0) {
             setAlive(false);
-            // TODO:添加死亡逻辑
             System.out.println("GameOver");
         }
     }
@@ -121,4 +163,6 @@ public class Player extends Entity {
     public void setDamage(double damage) { this.damage = damage; }
     public void setSpeed(double speed) { this.speed = speed; }
     public void setFireRate(double fireRate) { this.fireRate = fireRate; }
+    public void setTearRange(double tearRange) { this.tearRange = tearRange; }
+    public void setTearSpeed(double tearSpeed) { this.tearSpeed = tearSpeed; }
 }

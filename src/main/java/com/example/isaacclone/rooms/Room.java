@@ -131,26 +131,15 @@ public class Room {
 
     // 检查房间是否已清空（所有敌人被消灭）
     public boolean isCleared(EntityManager entityManager) {
-        // 如果是战斗房间，检查敌人是否全部消灭
-        if (type == RoomType.NORMAL || type == RoomType.BOSS) {
-            boolean cleared = entityManager.getEnemies().isEmpty();
-
-            // 如果房间已清空，打开所有门
-            if (cleared) {
-                for (Door door : doors) {
-                    door.open();
-                }
+        // 检查敌人是否全部消灭
+        boolean cleared = entityManager.getEnemies().isEmpty();
+        // 如果房间已清空，打开所有门
+        if (cleared) {
+            for (Door door : doors) {
+                door.open();
             }
-
-            return cleared;
         }
-
-        // 非战斗房间默认视为已清空
-        for (Door door : doors) {
-            door.open();
-        }
-
-        return true;
+        return cleared;
     }
 
     // 获取剩余敌人数量

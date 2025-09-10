@@ -121,12 +121,10 @@ public class MapGenerator {
 
                 // 添加与当前房间连接的门
                 Door newRoomDoor = new Door(dir.getOpposite());
-                newRoomDoor.open(); // 与已有房间连接的门默认打开
                 newRoom.getDoors().add(newRoomDoor);
 
                 // 给当前房间添加对应方向的门
                 Door currentRoomDoor = new Door(dir);
-                currentRoomDoor.open();
                 currentRoom.getDoors().add(currentRoomDoor);
 
                 // 添加到集合中

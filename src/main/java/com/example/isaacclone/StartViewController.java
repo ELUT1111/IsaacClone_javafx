@@ -82,8 +82,8 @@ public class StartViewController {
             backgroundAnimation.stop();
         }
 
-        // 创建时间线，设置切换间隔1秒
-        backgroundAnimation = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
+        // 创建时间线，设置切换间隔0.5秒
+        backgroundAnimation = new Timeline(new KeyFrame(Duration.seconds(0.5), event -> {
             if (gameStarted) {
                 // 如果游戏已开始，停止动画
                 backgroundAnimation.stop();
@@ -105,8 +105,8 @@ public class StartViewController {
 
         // 创建淡入淡出动画时间线
         Timeline fadeTimeline = new Timeline();
-        // 设置淡入淡出持续时间0.5秒
-        Duration duration = Duration.seconds(0.5);
+        // 设置淡入淡出持续时间0.01秒   ->优化以减少中间闪光时间
+        Duration duration = Duration.seconds(0.01);
 
         // 创建关键帧来处理淡入淡出
         fadeTimeline.getKeyFrames().addAll(

@@ -132,6 +132,10 @@ public class Player extends Entity {
             // 如果发生了射击，才重置冷却时间
             if (hasShot) {
                 fireCooldown = fireRate;
+                // 播放射击音效
+                if (controller != null) {
+                    controller.playShootSound();
+                }
             }
     }
 

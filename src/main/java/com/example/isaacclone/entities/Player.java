@@ -1,5 +1,6 @@
 package com.example.isaacclone.entities;
 
+import com.example.isaacclone.GameController;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
@@ -18,6 +19,7 @@ public class Player extends Entity {
     private double tearSpeed; // 眼泪（子弹）速度
 
     private Image playerImage;
+    private GameController controller;
 
     public Player(double x, double y) {
         super(x, y, 42, 50);
@@ -37,6 +39,14 @@ public class Player extends Entity {
             playerImage = null;
         }
 
+    }
+    
+    /**
+     * 设置GameController引用
+     * @param controller GameController实例
+     */
+    public void setGameController(GameController controller) {
+        this.controller = controller;
     }
 
     @Override
@@ -99,22 +109,22 @@ public class Player extends Entity {
             boolean hasShot = false; // 标记是否已射击
 
             if (input.isKeyPressed(InputHandler.Key.SHOOT_RIGHT)) {
-                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle);
+                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle, controller);
                 EntityManager.getInstance().addEntity(bullet);
                 hasShot = true;
             } else if (input.isKeyPressed(InputHandler.Key.SHOOT_LEFT)) {
                 randAngle += 180.0;
-                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle);
+                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle, controller);
                 EntityManager.getInstance().addEntity(bullet);
                 hasShot = true;
             } else if (input.isKeyPressed(InputHandler.Key.SHOOT_UP)) {
                 randAngle += 270.0;
-                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle);
+                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle, controller);
                 EntityManager.getInstance().addEntity(bullet);
                 hasShot = true;
             } else if (input.isKeyPressed(InputHandler.Key.SHOOT_DOWN)) {
                 randAngle += 90.0;
-                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle);
+                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle, controller);
                 EntityManager.getInstance().addEntity(bullet);
                 hasShot = true;
             }

@@ -56,6 +56,7 @@ public class GameController {
     private double musicVolume = 0.5;
     private MediaPlayer deathSoundPlayer; // 死亡音效播放器
     private MediaPlayer hurtSoundPlayer; // 受伤音效播放器
+    private MediaPlayer shootBreakSoundPlayer;
     private int previousHealth = -1; // 上一帧的玩家生命值，初始为-1表示未初始化
 
     @FXML
@@ -81,7 +82,7 @@ public class GameController {
 
         // 3. 在这个计算好的坐标上创建玩家
         player = new Player(startX, startY);
-
+        player.setGameController(this);
         entityManager.addEntity(player);
 
         allRooms = mapGenerator.generateMap(1); // 生成第一层地图
@@ -514,6 +515,38 @@ public class GameController {
         }
     }
 
+    public void shootBreakSound(){
+        try{
+            //如果不存在，创建新的
+            if (shootBreakSoundPlayer == null) {
+                URL soundUrl = getClass().getResource("/sounds/shootBreak.mp3");
+                if (soundUrl != null) {
+                    System.out.println("成功找到射击音效文件: " + soundUrl.toExternalForm());
+                    Media shootBreakSound = new Media(soundUrl.toExternalForm());
+                    shootBreakSoundPlayer = new MediaPlayer(shootBreakSound);
+
+                    // 设置音量
+                    shootBreakSoundPlayer.setVolume(musicVolume);
+
+                    // 添加错误监听
+                    shootBreakSoundPlayer.setOnError(() -> {
+                        System.err.println("射击音效播放错误：" + shootBreakSoundPlayer.getError().getMessage());
+                    });
+                } else {
+                    System.err.println("找不到射击音效文件: /sounds/shootBreak.mp3");
+                    return;
+                }
+            } else {
+                // 如果已有播放器，将其重置到开始位置
+                shootBreakSoundPlayer.seek(Duration.ZERO);
+            }
+            // 播放射击音效
+            shootBreakSoundPlayer.play();
+            System.out.println("播放击中敌人音效");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 
 
 

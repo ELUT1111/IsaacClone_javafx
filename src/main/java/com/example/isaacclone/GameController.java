@@ -9,6 +9,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.control.Label;
 import com.example.isaacclone.entities.EntityManager;
@@ -54,6 +55,8 @@ public class GameController {
     private boolean isMusicPlaying = false;
     private double musicVolume = 0.5;
     private MediaPlayer deathSoundPlayer; // 死亡音效播放器
+    private MediaPlayer hurtSoundPlayer; // 受伤音效播放器
+    private int previousHealth = -1; // 上一帧的玩家生命值，初始为-1表示未初始化
 
     @FXML
     public void initialize() {
@@ -159,6 +162,23 @@ public class GameController {
                 playDeathSound(); // 播放死亡音效
             }
 
+            // 检查玩家是否受伤（生命值减少）
+            else if (player != null && player.isAlive()) {
+                int currentHealth = player.getHealth();
+                // 如果是第一次更新或者生命值减少了
+                if (previousHealth == -1) {
+                    // 第一次更新，记录当前生命值
+                    previousHealth = currentHealth;
+                } else if (currentHealth < previousHealth && currentHealth > 0) {
+                    // 生命值减少且大于0，播放受伤音效
+                    playHurtSound();
+                    previousHealth = currentHealth;
+                } else if (currentHealth > previousHealth) {
+                    // 生命值增加，更新记录
+                    previousHealth = currentHealth;
+                }
+            }
+
             // 检查房间是否清空
             if (currentRoom.isCleared(entityManager)) {
                 // 房间清空逻辑
@@ -226,27 +246,25 @@ public class GameController {
     // 添加暂停游戏方法
     private void pauseGame() {
         isPaused = true;
-        stopRoomMusic(); // 暂停游戏时停止音乐
-        try {
-            // 加载暂停界面
-            FXMLLoader fxmlLoader = new FXMLLoader(IsaacGame.class.getResource("pause-menu.fxml"));
-            Scene pauseScene = new Scene(fxmlLoader.load(), 400, 300);
+        stopRoomMusic();
 
-            pauseStage = new Stage();
-            pauseStage.setTitle("游戏暂停");
-            pauseStage.setScene(pauseScene);
-            pauseStage.initOwner(gamePane.getScene().getWindow());
-            pauseStage.setResizable(false);
+        // 创建像素暂停面板
+        PixelPausePane pausePane = new PixelPausePane(gamePane.getWidth(), gamePane.getHeight());
+        pausePane.setOnResume(() -> {
+            gamePane.getChildren().remove(pausePane);
+            isPaused = false;
+            playRoomMusic();
+        });
+        pausePane.setOnExit(() -> {
+            gamePane.getChildren().remove(pausePane);
+            exitGame();
+        });
 
-            // 设置控制器引用
-            PauseMenuController controller = fxmlLoader.getController();
-            controller.setPauseStage(pauseStage);
-            controller.setGameController(this);
-
-            pauseStage.show();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        // 全屏遮盖（居中）
+        pausePane.setPrefSize(gamePane.getWidth(), gamePane.getHeight());
+        StackPane.setAlignment(pausePane, javafx.geometry.Pos.CENTER);
+        gamePane.getChildren().add(pausePane);
+        pausePane.show();   // 抢焦点
     }
 
     // 添加继续游戏方法
@@ -271,6 +289,8 @@ public class GameController {
     private void resetGame() {
         // 重置游戏状态
         isGameOver = false;
+        previousHealth = -1; // 重置上一帧生命值记录
+
 
         // 重置房间编号
         RoomGenerator.resetRoomNumbering();
@@ -458,6 +478,44 @@ public class GameController {
             e.printStackTrace();
         }
     }
+    // 新增播放受伤音效的方法
+    private void playHurtSound() {
+        try {
+            // 如果受伤音效播放器不存在，创建新的
+            if (hurtSoundPlayer == null) {
+                URL soundUrl = getClass().getResource("/sounds/hurt0.mp3");
+                if (soundUrl != null) {
+                    System.out.println("成功找到受伤音效文件: " + soundUrl.toExternalForm());
+                    Media hurtSound = new Media(soundUrl.toExternalForm());
+                    hurtSoundPlayer = new MediaPlayer(hurtSound);
+
+                    // 设置音量
+                    hurtSoundPlayer.setVolume(musicVolume);
+
+                    // 添加错误监听
+                    hurtSoundPlayer.setOnError(() -> {
+                        System.err.println("受伤音效播放错误：" + hurtSoundPlayer.getError().getMessage());
+                    });
+                } else {
+                    System.err.println("找不到受伤音效文件: /sounds/hurt0.mp3");
+                    return;
+                }
+            } else {
+                // 如果已有播放器，将其重置到开始位置
+                hurtSoundPlayer.seek(Duration.ZERO);
+            }
+
+            // 播放受伤音效
+            hurtSoundPlayer.play();
+            System.out.println("播放受伤音效");
+        } catch (Exception e) {
+            System.err.println("播放受伤音效失败: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+
+
 
 
     // 清理资源
@@ -471,6 +529,11 @@ public class GameController {
             deathSoundPlayer.stop();
             deathSoundPlayer.dispose();
             deathSoundPlayer = null;
+        }
+        if (hurtSoundPlayer != null) {
+            hurtSoundPlayer.stop();
+            hurtSoundPlayer.dispose();
+            hurtSoundPlayer = null;
         }
     }
 }

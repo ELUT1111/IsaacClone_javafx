@@ -21,7 +21,7 @@ public class Player extends Entity {
 
     public Player(double x, double y) {
         super(x, y, 42, 50);
-        this.maxHealth = 3;
+        this.maxHealth = 100;
         this.health = maxHealth;
         this.damage = 3.5;
         this.speed = 2.5;

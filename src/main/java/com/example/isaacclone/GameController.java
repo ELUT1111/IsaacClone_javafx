@@ -9,6 +9,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.control.Label;
 import com.example.isaacclone.entities.EntityManager;
@@ -226,27 +227,25 @@ public class GameController {
     // 添加暂停游戏方法
     private void pauseGame() {
         isPaused = true;
-        stopRoomMusic(); // 暂停游戏时停止音乐
-        try {
-            // 加载暂停界面
-            FXMLLoader fxmlLoader = new FXMLLoader(IsaacGame.class.getResource("pause-menu.fxml"));
-            Scene pauseScene = new Scene(fxmlLoader.load(), 400, 300);
+        stopRoomMusic();
 
-            pauseStage = new Stage();
-            pauseStage.setTitle("游戏暂停");
-            pauseStage.setScene(pauseScene);
-            pauseStage.initOwner(gamePane.getScene().getWindow());
-            pauseStage.setResizable(false);
+        // 创建像素暂停面板
+        PixelPausePane pausePane = new PixelPausePane();
+        pausePane.setOnResume(() -> {
+            gamePane.getChildren().remove(pausePane);
+            isPaused = false;
+            playRoomMusic();
+        });
+        pausePane.setOnExit(() -> {
+            gamePane.getChildren().remove(pausePane);
+            exitGame();
+        });
 
-            // 设置控制器引用
-            PauseMenuController controller = fxmlLoader.getController();
-            controller.setPauseStage(pauseStage);
-            controller.setGameController(this);
-
-            pauseStage.show();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        // 全屏遮盖（居中）
+        pausePane.setPrefSize(gamePane.getWidth(), gamePane.getHeight());
+        StackPane.setAlignment(pausePane, javafx.geometry.Pos.CENTER);
+        gamePane.getChildren().add(pausePane);
+        pausePane.show();   // 抢焦点
     }
 
     // 添加继续游戏方法

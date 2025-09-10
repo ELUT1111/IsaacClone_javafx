@@ -21,6 +21,7 @@ public class RoomGenerator {
 
         // 创建并返回新房间
         Room newRoom = new Room(currentRoomNumber++, type, leftWall, rightWall, topWall, bottomWall);
+        System.out.println("当前房间: "+type);
         return newRoom;
     }
 
@@ -43,7 +44,7 @@ public class RoomGenerator {
         }
     }
 
-    // 重置房间编号（新游戏时使用）
+    // 重置房间编号
     public static void resetRoomNumbering() {
         currentRoomNumber = 1;
     }

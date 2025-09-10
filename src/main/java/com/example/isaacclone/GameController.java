@@ -230,7 +230,7 @@ public class GameController {
         stopRoomMusic();
 
         // 创建像素暂停面板
-        PixelPausePane pausePane = new PixelPausePane();
+        PixelPausePane pausePane = new PixelPausePane(gamePane.getWidth(), gamePane.getHeight());
         pausePane.setOnResume(() -> {
             gamePane.getChildren().remove(pausePane);
             isPaused = false;

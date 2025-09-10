@@ -18,21 +18,34 @@ public class PixelPausePane extends StackPane {
     private Runnable onResume;
     private Runnable onExit;
 
-    public PixelPausePane() {
-        // 加载两帧
+    public PixelPausePane(double containerWidth, double containerHeight) {
+        // 加载贴图
         frames[0] = new Image(getClass().getResourceAsStream(PATH + "pause0_back.jpg"));
         frames[1] = new Image(getClass().getResourceAsStream(PATH + "pause1_back.jpg"));
-        bgView.setImage(frames[0]);
-        getChildren().add(bgView);
 
+        // 创建 ImageView，不拉伸，保持比例
+        bgView.setImage(frames[0]);
+        bgView.setPreserveRatio(true);
+        bgView.setSmooth(false);
+
+        // 创建一个居中的容器，统一黑边
+        StackPane imageContainer = new StackPane(bgView);
+        imageContainer.setStyle("-fx-background-color: black;");
+        imageContainer.setPrefSize(containerWidth, containerHeight);
+
+        // 限制 ImageView 最大尺寸，留出均匀黑边
+        bgView.fitWidthProperty().bind(imageContainer.widthProperty().multiply(0.8));
+        bgView.fitHeightProperty().bind(imageContainer.heightProperty().multiply(0.8));
+
+        getChildren().add(imageContainer);
+
+        // 键盘逻辑不变
         setFocusTraversable(true);
         setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.DOWN || e.getCode() == KeyCode.S) {
-                cursor = 1;
-                refresh();
+                cursor = 1; refresh();
             } else if (e.getCode() == KeyCode.UP || e.getCode() == KeyCode.W) {
-                cursor = 0;
-                refresh();
+                cursor = 0; refresh();
             } else if (e.getCode() == KeyCode.SPACE || e.getCode() == KeyCode.ENTER) {
                 if (cursor == 0 && onResume != null) onResume.run();
                 if (cursor == 1 && onExit != null) onExit.run();

@@ -29,7 +29,7 @@ public class Bullet extends Entity {
         this.lifetime = maxLifetime;
 
         try {
-            bulletImage = new Image(getClass().getResourceAsStream("/images/bullet/bullet01_back.jpg"));
+            bulletImage = new Image(getClass().getResourceAsStream("/images/bullet/bullet0_back.jpg"));
         }catch (Exception e){
             System.err.println("角色图片加载失败:"+e.getMessage());
             bulletImage = null;

@@ -1,0 +1,55 @@
+package com.example.isaacclone;
+
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.StackPane;
+import javafx.scene.media.MediaPlayer;
+
+/** 整图像素风暂停界面 */
+public class PixelPausePane extends StackPane {
+
+    private static final String PATH = "/images/panel/";
+
+    private final Image[] frames = new Image[2];
+    private final ImageView bgView = new ImageView();
+    private int cursor = 0;           // 0=继续  1=退出
+    private Runnable onResume;
+    private Runnable onExit;
+
+    public PixelPausePane() {
+        // 加载两帧
+        frames[0] = new Image(getClass().getResourceAsStream(PATH + "pause0_back.jpg"));
+        frames[1] = new Image(getClass().getResourceAsStream(PATH + "pause1_back.jpg"));
+        bgView.setImage(frames[0]);
+        getChildren().add(bgView);
+
+        setFocusTraversable(true);
+        setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.DOWN || e.getCode() == KeyCode.S) {
+                cursor = 1;
+                refresh();
+            } else if (e.getCode() == KeyCode.UP || e.getCode() == KeyCode.W) {
+                cursor = 0;
+                refresh();
+            } else if (e.getCode() == KeyCode.SPACE || e.getCode() == KeyCode.ENTER) {
+                if (cursor == 0 && onResume != null) onResume.run();
+                if (cursor == 1 && onExit != null) onExit.run();
+            }
+        });
+        refresh();
+    }
+
+    private void refresh() {
+        bgView.setImage(frames[cursor]);
+    }
+
+    public void setOnResume(Runnable r) { this.onResume = r; }
+    public void setOnExit(Runnable r) { this.onExit = r; }
+
+    /** 显示时自动抢焦点 */
+    public void show() {
+        requestFocus();
+    }
+}

@@ -1,4 +1,4 @@
-package com.example.isaacclone.rooms;
+package com.example.isaacclone;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;

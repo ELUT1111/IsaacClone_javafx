@@ -15,8 +15,8 @@ public class IsaacGame extends Application {
 
 
         // 获取控制器并设置舞台引用
-        com.example.isaacclone.StartViewController controller = fxmlLoader.getController();
-        controller.setStage(stage);
+       com.example.isaacclone.rooms.StartViewController controller = fxmlLoader.getController();
+       controller.setStage(stage);
 
 
 

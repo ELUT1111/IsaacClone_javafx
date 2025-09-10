@@ -53,6 +53,7 @@ public class GameController {
     private MediaPlayer roomMusicPlayer; // 房间背景音乐播放器
     private boolean isMusicPlaying = false;
     private double musicVolume = 0.5;
+    private MediaPlayer deathSoundPlayer; // 死亡音效播放器
 
     @FXML
     public void initialize() {
@@ -155,6 +156,7 @@ public class GameController {
             if (player != null && !player.isAlive()) {
                 isGameOver = true;
                 stopRoomMusic(); // 玩家死亡时停止音乐
+                playDeathSound(); // 播放死亡音效
             }
 
             // 检查房间是否清空
@@ -421,12 +423,54 @@ public class GameController {
         }
     }
 
+    // 新增播放死亡音效的方法
+    private void playDeathSound() {
+        try {
+            // 如果死亡音效播放器不存在，创建新的
+            if (deathSoundPlayer == null) {
+                URL soundUrl = getClass().getResource("/sounds/dead.mp3");
+                if (soundUrl != null) {
+                    System.out.println("成功找到死亡音效文件: " + soundUrl.toExternalForm());
+                    Media deathSound = new Media(soundUrl.toExternalForm());
+                    deathSoundPlayer = new MediaPlayer(deathSound);
+
+                    // 设置音量
+                    deathSoundPlayer.setVolume(musicVolume);
+
+                    // 添加错误监听
+                    deathSoundPlayer.setOnError(() -> {
+                        System.err.println("死亡音效播放错误：" + deathSoundPlayer.getError().getMessage());
+                    });
+                } else {
+                    System.err.println("找不到死亡音效文件: /sounds/dead.mp3");
+                    return;
+                }
+            } else {
+                // 如果已有播放器，将其重置到开始位置
+                deathSoundPlayer.seek(Duration.ZERO);
+            }
+
+            // 播放死亡音效
+            deathSoundPlayer.play();
+            System.out.println("播放死亡音效");
+        } catch (Exception e) {
+            System.err.println("播放死亡音效失败: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+
     // 清理资源
     public void cleanup() {
         if (roomMusicPlayer != null) {
             roomMusicPlayer.stop();
             roomMusicPlayer.dispose();
             roomMusicPlayer = null;
+        }
+        if (deathSoundPlayer != null) {
+            deathSoundPlayer.stop();
+            deathSoundPlayer.dispose();
+            deathSoundPlayer = null;
         }
     }
 }

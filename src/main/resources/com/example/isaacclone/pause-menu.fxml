@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.example.isaacclone.PauseMenuController"
+           prefWidth="400"
+           prefHeight="300"
+           style="-fx-background-color: rgba(20,20,20,0.85);">
+
+    <!-- 内容区 -->
+    <VBox alignment="CENTER" spacing="30">
+        <Text text="游戏暂停" fill="#d4af37"
+              style="-fx-font-size: 32px; -fx-font-family: '04b03';"/>
+
+        <VBox spacing="15" alignment="CENTER">
+            <Button fx:id="resumeButton" text="继续游戏"
+                    style="-fx-font-size: 24;
+                           -fx-background-color: transparent;
+                           -fx-text-fill: #cccccc;
+                           -fx-font-family: '04b03';"/>
+            <Button fx:id="exitButton"  text="退出游戏"
+                    style="-fx-font-size: 24;
+                           -fx-background-color: transparent;
+                           -fx-text-fill: #cccccc;
+                           -fx-font-family: '04b03';"/>
+        </VBox>
+    </VBox>
+</StackPane>

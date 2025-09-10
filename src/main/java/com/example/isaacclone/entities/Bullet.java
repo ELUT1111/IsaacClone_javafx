@@ -1,6 +1,7 @@
 package com.example.isaacclone.entities;
 
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
@@ -11,6 +12,8 @@ public class Bullet extends Entity {
     private double directionY;
     private int lifetime; // 子弹生命周期（帧数）
     private int maxLifetime; // 最大生命周期
+
+    private Image bulletImage;
 
     public Bullet(double x, double y, double width, double height,
                   double damage, double speed, double angle) {
@@ -24,6 +27,14 @@ public class Bullet extends Entity {
 
         this.maxLifetime = 120; // 子弹存在的最大帧数
         this.lifetime = maxLifetime;
+
+        try {
+            bulletImage = new Image(getClass().getResourceAsStream("/images/bullet/bullet01_back.jpg"));
+        }catch (Exception e){
+            System.err.println("角色图片加载失败:"+e.getMessage());
+            bulletImage = null;
+        }
+
     }
 
     // 重载构造函数，直接指定方向
@@ -87,7 +98,13 @@ public class Bullet extends Entity {
     @Override
     public void render(GraphicsContext gc) {
         // 绘制子弹（黄色矩形）
-        gc.setFill(Color.YELLOW);
-        gc.fillRect(x, y, width, height);
+        if(!alive)return;
+
+        if(bulletImage!=null){
+            gc.drawImage(bulletImage,x,y,width,height);
+        }else{
+            gc.setFill(Color.YELLOW);
+            gc.fillRect(x, y, width, height);
+        }
     }
 }

@@ -1,6 +1,7 @@
 package com.example.isaacclone.entities;
 
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
@@ -16,8 +17,10 @@ public class Player extends Entity {
     private double tearRange; // 眼泪（子弹）射程
     private double tearSpeed; // 眼泪（子弹）速度
 
+    private Image playerImage;
+
     public Player(double x, double y) {
-        super(x, y, 30, 30);
+        super(x, y, 42, 50);
         this.maxHealth = 3;
         this.health = maxHealth;
         this.damage = 3.5;
@@ -26,6 +29,14 @@ public class Player extends Entity {
         this.fireCooldown = 0;
         this.tearRange = 300; // 眼泪射程
         this.tearSpeed = 5; // 眼泪速度
+
+        try {
+            playerImage = new Image(getClass().getResourceAsStream("/images/character/Isaac.png"));
+        }catch (Exception e){
+            System.err.println("角色图片加载失败:"+e.getMessage());
+            playerImage = null;
+        }
+
     }
 
     @Override
@@ -77,38 +88,41 @@ public class Player extends Entity {
 
     public Random rand = new Random();
     private void handleShooting(InputHandler input, double delta) {
-        // 检查是否可以射击（冷却时间结束且按下射击键）
+            if (fireCooldown > 0) {
+                fireCooldown -= delta;
+                return; // 冷却中，直接返回
+            }
 
-        if (fireCooldown <= 0)
-        {
-            double randAngle = rand.nextDouble()*30.0-15.0;
-            if(input.isKeyPressed(InputHandler.Key.SHOOT_RIGHT))
-            {
-                // 创建子弹（暂时向右侧发射击）TODO:修改发射子弹逻辑
-                Bullet bullet = new Bullet(x + width, y + height/2 - 2, 10, 4, damage, 5, randAngle);
+            double bulletStartX = x + width / 2;  // 子弹的起始X坐标 (玩家中心)
+            double bulletStartY = y + height / 4; // 子弹的起始Y坐标 (玩家眼睛)
+            double randAngle = rand.nextDouble() * 30.0 - 15.0; // 随机角度偏移
+            boolean hasShot = false; // 标记是否已射击
+
+            if (input.isKeyPressed(InputHandler.Key.SHOOT_RIGHT)) {
+                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle);
                 EntityManager.getInstance().addEntity(bullet);
-            }
-            else if(input.isKeyPressed(InputHandler.Key.SHOOT_LEFT))
-            {
+                hasShot = true;
+            } else if (input.isKeyPressed(InputHandler.Key.SHOOT_LEFT)) {
                 randAngle += 180.0;
-                Bullet bullet = new Bullet(x - width, y + height/2 - 2, 10, 4, damage, 5, randAngle);
+                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle);
                 EntityManager.getInstance().addEntity(bullet);
-            }
-            else if(input.isKeyPressed(InputHandler.Key.SHOOT_UP))
-            {
+                hasShot = true;
+            } else if (input.isKeyPressed(InputHandler.Key.SHOOT_UP)) {
                 randAngle += 270.0;
-                Bullet bullet = new Bullet(x + width/2, y - height, 10, 4, damage, 5, randAngle);
+                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle);
                 EntityManager.getInstance().addEntity(bullet);
-            }
-            else if(input.isKeyPressed(InputHandler.Key.SHOOT_DOWN))
-            {
+                hasShot = true;
+            } else if (input.isKeyPressed(InputHandler.Key.SHOOT_DOWN)) {
                 randAngle += 90.0;
-                Bullet bullet = new Bullet(x + width/2, y + height, 10, 4, damage, 5, randAngle);
+                Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle);
                 EntityManager.getInstance().addEntity(bullet);
+                hasShot = true;
             }
-            // 重置冷却时间
-            fireCooldown = fireRate;
-        }
+
+            // 如果发生了射击，才重置冷却时间
+            if (hasShot) {
+                fireCooldown = fireRate;
+            }
     }
 
     private void constrainToRoom(Room room) {
@@ -119,9 +133,13 @@ public class Player extends Entity {
 
     @Override
     public void render(GraphicsContext gc) {
-        // 绘制玩家（红色圆形）
-        gc.setFill(Color.RED);
-        gc.fillOval(x, y, width, height);
+        // 绘制玩家
+        if(playerImage!=null){
+            gc.drawImage(playerImage,x,y,width,height);
+        }else {
+            gc.setFill(Color.RED);
+            gc.fillOval(x, y, width, height);
+        }
     }
 
     // 受伤方法

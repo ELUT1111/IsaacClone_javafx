@@ -1,6 +1,5 @@
 package com.example.isaacclone.rooms;
 
-import com.example.isaacclone.GameController;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import com.example.isaacclone.entities.Enemy;
@@ -8,6 +7,7 @@ import com.example.isaacclone.entities.EntityManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import com.example.isaacclone.rooms.Direction;
 
 public class Room {
     private int roomNumber;
@@ -18,6 +18,8 @@ public class Room {
     private int bottomWall;
     private List<Door> doors;
     private int totalEnemies;
+    public Point pos; //坐标
+    private boolean hasBeenPassed;
 
     // 房间类型
     public enum RoomType {
@@ -25,13 +27,14 @@ public class Room {
         TREASURE,
         BOSS,
         SHOP,
-        SECRET
+        SECRET,
+        EMPTY
     }
 
-    // 门的位置
-    public enum DoorPosition {
-        TOP, BOTTOM, LEFT, RIGHT
-    }
+//    // 门的位置
+//    public enum Direction {
+//        TOP, BOTTOM, LEFT, RIGHT
+//    }
 
     public Room(int roomNumber, RoomType type, int left, int right, int top, int bottom) {
         this.roomNumber = roomNumber;
@@ -42,6 +45,7 @@ public class Room {
         this.bottomWall = bottom;
         this.doors = new ArrayList<>();
         this.totalEnemies = 0;
+        this.hasBeenPassed = false;
 
         // 根据房间类型设置门
         setupDoors();
@@ -55,26 +59,26 @@ public class Room {
 
         // 普通房间至少有两个门
         if (type == RoomType.NORMAL) {
-            doors.add(new Door(DoorPosition.TOP));
-            doors.add(new Door(DoorPosition.BOTTOM));
+            doors.add(new Door(Direction.TOP));
+            doors.add(new Door(Direction.BOTTOM));
 
-            if (random.nextBoolean()) doors.add(new Door(DoorPosition.LEFT));
-            if (random.nextBoolean()) doors.add(new Door(DoorPosition.RIGHT));
+            if (random.nextBoolean()) doors.add(new Door(Direction.LEFT));
+            if (random.nextBoolean()) doors.add(new Door(Direction.RIGHT));
         }
         // BOSS房间通常只有一个入口
         else if (type == RoomType.BOSS) {
-            doors.add(new Door(DoorPosition.LEFT));
+            doors.add(new Door(Direction.LEFT));
         }
         // 其他类型房间
         else {
-            doors.add(new Door(DoorPosition.TOP));
-            if (random.nextBoolean()) doors.add(new Door(DoorPosition.BOTTOM));
-            if (random.nextBoolean()) doors.add(new Door(DoorPosition.LEFT));
-            if (random.nextBoolean()) doors.add(new Door(DoorPosition.RIGHT));
+            doors.add(new Door(Direction.TOP));
+            if (random.nextBoolean()) doors.add(new Door(Direction.BOTTOM));
+            if (random.nextBoolean()) doors.add(new Door(Direction.LEFT));
+            if (random.nextBoolean()) doors.add(new Door(Direction.RIGHT));
 
             // 确保至少有一个门
             if (doors.isEmpty()) {
-                doors.add(new Door(DoorPosition.RIGHT));
+                doors.add(new Door(Direction.RIGHT));
             }
         }
     }
@@ -88,7 +92,11 @@ public class Room {
             totalEnemies = 2 + random.nextInt(3); // 2-4个敌人
         } else if (type == RoomType.BOSS) {
             totalEnemies = 1; // BOSS房间只有一个BOSS
-        } else {
+        }
+        else if(type == RoomType.EMPTY) {
+            totalEnemies = 0;
+        }
+        else {
             totalEnemies = random.nextInt(2); // 其他房间0-1个敌人
         }
 
@@ -138,6 +146,10 @@ public class Room {
         }
 
         // 非战斗房间默认视为已清空
+        for (Door door : doors) {
+            door.open();
+        }
+
         return true;
     }
 
@@ -210,7 +222,7 @@ public class Room {
                     case BOTTOM:
                         gc.fillRect(
                                 (leftWall + rightWall - doorWidth/2) / 2,
-                                door.getPosition() == DoorPosition.TOP ? topWall - doorHeight/2 : bottomWall - doorHeight/2,
+                                door.getPosition() == Direction.TOP ? topWall - doorHeight/2 : bottomWall - doorHeight/2,
                                 doorWidth/2,
                                 doorHeight
                         );
@@ -218,7 +230,7 @@ public class Room {
                     case LEFT:
                     case RIGHT:
                         gc.fillRect(
-                                door.getPosition() == DoorPosition.LEFT ? leftWall - doorHeight/2 : rightWall - doorHeight/2,
+                                door.getPosition() == Direction.LEFT ? leftWall - doorHeight/2 : rightWall - doorHeight/2,
                                 (topWall + bottomWall - doorWidth/2) / 2,
                                 doorHeight,
                                 doorWidth/2
@@ -240,4 +252,23 @@ public class Room {
     public int getTotalEnemies() { return totalEnemies; }
     public List<Door> getDoors() { return doors; }
 
+    public void setType(RoomType type) {
+        this.type = type;
+    }
+
+    public Point getPos() {
+        return pos;
+    }
+
+    public void setPos(Point pos) {
+        this.pos = pos;
+    }
+
+    public boolean isHasBeenPassed() {
+        return hasBeenPassed;
+    }
+
+    public void setHasBeenPassed(boolean hasBeenPassed) {
+        this.hasBeenPassed = hasBeenPassed;
+    }
 }

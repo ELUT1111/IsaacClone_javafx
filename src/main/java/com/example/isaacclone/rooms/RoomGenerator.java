@@ -3,13 +3,11 @@ package com.example.isaacclone.rooms;
 import java.util.Random;
 
 public class RoomGenerator {
-    private static int currentRoomNumber = 1;
+    public static int currentRoomNumber = 1;
     private static Random random = new Random();
 
     // 生成随机房间
     public static Room generateRandomRoom() {
-        //TODO:需修改为通过DFS算法扩展房间
-
         // 房间边界（基于600x500的游戏画布）
         int leftWall = 0;
         int rightWall = 600;
@@ -21,7 +19,7 @@ public class RoomGenerator {
 
         // 创建并返回新房间
         Room newRoom = new Room(currentRoomNumber++, type, leftWall, rightWall, topWall, bottomWall);
-        System.out.println("当前房间: "+type);
+        System.out.println("生成房间: "+type);
         return newRoom;
     }
 

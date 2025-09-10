@@ -31,9 +31,6 @@ public class EntityManager {
     public void addEntity(Entity entity) {
         toAdd.add(entity);
 
-//        if (entity instanceof Bullet) {
-////            System.out.println("子弹已添加到实体管理器");
-//        }
     }
 
     // 更新所有实体
@@ -84,5 +81,13 @@ public class EntityManager {
     public void clearAll() {
         entities.clear();
         toAdd.clear();
+    }
+
+    //保留玩家的清除方法
+    public void clearNonPlayerEntities() {
+        // 移除其他实体
+        entities.removeIf(e -> !(e instanceof Player && e.isAlive()));
+        // 清除待添加的非玩家实体
+        toAdd.removeIf(e -> !(e instanceof Player && e.isAlive()));
     }
 }

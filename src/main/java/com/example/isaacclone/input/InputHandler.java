@@ -4,6 +4,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class InputHandler {
     // 定义游戏中使用的按键（新增射击方向键）
@@ -21,7 +22,7 @@ public class InputHandler {
 
     public InputHandler() {
         // 初始化按键状态
-        keyStates = new HashMap<>();
+        keyStates = new ConcurrentHashMap<>(); // 替换 HashMap
         for (Key key : Key.values()) {
             keyStates.put(key, false);
         }

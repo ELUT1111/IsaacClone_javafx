@@ -1,6 +1,8 @@
 package com.example.isaacclone;
 
+
 import com.example.isaacclone.rooms.Door;
+import com.example.isaacclone.rooms.MapGenerator;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
@@ -14,6 +16,9 @@ import com.example.isaacclone.entities.Player;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
 import com.example.isaacclone.rooms.RoomGenerator;
+
+import java.util.List;
+import java.util.Optional;
 
 public class GameController {
     @FXML private AnchorPane gamePane;
@@ -31,6 +36,8 @@ public class GameController {
     private boolean isRunning;
     private Player player;
     private boolean isGameOver = false;
+    private MapGenerator mapGenerator;
+    private List<Room> allRooms;
 
     @FXML
     public void initialize() {
@@ -41,10 +48,14 @@ public class GameController {
         inputHandler = new InputHandler();
         entityManager = EntityManager.getInstance();
         currentRoom = RoomGenerator.generateRandomRoom();
+        mapGenerator = new MapGenerator();
 
         // 创建玩家
         player = new Player(300, 250); // 初始位置在画布中心
         entityManager.addEntity(player);
+
+        allRooms = mapGenerator.generateMap(1); // 生成第一层地图
+        currentRoom = mapGenerator.getStartRoom(); // 设置起始房间
 
         // 生成房间内的敌人
         currentRoom.spawnEnemies(entityManager);
@@ -123,9 +134,10 @@ public class GameController {
         }
         // 检查房间是否清空
         if (currentRoom.isCleared(entityManager)) {
+            //进入门切换房间
             for(Door door:currentRoom.getDoors()){
                 if(door.touchDoor(player)){
-                    door.toggleRoom();
+                    GameController.enterRoom(door.connectedRooms.get(door.getPosition()),door);
                 }
             }
         }
@@ -165,18 +177,31 @@ public class GameController {
     private void handleKeyPress(KeyEvent event) {
         inputHandler.handleKeyPress(event);
 
-        // 处理特殊按键
-        if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.NEXT_ROOM))) {
-            System.out.println("尝试进入下一房间");
-            toggleRoom();
-        }
-    }
-
-    public static void toggleRoom() {
-        if (currentRoom.isCleared(entityManager)) {
-            currentRoom = RoomGenerator.generateRandomRoom();
-            currentRoom.spawnEnemies(entityManager);
-        }
+//        if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.NEXT_ROOM))) {
+//            System.out.println("尝试进入下一房间");
+//            toggleRoom();
+//        }
+//        // 处理房间切换
+//        if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.NEXT_ROOM))) {
+//            System.out.println("尝试进入下一房间");
+//            if (currentRoom.isCleared(entityManager)) {
+//                // 找到下一个房间（实际应根据门的位置和玩家位置判断）
+//                Optional<Room> nextRoom = findNextRoom(currentRoom);
+//                nextRoom.ifPresent(room -> {
+//                    currentRoom = room;
+//                    // 重置实体管理器并生成新房间的敌人
+//                    entityManager.clearAll();
+//                    entityManager.addEntity(player);
+//                    currentRoom.spawnEnemies(entityManager);
+//                    // 重置玩家位置到房间中心
+//                    player.setX(300);
+//                    player.setY(250);
+//
+//                    System.out.println("当前房间: "+currentRoom.getType()+"\n坐标: "+currentRoom.getPos());
+//
+//                });
+//            }
+//        }
     }
 
     private void handleKeyRelease(KeyEvent event) {
@@ -193,14 +218,97 @@ public class GameController {
         // 清空所有实体
         entityManager.clearAll();
 
-        // 生成新的初始房间
-        currentRoom = RoomGenerator.generateRandomRoom();
+        // 生成新房间
+        mapGenerator.clearMap();
+        allRooms = mapGenerator.generateMap(1); // 生成第一层地图
+        currentRoom = mapGenerator.getStartRoom(); // 设置起始房间
 
         // 创建新玩家
         player = new Player(300, 250);
         entityManager.addEntity(player);
 
         // 生成新房间的敌人
-        currentRoom.spawnEnemies(entityManager);
+        //currentRoom.spawnEnemies(entityManager);
+    }
+
+//    // 查找下一个房间  备用
+//    private Optional<Room> findNextRoom(Room current) {
+//        int currentIndex = allRooms.indexOf(current);
+//        if (currentIndex + 1 < allRooms.size()) {
+//            return Optional.of(allRooms.get(currentIndex + 1));
+//        }
+//        return Optional.empty();
+//    }
+
+    //进入房间
+    public static void enterRoom(Room newRoom, Door comingDoor) {
+        // 清除旧房间的敌人和子弹
+        entityManager.clearNonPlayerEntities();
+
+        // 更新当前房间引用
+        currentRoom = newRoom;
+
+// 设置玩家位置
+        Player player = entityManager.getPlayer();
+        if (player != null) {
+            double spawnX, spawnY;
+            int doorOffset = 20; // 玩家与门的距离偏移量
+
+            if (comingDoor == null) {
+                // 无来源门时居中放置
+                spawnX = (currentRoom.getLeftWall() + currentRoom.getRightWall() - player.getWidth()) / 2;
+                spawnY = (currentRoom.getTopWall() + currentRoom.getBottomWall() - player.getHeight()) / 2;
+            } else {
+                // 根据来源门位置计算出生点
+                switch (comingDoor.getPosition().getOpposite()) {
+                    case LEFT:
+                        // 从左门进入，出生在左门右侧
+                        spawnX = currentRoom.getLeftWall() + doorOffset;
+                        // 垂直居中于左门位置
+                        spawnY = (currentRoom.getTopWall() + currentRoom.getBottomWall() - player.getHeight()) / 2;
+                        break;
+                    case RIGHT:
+                        // 从右门进入，出生在右门左侧
+                        spawnX = currentRoom.getRightWall() - player.getWidth() - doorOffset;
+                        // 垂直居中于右门位置
+                        spawnY = (currentRoom.getTopWall() + currentRoom.getBottomWall() - player.getHeight()) / 2;
+                        break;
+                    case TOP:
+                        // 从上门进入，出生在上门下方
+                        spawnY = currentRoom.getTopWall() + doorOffset;
+                        // 水平居中于上门位置
+                        spawnX = (currentRoom.getLeftWall() + currentRoom.getRightWall() - player.getWidth()) / 2;
+                        break;
+                    case BOTTOM:
+                        // 从下门进入，出生在下门上方
+                        spawnY = currentRoom.getBottomWall() - player.getHeight() - doorOffset;
+                        // 水平居中于下门位置
+                        spawnX = (currentRoom.getLeftWall() + currentRoom.getRightWall() - player.getWidth()) / 2;
+                        break;
+                    default:
+                        // 默认居中
+                        spawnX = (currentRoom.getLeftWall() + currentRoom.getRightWall() - player.getWidth()) / 2;
+                        spawnY = (currentRoom.getTopWall() + currentRoom.getBottomWall() - player.getHeight()) / 2;
+                        break;
+                }
+            }
+            // 设置玩家位置
+            player.setX(spawnX);
+            player.setY(spawnY);
+        }
+
+        //生成敌人
+//        if(!currentRoom.))
+//        {
+//            currentRoom.spawnEnemies(entityManager);
+//        }
+        if(!currentRoom.isHasBeenPassed())
+        {
+            currentRoom.spawnEnemies(entityManager);
+            currentRoom.setHasBeenPassed(true);
+        }
+
+
+        System.out.println("进入房间 " + newRoom.getRoomNumber() + "，类型：" + newRoom.getType());
     }
 }

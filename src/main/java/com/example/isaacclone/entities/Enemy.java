@@ -153,7 +153,7 @@ public class Enemy extends Entity {
         if (health <= 0) {
             setAlive(false);
             // TODO:在这里添加敌人死亡时的逻辑
-            System.out.println("One enemy is killed");
+            //System.out.println("One enemy is killed");
         }
     }
 

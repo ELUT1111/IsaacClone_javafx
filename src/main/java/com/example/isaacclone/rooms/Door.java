@@ -3,10 +3,12 @@ package com.example.isaacclone.rooms;
 import com.example.isaacclone.GameController;
 import com.example.isaacclone.entities.Player;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public  class Door {
-    private Room.DoorPosition position;
+    private Direction position;
     private boolean isOpen;
 
     private double x = 0;
@@ -14,11 +16,12 @@ public  class Door {
     private int width;
     private int height;
 
-    private List<Room> rooms;   //记录门两侧的房间 TODO
+    public Map<Direction, Room> connectedRooms;   //记录门两侧的房间
 
-    public Door(Room.DoorPosition position) {
+    public Door(Direction position) {
         this.position = position;
         this.isOpen = false; // 初始关闭，清理房间后打开
+        connectedRooms = new HashMap<Direction, Room>();
     }
 
     public boolean touchDoor(Player player)
@@ -30,30 +33,16 @@ public  class Door {
                 y + height > player.getY();
     }
 
-    public void toggleRoom()
-    {
-        //TODO
-        GameController.toggleRoom();
-    }
-
-    public Room.DoorPosition getPosition() { return position; }
+    public Direction getPosition() { return position; }
     public boolean isOpen() { return isOpen; }
     public void open() { isOpen = true; }
 
-    public void setPosition(Room.DoorPosition position) {
+    public void setPosition(Direction position) {
         this.position = position;
     }
 
     public void setOpen(boolean open) {
         isOpen = open;
-    }
-
-    public List<Room> getRooms() {
-        return rooms;
-    }
-
-    public void addRooms(Room room) {
-        this.rooms.add(room);
     }
 
     public double getX() {

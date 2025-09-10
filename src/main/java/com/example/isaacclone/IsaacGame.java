@@ -3,15 +3,12 @@ package com.example.isaacclone;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import java.io.IOException;
 
 public class IsaacGame extends Application {
     @Override
     public void start(Stage stage) throws IOException {
-        // 先加载像素字体（全局可用）
-        Font.loadFont(getClass().getResourceAsStream("/font/04b03.ttf"), 12);
 
         // 加载游戏主界面
         FXMLLoader fxmlLoader = new FXMLLoader(IsaacGame.class.getResource("start-view.fxml"));
@@ -34,4 +31,6 @@ public class IsaacGame extends Application {
     public static void main(String[] args) {
         launch(); // 启动JavaFX应用
     }
+
+
 }

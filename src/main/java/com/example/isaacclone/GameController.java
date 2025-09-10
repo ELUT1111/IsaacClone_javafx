@@ -21,6 +21,10 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import java.io.IOException;
+import java.net.URL;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
+import javafx.util.Duration;
 
 import java.util.List;
 import java.util.Optional;
@@ -46,6 +50,10 @@ public class GameController {
     // 添加以下成员变量
     private Stage pauseStage;
     private boolean isPaused = false;
+    private MediaPlayer roomMusicPlayer; // 房间背景音乐播放器
+    private boolean isMusicPlaying = false;
+    private double musicVolume = 0.5;
+    private MediaPlayer deathSoundPlayer; // 死亡音效播放器
 
     @FXML
     public void initialize() {
@@ -90,6 +98,9 @@ public class GameController {
             gamePane.requestFocus();
             System.out.println("面板已获取焦点");
         });
+
+        // 播放房间背景音乐
+        playRoomMusic();
     }
 
     private void setupInputHandling() {
@@ -144,6 +155,8 @@ public class GameController {
             // 检查玩家是否死亡
             if (player != null && !player.isAlive()) {
                 isGameOver = true;
+                stopRoomMusic(); // 玩家死亡时停止音乐
+                playDeathSound(); // 播放死亡音效
             }
 
             // 检查房间是否清空
@@ -202,32 +215,6 @@ public class GameController {
     private void handleKeyPress(KeyEvent event) {
         inputHandler.handleKeyPress(event);
 
-//        if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.NEXT_ROOM))) {
-//            System.out.println("尝试进入下一房间");
-//            toggleRoom();
-//        }
-//        // 处理房间切换
-//        if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.NEXT_ROOM))) {
-//            System.out.println("尝试进入下一房间");
-//            if (currentRoom.isCleared(entityManager)) {
-//                // 找到下一个房间（实际应根据门的位置和玩家位置判断）
-//                Optional<Room> nextRoom = findNextRoom(currentRoom);
-//                nextRoom.ifPresent(room -> {
-//                    currentRoom = room;
-//                    // 重置实体管理器并生成新房间的敌人
-//                    entityManager.clearAll();
-//                    entityManager.addEntity(player);
-//                    currentRoom.spawnEnemies(entityManager);
-//                    // 重置玩家位置到房间中心
-//                    player.setX(300);
-//                    player.setY(250);
-//
-//                    System.out.println("当前房间: "+currentRoom.getType()+"\n坐标: "+currentRoom.getPos());
-//
-//                });
-//            }
-//        }
-
         // 处理暂停键（ESC）
         if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.PAUSE)) && !isGameOver) {
             if (!isPaused) {
@@ -239,6 +226,7 @@ public class GameController {
     // 添加暂停游戏方法
     private void pauseGame() {
         isPaused = true;
+        stopRoomMusic(); // 暂停游戏时停止音乐
         try {
             // 加载暂停界面
             FXMLLoader fxmlLoader = new FXMLLoader(IsaacGame.class.getResource("pause-menu.fxml"));
@@ -265,10 +253,12 @@ public class GameController {
     public void resumeGame() {
         isPaused = false;
         gamePane.requestFocus(); // 重新获取焦点以接收输入
+        playRoomMusic(); // 继续游戏时恢复音乐
     }
 
     // 添加退出游戏方法
     public void exitGame() {
+        stopRoomMusic(); // 退出游戏时停止音乐
         Platform.exit();
         System.exit(0);
     }
@@ -299,16 +289,10 @@ public class GameController {
 
         // 生成新房间的敌人
         //currentRoom.spawnEnemies(entityManager);
-    }
 
-//    // 查找下一个房间  备用
-//    private Optional<Room> findNextRoom(Room current) {
-//        int currentIndex = allRooms.indexOf(current);
-//        if (currentIndex + 1 < allRooms.size()) {
-//            return Optional.of(allRooms.get(currentIndex + 1));
-//        }
-//        return Optional.empty();
-//    }
+        // 重新播放音乐
+        playRoomMusic();
+    }
 
     //进入房间
     public static void enterRoom(Room newRoom, Door comingDoor) {
@@ -368,17 +352,125 @@ public class GameController {
         }
 
         //生成敌人
-//        if(!currentRoom.))
-//        {
-//            currentRoom.spawnEnemies(entityManager);
-//        }
         if(!currentRoom.isHasBeenPassed())
         {
             currentRoom.spawnEnemies(entityManager);
             currentRoom.setHasBeenPassed(true);
         }
 
-
         System.out.println("进入房间 " + newRoom.getRoomNumber() + "，类型：" + newRoom.getType());
+    }
+
+    // 播放房间背景音乐
+    private void playRoomMusic() {
+        try {
+            // 如果音乐已经在播放，先停止
+            if (roomMusicPlayer != null && isMusicPlaying) {
+                return; // 音乐已经在播放
+            }
+
+            // 如果播放器不存在，创建新的
+            if (roomMusicPlayer == null) {
+                URL musicUrl = getClass().getResource("/sounds/room.mp3");
+                if (musicUrl != null) {
+                    System.out.println("成功找到房间背景音乐文件: " + musicUrl.toExternalForm());
+                    Media roomMusic = new Media(musicUrl.toExternalForm());
+                    roomMusicPlayer = new MediaPlayer(roomMusic);
+
+                    // 设置音量
+                    roomMusicPlayer.setVolume(musicVolume);
+
+                    // 设置循环播放
+                    roomMusicPlayer.setOnEndOfMedia(() -> {
+                        System.out.println("房间背景音乐播放完毕，重新开始播放");
+                        roomMusicPlayer.seek(Duration.ZERO);
+                        roomMusicPlayer.play();
+                    });
+
+                    // 添加状态变化监听
+                    roomMusicPlayer.statusProperty().addListener((observable, oldStatus, newStatus) -> {
+                        System.out.println("房间背景音乐状态变化: " + oldStatus + " -> " + newStatus);
+                        isMusicPlaying = (newStatus == MediaPlayer.Status.PLAYING);
+                    });
+
+                    // 添加错误监听
+                    roomMusicPlayer.setOnError(() -> {
+                        System.err.println("房间背景音乐播放错误：" + roomMusicPlayer.getError().getMessage());
+                    });
+                } else {
+                    System.err.println("找不到房间背景音乐文件: /sounds/room.mp3");
+                }
+            }
+
+            // 播放音乐
+            if (roomMusicPlayer != null && !isMusicPlaying) {
+                roomMusicPlayer.play();
+                isMusicPlaying = true;
+                System.out.println("开始播放房间背景音乐");
+            }
+        } catch (Exception e) {
+            System.err.println("播放房间背景音乐失败: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    // 停止房间背景音乐
+    private void stopRoomMusic() {
+        if (roomMusicPlayer != null && isMusicPlaying) {
+            roomMusicPlayer.pause();
+            isMusicPlaying = false;
+            System.out.println("房间背景音乐已暂停");
+        }
+    }
+
+    // 新增播放死亡音效的方法
+    private void playDeathSound() {
+        try {
+            // 如果死亡音效播放器不存在，创建新的
+            if (deathSoundPlayer == null) {
+                URL soundUrl = getClass().getResource("/sounds/dead.mp3");
+                if (soundUrl != null) {
+                    System.out.println("成功找到死亡音效文件: " + soundUrl.toExternalForm());
+                    Media deathSound = new Media(soundUrl.toExternalForm());
+                    deathSoundPlayer = new MediaPlayer(deathSound);
+
+                    // 设置音量
+                    deathSoundPlayer.setVolume(musicVolume);
+
+                    // 添加错误监听
+                    deathSoundPlayer.setOnError(() -> {
+                        System.err.println("死亡音效播放错误：" + deathSoundPlayer.getError().getMessage());
+                    });
+                } else {
+                    System.err.println("找不到死亡音效文件: /sounds/dead.mp3");
+                    return;
+                }
+            } else {
+                // 如果已有播放器，将其重置到开始位置
+                deathSoundPlayer.seek(Duration.ZERO);
+            }
+
+            // 播放死亡音效
+            deathSoundPlayer.play();
+            System.out.println("播放死亡音效");
+        } catch (Exception e) {
+            System.err.println("播放死亡音效失败: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+
+    // 清理资源
+    public void cleanup() {
+        if (roomMusicPlayer != null) {
+            roomMusicPlayer.stop();
+            roomMusicPlayer.dispose();
+            roomMusicPlayer = null;
+        }
+        if (deathSoundPlayer != null) {
+            deathSoundPlayer.stop();
+            deathSoundPlayer.dispose();
+            deathSoundPlayer = null;
+        }
     }
 }

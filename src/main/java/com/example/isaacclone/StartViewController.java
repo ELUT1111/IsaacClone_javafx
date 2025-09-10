@@ -9,9 +9,12 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import java.io.IOException;
+import java.net.URL;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 
@@ -27,6 +30,7 @@ public class StartViewController {
     private boolean isFirstImageVisible = true;
     private boolean isAnimating = false;
     private boolean gameStarted = false;
+    private MediaPlayer backgroundMusicPlayer; // 背景音乐播放器
 
     // 初始化方法，加载图片资源和设置动画
     @FXML
@@ -40,8 +44,10 @@ public class StartViewController {
             backgroundImage2.setImage(image2);
         } catch (Exception e) {
             System.err.println("加载背景图片失败: " + e.getMessage());
-
         }
+
+        // 播放背景音乐
+        playBackgroundMusic();
 
         // 设置场景的按键事件监听
         setupKeyPressHandler();
@@ -57,10 +63,41 @@ public class StartViewController {
         setupKeyPressHandler();
     }
 
-    // 设置按键按下事件处理
-    // 优化前的setupKeyPressHandler方法有重复代码
+    // 播放背景音乐的方法
+    private void playBackgroundMusic() {
+        try {
+            // 获取背景音乐资源
+            URL musicUrl = getClass().getResource("/sounds/menu.mp3");
+            if (musicUrl != null) {
+                System.out.println("成功找到背景音乐文件: " + musicUrl.toExternalForm());
+                Media backgroundMusic = new Media(musicUrl.toExternalForm());
+                backgroundMusicPlayer = new MediaPlayer(backgroundMusic);
 
-    // 优化建议
+                // 设置背景音乐循环播放
+                backgroundMusicPlayer.setOnEndOfMedia(() -> {
+                    System.out.println("背景音乐播放完毕，重新开始播放");
+                    backgroundMusicPlayer.seek(Duration.ZERO);
+                    backgroundMusicPlayer.play();
+                });
+
+                // 添加状态变化监听
+                backgroundMusicPlayer.statusProperty().addListener((observable, oldStatus, newStatus) -> {
+                    System.out.println("背景音乐状态变化: " + oldStatus + " -> " + newStatus);
+                });
+
+                // 播放背景音乐
+                backgroundMusicPlayer.play();
+                System.out.println("开始播放背景音乐");
+            } else {
+                System.err.println("找不到背景音乐文件: /sounds/menu.mp3");
+            }
+        } catch (Exception e) {
+            System.err.println("播放背景音乐失败: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    // 设置按键按下事件处理
     private void setupKeyPressHandler() {
         Scene scene = null;
         if (stage != null) {
@@ -160,6 +197,12 @@ public class StartViewController {
 
     // 处理开始游戏逻辑
     private void handleStartGame() {
+        // 停止背景音乐
+        if (backgroundMusicPlayer != null) {
+            backgroundMusicPlayer.stop();
+            backgroundMusicPlayer.dispose();
+        }
+
         if (backgroundAnimation != null) {
             backgroundAnimation.stop();
         }

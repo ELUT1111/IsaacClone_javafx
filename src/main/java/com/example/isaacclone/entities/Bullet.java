@@ -1,5 +1,6 @@
 package com.example.isaacclone.entities;
 
+import com.example.isaacclone.GameController;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
@@ -14,6 +15,7 @@ public class Bullet extends Entity {
     private int maxLifetime; // 最大生命周期
 
     private Image bulletImage;
+    private GameController gameController;
 
     public Bullet(double x, double y, double width, double height,
                   double damage, double speed, double angle) {
@@ -45,6 +47,42 @@ public class Bullet extends Entity {
         this.speed = speed;
         this.directionX = dirX;
         this.directionY = dirY;
+        this.maxLifetime = 120;
+        this.lifetime = maxLifetime;
+    }
+
+    // 重载构造函数，添加GameController参数
+    public Bullet(double x, double y, double width, double height,
+                  double damage, double speed, double angle, GameController controller) {
+        super(x, y, width, height);
+        this.damage = damage;
+        this.speed = speed;
+        this.gameController = controller;
+
+        // 根据角度计算方向向量
+        this.directionX = Math.cos(Math.toRadians(angle));
+        this.directionY = Math.sin(Math.toRadians(angle));
+
+        this.maxLifetime = 120; // 子弹存在的最大帧数
+        this.lifetime = maxLifetime;
+
+        try {
+            bulletImage = new Image(getClass().getResourceAsStream("/images/bullet/bullet0_back.jpg"));
+        }catch (Exception e){
+            System.err.println("角色图片加载失败:"+e.getMessage());
+            bulletImage = null;
+        }
+    }
+
+    // 重载构造函数，直接指定方向和GameController
+    public Bullet(double x, double y, double width, double height,
+                  double damage, double speed, double dirX, double dirY, GameController controller) {
+        super(x, y, width, height);
+        this.damage = damage;
+        this.speed = speed;
+        this.directionX = dirX;
+        this.directionY = dirY;
+        this.gameController = controller;
         this.maxLifetime = 120;
         this.lifetime = maxLifetime;
     }
@@ -90,6 +128,11 @@ public class Bullet extends Entity {
             if (enemy.isAlive() && collidesWith(enemy)) {
                 enemy.takeDamage(damage);
                 setAlive(false); // 击中敌人后子弹消失
+                
+                // 播放敌人受伤音效
+                if (gameController != null) {
+                    gameController.shootBreakSound();
+                }
                 break;
             }
         }

@@ -5,35 +5,34 @@ import javafx.scene.control.Button;
 import javafx.stage.Stage;
 
 public class PauseMenuController {
-    @FXML
-    private Button resumeButton;
 
-    @FXML
-    private Button exitButton;
+    @FXML private Button resumeButton;
+    @FXML private Button exitButton;
 
     private Stage pauseStage;
     private GameController gameController;
 
     @FXML
     public void initialize() {
-        // 继续游戏按钮事件
+        // 悬停变白
+        resumeButton.setOnMouseEntered(e ->
+                resumeButton.setStyle("-fx-font-size: 24; -fx-text-fill: white; -fx-background-color: transparent;"));
+        resumeButton.setOnMouseExited(e ->
+                resumeButton.setStyle("-fx-font-size: 24; -fx-text-fill: #cccccc; -fx-background-color: transparent;"));
+
+        exitButton.setOnMouseEntered(e ->
+                exitButton.setStyle("-fx-font-size: 24; -fx-text-fill: white; -fx-background-color: transparent;"));
+        exitButton.setOnMouseExited(e ->
+                exitButton.setStyle("-fx-font-size: 24; -fx-text-fill: #cccccc; -fx-background-color: transparent;"));
+
+        // 按钮事件
         resumeButton.setOnAction(e -> {
-            if (pauseStage != null) {
-                pauseStage.hide();
-            }
-            if (gameController != null) {
-                gameController.resumeGame();
-            }
+            if (pauseStage != null) pauseStage.hide();
+            if (gameController != null) gameController.resumeGame();
         });
 
-        // 退出游戏按钮事件
         exitButton.setOnAction(e -> {
-            if (pauseStage != null) {
-                pauseStage.close();
-            }
-            if (gameController != null) {
-                gameController.exitGame();
-            }
+            if (gameController != null) gameController.exitGame();
         });
     }
 

@@ -58,6 +58,7 @@ public class GameController {
     private MediaPlayer hurtSoundPlayer; // 受伤音效播放器
     private MediaPlayer shootBreakSoundPlayer;
     private int previousHealth = -1; // 上一帧的玩家生命值，初始为-1表示未初始化
+    private MediaPlayer shootSoundPlayer; // 射击音效播放器
 
     @FXML
     public void initialize() {
@@ -548,6 +549,41 @@ public class GameController {
         }
     }
 
+    // 新增播放射击音效的方法
+    public void playShootSound() {
+        try {
+            // 如果射击音效播放器不存在，创建新的
+            if (shootSoundPlayer == null) {
+                URL soundUrl = getClass().getResource("/sounds/shoot.mp3");
+                if (soundUrl != null) {
+                    System.out.println("成功找到射击音效文件: " + soundUrl.toExternalForm());
+                    Media shootSound = new Media(soundUrl.toExternalForm());
+                    shootSoundPlayer = new MediaPlayer(shootSound);
+
+                    // 设置音量
+                    shootSoundPlayer.setVolume(musicVolume);
+
+                    // 添加错误监听
+                    shootSoundPlayer.setOnError(() -> {
+                        System.err.println("射击音效播放错误：" + shootSoundPlayer.getError().getMessage());
+                    });
+                } else {
+                    System.err.println("找不到射击音效文件: /sounds/shoot.mp3");
+                    return;
+                }
+            } else {
+                // 如果已有播放器，将其重置到开始位置
+                shootSoundPlayer.seek(Duration.ZERO);
+            }
+
+            // 播放射击音效
+            shootSoundPlayer.play();
+            System.out.println("播放射击音效");
+        } catch (Exception e) {
+            System.err.println("播放射击音效失败: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 
 
 
@@ -567,6 +603,11 @@ public class GameController {
             hurtSoundPlayer.stop();
             hurtSoundPlayer.dispose();
             hurtSoundPlayer = null;
+        }
+        if (shootSoundPlayer != null) {
+            shootSoundPlayer.stop();
+            shootSoundPlayer.dispose();
+            shootSoundPlayer = null;
         }
     }
 }

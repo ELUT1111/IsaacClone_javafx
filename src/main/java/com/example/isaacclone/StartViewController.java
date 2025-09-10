@@ -31,6 +31,8 @@ public class StartViewController {
     private boolean isAnimating = false;
     private boolean gameStarted = false;
     private MediaPlayer backgroundMusicPlayer; // 背景音乐播放器
+    private boolean isMusicPlaying = false;
+    private double musicVolume = 0.5;
 
     // 初始化方法，加载图片资源和设置动画
     @FXML
@@ -73,6 +75,9 @@ public class StartViewController {
                 Media backgroundMusic = new Media(musicUrl.toExternalForm());
                 backgroundMusicPlayer = new MediaPlayer(backgroundMusic);
 
+                //设置音量
+                backgroundMusicPlayer.setVolume(musicVolume);
+
                 // 设置背景音乐循环播放
                 backgroundMusicPlayer.setOnEndOfMedia(() -> {
                     System.out.println("背景音乐播放完毕，重新开始播放");
@@ -83,6 +88,11 @@ public class StartViewController {
                 // 添加状态变化监听
                 backgroundMusicPlayer.statusProperty().addListener((observable, oldStatus, newStatus) -> {
                     System.out.println("背景音乐状态变化: " + oldStatus + " -> " + newStatus);
+                    isMusicPlaying = (newStatus == MediaPlayer.Status.PLAYING); });
+
+                //添加错误监听
+                backgroundMusicPlayer.setOnError(()->{
+                   System.err.println("背景音乐播放错误：" + backgroundMusicPlayer.getError().getMessage());
                 });
 
                 // 播放背景音乐
@@ -94,6 +104,62 @@ public class StartViewController {
         } catch (Exception e) {
             System.err.println("播放背景音乐失败: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    //暂停背景音乐
+    private void pauseBackgroundMusic() {
+        if (backgroundMusicPlayer != null && isMusicPlaying) {
+            backgroundMusicPlayer.pause();
+            isMusicPlaying = false;
+            System.out.println("背景音乐已暂停");
+        }
+    }
+
+    //恢复背景音乐
+    private void resumeBackgroundMusic() {
+        if (backgroundMusicPlayer != null && !isMusicPlaying) {
+            backgroundMusicPlayer.play();
+            isMusicPlaying = true;
+            System.out.println("背景音乐已恢复");
+        }
+    }
+
+    // 重新开始播放背景音乐（从头开始）
+    private void restartBackgroundMusic() {
+        if (backgroundMusicPlayer != null) {
+            backgroundMusicPlayer.stop();
+            backgroundMusicPlayer.play();
+            isMusicPlaying = true;
+            System.out.println("背景音乐重新开始播放");
+        }
+    }
+
+    // 设置音量
+    private void setMusicVolume(double volume) {
+        musicVolume = Math.max(0.0, Math.min(1.0, volume)); // 限制在0.0-1.0之间
+        if (backgroundMusicPlayer != null) {
+            backgroundMusicPlayer.setVolume(musicVolume);
+            System.out.println("音量设置为: " + musicVolume);
+        }
+    }
+
+    // 增加音量
+    private void increaseVolume() {
+        setMusicVolume(musicVolume + 0.1);
+    }
+
+    // 减少音量
+    private void decreaseVolume() {
+        setMusicVolume(musicVolume - 0.1);
+    }
+
+    // 切换音乐播放/暂停状态
+    private void toggleMusic() {
+        if (isMusicPlaying) {
+            pauseBackgroundMusic();
+        } else {
+            resumeBackgroundMusic();
         }
     }
 
@@ -114,6 +180,33 @@ public class StartViewController {
                     gameStarted = true;
                     handleStartGame();
                 }
+                // 添加音乐控制快捷键
+                else if (event.getCode() == KeyCode.P) {
+                    // P键：暂停/播放音乐
+                    toggleMusic();
+                }
+                else if (event.getCode() == KeyCode.R) {
+                    // R键：重新开始音乐
+                    restartBackgroundMusic();
+                }
+                else if (event.getCode() == KeyCode.UP) {
+                    // 上箭头：增加音量
+                    increaseVolume();
+                }
+                else if (event.getCode() == KeyCode.DOWN) {
+                    // 下箭头：减少音量
+                    decreaseVolume();
+                }
+                else if (event.getCode() == KeyCode.M) {
+                    // M键：静音/取消静音
+                    if (musicVolume > 0) {
+                        setMusicVolume(0);
+                        System.out.println("音乐已静音");
+                    } else {
+                        setMusicVolume(0.5); // 恢复到默认音量
+                        System.out.println("取消静音");
+                    }
+                }
             });
         } else if (backgroundImage1 != null) {
             // 确保在场景设置后添加按键监听
@@ -131,7 +224,7 @@ public class StartViewController {
             backgroundAnimation.stop();
         }
 
-        // 创建时间线，设置切换间隔0.5秒
+        // 创建时间线，设置切换间隔0.3秒
         backgroundAnimation = new Timeline(new KeyFrame(Duration.seconds(0.3), event -> {
             if (gameStarted) {
                 // 如果游戏已开始，停止动画
@@ -225,6 +318,16 @@ public class StartViewController {
             alert.setContentText("错误信息: " + e.getMessage() + "\n请检查游戏文件是否完整。");
             alert.initOwner(stage); // 设置对话框的所有者为当前舞台
             alert.showAndWait(); // 显示对话框并等待用户关闭
+        }
+    }
+    // 清理资源
+    public void cleanup() {
+        if (backgroundMusicPlayer != null) {
+            backgroundMusicPlayer.stop();
+            backgroundMusicPlayer.dispose();
+        }
+        if (backgroundAnimation != null) {
+            backgroundAnimation.stop();
         }
     }
 }

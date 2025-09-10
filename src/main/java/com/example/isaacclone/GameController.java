@@ -50,8 +50,19 @@ public class GameController {
         entityManager = EntityManager.getInstance();
         currentRoom = RoomGenerator.generateRandomRoom();
 
-        // 创建玩家
-        player = new Player(300, 250); // 初始位置在画布中心
+        // 创建玩家,确报玩家在中心
+
+        // 1. 先定义好玩家的尺寸（要和你 Player 构造函数里 super() 的尺寸一致）
+        final double playerWidth = 28;
+        final double playerHeight = 33;
+
+        // 2. 计算出能让玩家视觉居中的左上角坐标
+        double startX = ((currentRoom.getLeftWall() + currentRoom.getRightWall()) / 2.0) - (playerWidth / 2.0);
+        double startY = ((currentRoom.getTopWall() + currentRoom.getBottomWall()) / 2.0) - (playerHeight / 2.0);
+
+        // 3. 在这个计算好的坐标上创建玩家
+        player = new Player(startX, startY);
+
         entityManager.addEntity(player);
 
         // 生成房间内的敌人

@@ -115,7 +115,7 @@ public class Enemy extends Entity {
         if (player != null && collidesWith(player) && player.isAlive()) {
             // 敌人接触到玩家，造成伤害 T
             player.takeDamage((int)damage);
-            System.out.println("你受伤了!");
+            //System.out.println("你受伤了!");
         }
     }
 

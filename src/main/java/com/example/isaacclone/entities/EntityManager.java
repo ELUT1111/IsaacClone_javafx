@@ -90,4 +90,8 @@ public class EntityManager {
         // 清除待添加的非玩家实体
         toAdd.removeIf(e -> !(e instanceof Player && e.isAlive()));
     }
+
+    public List<Entity> getEntities() {
+        return new ArrayList<>(entities);
+    }
 }

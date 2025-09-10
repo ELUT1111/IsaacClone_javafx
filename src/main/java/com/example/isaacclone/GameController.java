@@ -73,15 +73,15 @@ public class GameController {
 
         // 创建玩家,确报玩家在中心
 
-        // 1. 先定义好玩家的尺寸（要和你 Player 构造函数里 super() 的尺寸一致）
+        //定义玩家的尺寸
         final double playerWidth = 28;
         final double playerHeight = 33;
 
-        // 2. 计算出能让玩家视觉居中的左上角坐标
+        // 计算出能让玩家视觉居中的左上角坐标
         double startX = ((currentRoom.getLeftWall() + currentRoom.getRightWall()) / 2.0) - (playerWidth / 2.0);
         double startY = ((currentRoom.getTopWall() + currentRoom.getBottomWall()) / 2.0) - (playerHeight / 2.0);
 
-        // 3. 在这个计算好的坐标上创建玩家
+        // 在这个计算好的坐标上创建玩家
         player = new Player(startX, startY);
         player.setGameController(this);
         entityManager.addEntity(player);
@@ -127,7 +127,7 @@ public class GameController {
                 long now = System.nanoTime();
                 double delta = (now - lastTime) / nsPerUpdate;
 
-                // 更新游戏逻辑
+                // 更新游戏
                 update(delta);
                 // 渲染画面
                 render();
@@ -156,6 +156,7 @@ public class GameController {
 
         if (!isGameOver) {
             entityManager.update(delta, inputHandler, currentRoom);
+            currentRoom.update();
 
             // 检查玩家是否死亡
             if (player != null && !player.isAlive()) {
@@ -324,7 +325,7 @@ public class GameController {
         // 更新当前房间引用
         currentRoom = newRoom;
 
-// 设置玩家位置
+        // 设置玩家位置
         Player player = entityManager.getPlayer();
         if (player != null) {
             double spawnX, spawnY;
@@ -509,7 +510,7 @@ public class GameController {
 
             // 播放受伤音效
             hurtSoundPlayer.play();
-            System.out.println("播放受伤音效");
+            //System.out.println("播放受伤音效");
         } catch (Exception e) {
             System.err.println("播放受伤音效失败: " + e.getMessage());
             e.printStackTrace();
@@ -543,7 +544,7 @@ public class GameController {
             }
             // 播放射击音效
             shootBreakSoundPlayer.play();
-            System.out.println("播放击中敌人音效");
+            //System.out.println("播放击中敌人音效");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -578,7 +579,7 @@ public class GameController {
 
             // 播放射击音效
             shootSoundPlayer.play();
-            System.out.println("播放射击音效");
+            //System.out.println("播放射击音效");
         } catch (Exception e) {
             System.err.println("播放射击音效失败: " + e.getMessage());
             e.printStackTrace();

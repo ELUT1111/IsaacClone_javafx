@@ -1,5 +1,6 @@
 package com.example.isaacclone.rooms;
 
+import com.example.isaacclone.entities.Obstacle;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import com.example.isaacclone.entities.Enemy;
@@ -12,14 +13,23 @@ import com.example.isaacclone.rooms.Direction;
 public class Room {
     private int roomNumber;
     private RoomType type;
-    private int leftWall;
-    private int rightWall;
-    private int topWall;
-    private int bottomWall;
+    private int leftWall; //左边界x坐标
+    private int rightWall;  //右边界x坐标
+    private int topWall; //上边界y坐标
+    private int bottomWall; //下边界y坐标
+    private double width;
+    private double height;
     private List<Door> doors;
+    private List<Obstacle> obstacles = new ArrayList<>();
     private int totalEnemies;
-    public Point pos; //坐标
+    public Point pos; //在地图中坐标
     private boolean hasBeenPassed;
+
+    public void update() {
+        for (Obstacle obstacle : obstacles) {
+            obstacle.update();
+        }
+    }
 
     // 房间类型
     public enum RoomType {
@@ -31,11 +41,6 @@ public class Room {
         EMPTY
     }
 
-//    // 门的位置
-//    public enum Direction {
-//        TOP, BOTTOM, LEFT, RIGHT
-//    }
-
     public Room(int roomNumber, RoomType type, int left, int right, int top, int bottom) {
         this.roomNumber = roomNumber;
         this.type = type;
@@ -46,15 +51,17 @@ public class Room {
         this.doors = new ArrayList<>();
         this.totalEnemies = 0;
         this.hasBeenPassed = false;
+        this.width = rightWall - leftWall;
+        this.height = bottomWall - topWall;
 
         // 根据房间类型设置门
         setupDoors();
+
+        setupObstacles();
     }
 
     private void setupDoors() {
-        //TODO:需要添加返回前一房间的门的逻辑,
-
-        // 随机添加门（至少有一个出口）
+        // 随机添加门（至少有一个）
         Random random = new Random();
 
         // 普通房间至少有两个门
@@ -81,6 +88,94 @@ public class Room {
                 doors.add(new Door(Direction.RIGHT));
             }
         }
+    }
+
+    private void setupObstacles() {
+        Random random = new Random();
+        Obstacle.ObstacleType obstacleType;
+        int minObstacles, maxObstacles;
+        int damage =0;
+
+        // 设置障碍物数量范围
+        switch (type) {
+            case EMPTY:
+                minObstacles = 0;
+                maxObstacles = 0;
+                break;
+            case NORMAL:
+                minObstacles = 1;
+                maxObstacles = 5;
+                break;
+            case BOSS:
+                minObstacles = 0;
+                maxObstacles = 4;
+                break;
+            default:
+                minObstacles = 0;
+                maxObstacles = 3;
+                break;
+        }
+
+        int obstacleCount = random.nextInt(maxObstacles - minObstacles + 1) + minObstacles;
+
+        double obstacleSize = 30;  // 障碍物大小
+        double obstacleWidth = 30;
+        double obstacleHeight = 30;
+
+        for (int i = 0; i < obstacleCount; i++) {
+
+            double x, y;
+            boolean isPositionValid;
+            obstacleType = Obstacle.getRandomObstacleType();
+            if(obstacleType == Obstacle.ObstacleType.STONE){
+                damage = 0;
+            }
+            else if(obstacleType== Obstacle.ObstacleType.SPINE){
+                damage = 1;
+            }
+
+
+            // 循环直到生成合法位置
+            do {
+                isPositionValid = true;
+                // 随机生成位置
+                x = random.nextDouble() * (width - obstacleSize);
+                y = random.nextDouble() * (height - obstacleSize);
+
+                // 检查是否与门重叠
+                for (Door door : doors) {
+                    double doorX = door.getX();
+                    double doorY = door.getY();
+                    double doorWidth = door.getWidth();
+                    double doorHeight = door.getHeight();
+                    // 检测障碍物与门是否碰撞
+                    if (x < doorX + doorWidth &&
+                            x + obstacleSize > doorX &&
+                            y < doorY + doorHeight &&
+                            y + obstacleSize > doorY) {
+                        isPositionValid = false;
+                        break;
+                    }
+                }
+
+                // 检查是否与已生成的障碍物重叠
+                if (isPositionValid) {
+                    for (Obstacle obs : obstacles) {
+                        if (x < obs.getX() + obs.getWidth() &&
+                                x + obstacleSize > obs.getX() &&
+                                y < obs.getY() + obs.getHeight() &&
+                                y + obstacleSize > obs.getY()) {
+                            isPositionValid = false;
+                            break;
+                        }
+                    }
+                }
+            } while (!isPositionValid);
+
+            // 添加合法的障碍物到集合
+            obstacles.add(new Obstacle(x, y, obstacleWidth, obstacleHeight, obstacleType, damage));
+        }
+
     }
 
     // 在房间中生成敌人
@@ -163,6 +258,22 @@ public class Room {
         // 绘制地板
         gc.setFill(Color.rgb(30, 30, 30));
         gc.fillRect(leftWall, topWall, rightWall - leftWall, bottomWall - topWall);
+
+        // 绘制障碍物 TODO
+        gc.setFill(Color.DARKGRAY);
+        for (Obstacle obs : obstacles) {
+            if(obs.getType() == Obstacle.ObstacleType.STONE){
+                gc.setFill(Color.DARKGRAY);
+            }else if(obs.getType() == Obstacle.ObstacleType.SPINE){
+                gc.setFill(Color.RED);
+            }
+            gc.fillRect(
+                    obs.getX(),
+                    obs.getY(),
+                    obs.getWidth(),
+                    obs.getHeight()
+            );
+        }
 
         // 绘制门
         gc.setFill(Color.BROWN);
@@ -259,5 +370,9 @@ public class Room {
 
     public void setHasBeenPassed(boolean hasBeenPassed) {
         this.hasBeenPassed = hasBeenPassed;
+    }
+
+    public List<Obstacle> getObstacles() {
+        return obstacles;
     }
 }

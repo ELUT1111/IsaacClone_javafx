@@ -1,5 +1,6 @@
 package com.example.isaacclone;
 
+import com.example.isaacclone.rooms.Door;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
@@ -24,11 +25,12 @@ public class GameController {
     @FXML private Label enemiesLabel;
 
     private GraphicsContext gc;
-    private EntityManager entityManager;
+    private static EntityManager entityManager;
     private InputHandler inputHandler;
-    private Room currentRoom;
+    private static Room currentRoom;
     private boolean isRunning;
     private Player player;
+    private boolean isGameOver = false;
 
     @FXML
     public void initialize() {
@@ -86,24 +88,46 @@ public class GameController {
 
                 lastTime = now;
 
+                long sleepTime = (long)((lastTime - System.nanoTime() + nsPerUpdate)/1_000_000);
                 // 控制循环速度
-                try {
-                    Thread.sleep(16);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
+                if (sleepTime > 0) {
+                    try {
+                        Thread.sleep(sleepTime);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
                 }
             }
         }).start();
     }
 
     private void update(double delta) {
-        // 更新所有实体
-        entityManager.update(delta, inputHandler, currentRoom);
+        if (!isGameOver) {
+            entityManager.update(delta, inputHandler, currentRoom);
 
+            // 检查玩家是否死亡
+            if (player != null && !player.isAlive()) {
+                isGameOver = true;
+            }
+
+            // 检查房间是否清空
+            if (currentRoom.isCleared(entityManager)) {
+                // 房间清空逻辑
+            }
+        } else {
+            // 游戏结束时检测重启按键
+            if (inputHandler.isKeyPressed(InputHandler.Key.RESTART)) {
+                resetGame();
+            }
+        }
         // 检查房间是否清空
         if (currentRoom.isCleared(entityManager)) {
-            // 可以切换到下一个房间
-            //TODO
+            for(Door door:currentRoom.getDoors()){
+                if(door.touchDoor(player)){
+                    door.toggleRoom();
+                }
+            }
         }
 
         // 更新UI信息
@@ -141,17 +165,42 @@ public class GameController {
     private void handleKeyPress(KeyEvent event) {
         inputHandler.handleKeyPress(event);
 
-        // 处理特殊按键，如切换房间
+        // 处理特殊按键
         if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.NEXT_ROOM))) {
             System.out.println("尝试进入下一房间");
-            if (currentRoom.isCleared(entityManager)) {
-                currentRoom = RoomGenerator.generateRandomRoom();
-                currentRoom.spawnEnemies(entityManager);
-            }
+            toggleRoom();
+        }
+    }
+
+    public static void toggleRoom() {
+        if (currentRoom.isCleared(entityManager)) {
+            currentRoom = RoomGenerator.generateRandomRoom();
+            currentRoom.spawnEnemies(entityManager);
         }
     }
 
     private void handleKeyRelease(KeyEvent event) {
         inputHandler.handleKeyRelease(event);
+    }
+
+    private void resetGame() {
+        // 重置游戏状态
+        isGameOver = false;
+
+        // 重置房间编号
+        RoomGenerator.resetRoomNumbering();
+
+        // 清空所有实体
+        entityManager.clearAll();
+
+        // 生成新的初始房间
+        currentRoom = RoomGenerator.generateRandomRoom();
+
+        // 创建新玩家
+        player = new Player(300, 250);
+        entityManager.addEntity(player);
+
+        // 生成新房间的敌人
+        currentRoom.spawnEnemies(entityManager);
     }
 }

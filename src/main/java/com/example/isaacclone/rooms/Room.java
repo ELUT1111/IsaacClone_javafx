@@ -1,5 +1,6 @@
 package com.example.isaacclone.rooms;
 
+import com.example.isaacclone.ResLoader;
 import com.example.isaacclone.entities.Obstacle;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -259,20 +260,16 @@ public class Room {
         gc.setFill(Color.rgb(30, 30, 30));
         gc.fillRect(leftWall, topWall, rightWall - leftWall, bottomWall - topWall);
 
-        // 绘制障碍物 TODO
-        gc.setFill(Color.DARKGRAY);
+        // 绘制障碍物
         for (Obstacle obs : obstacles) {
             if(obs.getType() == Obstacle.ObstacleType.STONE){
-                gc.setFill(Color.DARKGRAY);
+                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
             }else if(obs.getType() == Obstacle.ObstacleType.SPINE){
-                gc.setFill(Color.RED);
+                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
             }
-            gc.fillRect(
-                    obs.getX(),
-                    obs.getY(),
-                    obs.getWidth(),
-                    obs.getHeight()
-            );
+
         }
 
         // 绘制门

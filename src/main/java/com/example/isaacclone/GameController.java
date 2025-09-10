@@ -41,6 +41,7 @@ public class GameController {
 
     private GraphicsContext gc;
     private static EntityManager entityManager;
+    private static ResLoader resLoader;
     private InputHandler inputHandler;
     private static Room currentRoom;
     private boolean isRunning;
@@ -68,8 +69,12 @@ public class GameController {
         // 初始化游戏组件
         inputHandler = new InputHandler();
         entityManager = EntityManager.getInstance();
+        resLoader = ResLoader.getInstance();
         currentRoom = RoomGenerator.generateRandomRoom();
         mapGenerator = new MapGenerator();
+
+        //资源预加载
+        resPreLoad();
 
         // 创建玩家,确报玩家在中心
 
@@ -106,6 +111,14 @@ public class GameController {
 
         // 播放房间背景音乐
         playRoomMusic();
+    }
+
+    private void resPreLoad() {
+        resLoader.preloadImage(new String[]{"obstacle/spine0_back.jpg",
+                "obstacle/spine0_front.jpg",
+                "obstacle/stone0_back.jpg",
+                "obstacle/stone0_front.jpg"
+        });
     }
 
     private void setupInputHandling() {

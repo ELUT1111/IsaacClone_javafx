@@ -12,6 +12,7 @@ public class Bullet extends Entity {
     private int lifetime; // 子弹生命周期（帧数）
     private int maxLifetime; // 最大生命周期
 
+
     public Bullet(double x, double y, double width, double height,
                   double damage, double speed, double angle) {
         super(x, y, width, height);

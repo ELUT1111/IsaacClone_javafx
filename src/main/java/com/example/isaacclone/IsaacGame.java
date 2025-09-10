@@ -10,8 +10,15 @@ public class IsaacGame extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         // 加载游戏主界面
-        FXMLLoader fxmlLoader = new FXMLLoader(IsaacGame.class.getResource("game-view.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(IsaacGame.class.getResource("start-view.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 800, 600);
+
+
+        // 获取控制器并设置舞台引用
+        com.example.isaacclone.StartViewController controller = fxmlLoader.getController();
+        controller.setStage(stage);
+
+
 
         // 配置舞台
         stage.setTitle("以撒的结合 复刻版");

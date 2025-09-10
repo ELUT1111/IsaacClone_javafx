@@ -14,6 +14,11 @@ import com.example.isaacclone.entities.Player;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
 import com.example.isaacclone.rooms.RoomGenerator;
+//新增import语句
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import java.io.IOException;
 
 public class GameController {
     @FXML private AnchorPane gamePane;
@@ -31,6 +36,9 @@ public class GameController {
     private boolean isRunning;
     private Player player;
     private boolean isGameOver = false;
+    // 添加以下成员变量
+    private Stage pauseStage;
+    private boolean isPaused = false;
 
     @FXML
     public void initialize() {
@@ -102,7 +110,12 @@ public class GameController {
         }).start();
     }
 
+    // 修改update方法，添加暂停逻辑
     private void update(double delta) {
+        if (isPaused) { // 如果游戏暂停，不更新游戏状态
+            return;
+        }
+
         if (!isGameOver) {
             entityManager.update(delta, inputHandler, currentRoom);
 
@@ -162,6 +175,7 @@ public class GameController {
         });
     }
 
+    // 修改handleKeyPress方法，添加ESC键处理
     private void handleKeyPress(KeyEvent event) {
         inputHandler.handleKeyPress(event);
 
@@ -170,7 +184,55 @@ public class GameController {
             System.out.println("尝试进入下一房间");
             toggleRoom();
         }
+
+        // 处理暂停键（ESC）
+        if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.PAUSE)) && !isGameOver) {
+            if (!isPaused) {
+                pauseGame();
+            }
+        }
     }
+
+    // 添加暂停游戏方法
+    private void pauseGame() {
+        isPaused = true;
+        try {
+            // 加载暂停界面
+            FXMLLoader fxmlLoader = new FXMLLoader(IsaacGame.class.getResource("pause-menu.fxml"));
+            Scene pauseScene = new Scene(fxmlLoader.load(), 400, 300);
+
+            pauseStage = new Stage();
+            pauseStage.setTitle("游戏暂停");
+            pauseStage.setScene(pauseScene);
+            pauseStage.initOwner(gamePane.getScene().getWindow());
+            pauseStage.setResizable(false);
+
+            // 设置控制器引用
+            PauseMenuController controller = fxmlLoader.getController();
+            controller.setPauseStage(pauseStage);
+            controller.setGameController(this);
+
+            pauseStage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // 添加继续游戏方法
+    public void resumeGame() {
+        isPaused = false;
+        gamePane.requestFocus(); // 重新获取焦点以接收输入
+    }
+
+    // 添加退出游戏方法
+    public void exitGame() {
+        Platform.exit();
+        System.exit(0);
+    }
+
+
+
+
 
     public static void toggleRoom() {
         if (currentRoom.isCleared(entityManager)) {

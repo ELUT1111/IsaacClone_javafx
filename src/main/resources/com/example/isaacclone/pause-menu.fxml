@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.isaacclone.PauseMenuController"
+            prefHeight="300.0" prefWidth="400.0"
+            style="-fx-background-color: #2b2b2b;">
+
+    <VBox alignment="CENTER" spacing="20" layoutX="100" layoutY="80">
+        <Button fx:id="resumeButton" text="继续游戏" prefWidth="200"/>
+        <Button fx:id="exitButton" text="退出游戏" prefWidth="200"/>
+    </VBox>
+
+</AnchorPane>

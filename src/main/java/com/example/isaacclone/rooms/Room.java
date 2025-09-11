@@ -122,7 +122,7 @@ public class Room {
                 maxObstacles = 0;
                 break;
             case NORMAL:
-                minObstacles = 1;
+                minObstacles = 2;
                 maxObstacles = 5;
                 break;
             case BOSS:
@@ -235,7 +235,7 @@ public class Room {
             totalEnemies = 0;
         }
         else {
-            totalEnemies = random.nextInt(0); // 其他房间0-1个敌人
+            totalEnemies = random.nextInt(2); // 其他房间0-1个敌人
         }
 
         // 生成敌人

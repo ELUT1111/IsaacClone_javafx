@@ -283,10 +283,6 @@ public class GameController {
             if (inputHandler.isKeyPressed(InputHandler.Key.RESTART)) {
                 resetGame();
             }
-            // 检测空格键返回开始界面
-            else if (inputHandler.isKeyPressed(InputHandler.Key.SPACE)) {
-                returnToStartView();
-            }
         }
         // 检查房间是否清空
         if (currentRoom.isCleared(entityManager)) {

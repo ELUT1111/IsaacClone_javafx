@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 
 //未完善
-public class ResLoader {
+    public class ResLoader {
     private static ResLoader instance;
 
     // 资源缓存：键为资源路径，值为加载的资源对象
@@ -18,7 +18,7 @@ public class ResLoader {
     private static final String IMAGE_ROOT = "/images/";  // 图片存放目录
     private static final String SOUND_ROOT = "/sounds/";   // 音频存放目录
 
-
+    // 构造函数
     private ResLoader() {
         imageCache = new HashMap<>();
         audioCache = new HashMap<>();

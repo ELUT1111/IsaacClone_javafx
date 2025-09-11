@@ -1,6 +1,8 @@
 package com.example.isaacclone.entities;
 
+import com.example.isaacclone.ResLoader;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
@@ -17,6 +19,8 @@ public class Enemy extends Entity {
     private double moveInterval;
     private double targetX;
     private double targetY;
+
+    private Image enemyImage;
 
     // 敌人类型枚举
     public enum EnemyType {
@@ -36,7 +40,7 @@ public class Enemy extends Entity {
     }
 
     public Enemy(double x, double y, EnemyType type) {
-        super(x, y, 25, 25);
+        super(x, y, 48, 48);
         this.type = type;
         this.health = type.health;
         this.damage = type.damage;
@@ -44,7 +48,26 @@ public class Enemy extends Entity {
         this.random = new Random();
         this.moveTimer = 0;
         this.moveInterval = 100; // 敌人改变移动方向的时间间隔
+
+        loadImageForType();
     }
+
+    private void loadImageForType(){
+        String imageName = "";
+        switch (type){
+            case NORMAL:
+                imageName = "monster/monster_redfly0_front.png";
+                break;
+            case FAST:imageName = "monster/zhizhu.png";
+                break;
+            case STRONG:imageName = "monster/people_head_back.png";
+                break;
+        }
+
+        this.enemyImage = ResLoader.getInstance().loadImage(imageName);
+    }
+
+
 
     @Override
     public void update(double delta, InputHandler input, Room room) {
@@ -126,21 +149,7 @@ public class Enemy extends Entity {
 
     @Override
     public void render(GraphicsContext gc) {
-        // 根据敌人类型绘制不同颜色 TODO:添加素材
-        switch (type) {
-            case NORMAL:
-                gc.setFill(Color.GREEN);
-                break;
-            case FAST:
-                gc.setFill(Color.YELLOW);
-                break;
-            case STRONG:
-                gc.setFill(Color.DARKGREEN);
-                break;
-        }
-
-        gc.fillOval(x, y, width, height);
-
+        gc.drawImage(enemyImage,x,y,width,height);
         // 绘制生命值条
         gc.setFill(Color.RED);
         double healthBarWidth = (health / (double)type.health) * width;
@@ -153,7 +162,6 @@ public class Enemy extends Entity {
         if (health <= 0) {
             setAlive(false);
             // TODO:在这里添加敌人死亡时的逻辑
-            //System.out.println("One enemy is killed");
         }
     }
 

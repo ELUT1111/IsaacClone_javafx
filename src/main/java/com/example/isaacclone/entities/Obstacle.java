@@ -65,7 +65,8 @@ public class Obstacle extends Entity {
     }
 
     private void checkBulletCollision() {
-        if(EntityManager.getInstance().getPlayer().isAlive() && !EntityManager.getInstance().getPlayer().isGetOuijaBoard()) {
+        Player player = EntityManager.getInstance().getPlayer();
+        if(player!=null&&EntityManager.getInstance().getPlayer().isAlive() && !EntityManager.getInstance().getPlayer().isGetOuijaBoard()) {
             List<Entity> entities = EntityManager.getInstance().getEntities();
             for (Entity entity : entities) {
                 if (entity instanceof Bullet && entity.isAlive() && collidesWith(entity)) {

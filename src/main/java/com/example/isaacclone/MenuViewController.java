@@ -94,7 +94,7 @@ public class MenuViewController {
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.setTitle("以撒的结合 复刻版 - 游戏中");
-        } catch (IOException e) {
+        } catch (Exception e) {
             System.err.println("加载游戏界面失败: " + e.getMessage());
         }
     }
@@ -125,7 +125,7 @@ public class MenuViewController {
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.setTitle("以撒的结合 复刻版");
-        } catch (IOException e) {
+        } catch (Exception e) {
             System.err.println("加载初始界面失败: " + e.getMessage());
         }
     }

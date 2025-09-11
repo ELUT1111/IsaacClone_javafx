@@ -128,8 +128,9 @@ public class Bullet extends Entity {
         for (Enemy enemy : EntityManager.getInstance().getEnemies()) {
             if (enemy.isAlive() && collidesWith(enemy)) {
                 enemy.takeDamage(damage);
-                setAlive(false); // 击中敌人后子弹消失
-                
+                if(EntityManager.getInstance().getPlayer().isAlive() && !EntityManager.getInstance().getPlayer().isGetArrow()){
+                    setAlive(false); // 击中敌人后子弹消失
+                }
                 // 播放敌人受伤音效
                 if (gameController != null) {
                     gameController.shootBreakSound();

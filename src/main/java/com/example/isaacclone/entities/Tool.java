@@ -1,0 +1,151 @@
+package com.example.isaacclone.entities;
+
+import com.example.isaacclone.ResLoader;
+import com.example.isaacclone.input.InputHandler;
+import com.example.isaacclone.rooms.Room;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
+
+import java.util.Random;
+
+public class Tool extends Entity {
+    public enum ToolType {
+        ARROW, //丘比特之箭使子弹具有穿透效果
+        MILK(30), //牛奶增加一格血量上限
+        STEVEN(1), //史蒂夫:伤害+1
+        SAD_ONION(5),//伤心洋葱:增加射速
+        OUIJA_BOARD;//通灵版:使子弹能穿越障碍物
+
+        public final double value;
+
+        ToolType(){
+            this.value = 0;
+        }
+        ToolType(double value) {
+            this.value = value;
+        }
+    }
+    private ToolType type;
+    private Image image = null;
+    public static Random rand = new Random();
+
+    public Tool(double x,double y){
+        super(x,y,50,50);
+        this.type = getRandomToolType();
+        if(type == ToolType.ARROW){
+            width=23;
+            height=55;
+        }
+    }
+
+    public Tool(double x, double y, double width, double height, ToolType type) {
+        super(x, y, width, height);
+        this.type = type;
+        this.alive = true;
+        switch (type) {
+            case ARROW:
+                image = ResLoader.getInstance().loadImage( "prop/arrow.png");
+                this.width = 23;
+                this.height = 55;
+                break;
+            case MILK:
+                image = ResLoader.getInstance().loadImage( "prop/milk.png");
+                break;
+            case STEVEN:
+                image = ResLoader.getInstance().loadImage( "prop/steven.png");
+                break;
+            case SAD_ONION:
+                image = ResLoader.getInstance().loadImage( "prop/sad_onion.png");
+                break;
+            case OUIJA_BOARD:
+                image = ResLoader.getInstance().loadImage( "prop/ouija_board.png");
+                break;
+        }
+
+    }
+
+    public void update() {
+        checkPlayerCollision();
+    }
+
+    // 检查与玩家的碰撞
+    private void checkPlayerCollision() {
+        Player player = EntityManager.getInstance().getPlayer();
+        if (player != null && player.isAlive() && collidesWith(player) && isAlive()) {
+            applyEffect(player);
+            setAlive(false); // 道具被拾取后消失
+        }
+    }
+
+    // 应用道具效果
+    private void applyEffect(Player player) {
+        switch (type) {
+            case ARROW:
+                player.setGetArrow(true);
+                System.out.println("丘比特之剑:子弹可穿透");
+                break;
+            case MILK:
+                player.setMaxHealth(player.getMaxHealth() + (int)type.value);
+                player.heal((int)type.value);
+                System.out.println("获得牛奶！现在生命值: " + player.getHealth());
+                break;
+            case STEVEN:
+                player.setDamage(player.getDamage() + (int)type.value);
+                System.out.println("史蒂文: 基础伤害UP");
+                break;
+            case SAD_ONION:
+                player.setFireRate(player.getFireRate() - (int)type.value);
+                System.out.println("伤心洋葱: 射速增加");
+                break;
+            case OUIJA_BOARD:
+                player.setGetOuijaBoard(true);
+                System.out.println("通灵版: 子弹可穿过障碍物");
+                break;
+        }
+    }
+
+    @Override //弃用
+    public void update(double delta, InputHandler input, Room room) {
+
+    }
+
+    @Override
+    public void render(GraphicsContext gc) {
+        gc.drawImage(image, x, y, width, height);
+    }
+
+    public ToolType getType() {
+        return type;
+    }
+
+    public void setType(ToolType type) {
+        this.type = type;
+    }
+
+    public Image getImage() {
+        return image;
+    }
+
+    public void setImage(Image image) {
+        this.image = image;
+    }
+
+    public static ToolType getRandomToolType() {
+        double random = rand.nextDouble();
+        if(random < 0.3) {
+            return ToolType.STEVEN;
+        }
+        else if(random < 0.6) {
+            return ToolType.SAD_ONION;
+        }
+        else if(random < 0.7) {
+            return ToolType.MILK;
+        }
+        else if(random < 0.85) {
+            return ToolType.ARROW;
+        }
+        else {
+            return ToolType.OUIJA_BOARD;
+        }
+    }
+}

@@ -21,6 +21,9 @@ public class Player extends Entity {
     private Image playerImage;
     private GameController controller;
 
+    private boolean getArrow = false;
+    private boolean getOuijaBoard = false;
+
     public Player(double x, double y) {
         super(x, y, 42, 50);
         this.maxHealth = 100;
@@ -31,6 +34,7 @@ public class Player extends Entity {
         this.fireCooldown = 0;
         this.tearRange = 300; // 眼泪射程
         this.tearSpeed = 5; // 眼泪速度
+
 
         try {
             playerImage = new Image(getClass().getResourceAsStream("/images/character/Isaac.png"));
@@ -181,4 +185,31 @@ public class Player extends Entity {
     public void setFireRate(double fireRate) { this.fireRate = fireRate; }
     public void setTearRange(double tearRange) { this.tearRange = tearRange; }
     public void setTearSpeed(double tearSpeed) { this.tearSpeed = tearSpeed; }
+
+    public double getFireRate() {
+        return fireRate;
+    }
+
+    public void setMaxHealth(int maxHealth) {
+        this.maxHealth = maxHealth;
+    }
+
+    public int getMaxHealth() {
+        return maxHealth;
+    }
+    public boolean isGetArrow() {
+        return getArrow;
+    }
+
+    public void setGetArrow(boolean getArrow) {
+        this.getArrow = getArrow;
+    }
+
+    public boolean isGetOuijaBoard() {
+        return getOuijaBoard;
+    }
+
+    public void setGetOuijaBoard(boolean getOuijaBoard) {
+        this.getOuijaBoard = getOuijaBoard;
+    }
 }

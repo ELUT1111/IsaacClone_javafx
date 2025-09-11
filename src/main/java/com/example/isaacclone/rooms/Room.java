@@ -2,6 +2,7 @@ package com.example.isaacclone.rooms;
 
 import com.example.isaacclone.ResLoader;
 import com.example.isaacclone.entities.Obstacle;
+import com.example.isaacclone.entities.Tool;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import com.example.isaacclone.entities.Enemy;
@@ -22,14 +23,19 @@ public class Room {
     private double height;
     private List<Door> doors;
     private List<Obstacle> obstacles = new ArrayList<>();
+    private List<Tool> tools = new ArrayList<>();
     private int totalEnemies;
     public Point pos; //在地图中坐标
     private boolean hasBeenPassed;
     public boolean hasBeenSeen = false; //记录是否在小地图上显示
+    private boolean hasGeneratedLoot = false; // 清空奖励标记
 
     public void update() {
         for (Obstacle obstacle : obstacles) {
             obstacle.update();
+        }
+        for (Tool tool : tools) {
+            tool.update();
         }
     }
 
@@ -60,6 +66,8 @@ public class Room {
         setupDoors();
 
         setupObstacles();
+
+        //setupTools();
     }
 
     private void setupDoors() {
@@ -104,13 +112,21 @@ public class Room {
                 minObstacles = 0;
                 maxObstacles = 0;
                 break;
+            case SHOP:
+                minObstacles = 0;
+                maxObstacles = 0;
+                break;
+            case TREASURE:
+                minObstacles = 0;
+                maxObstacles = 0;
+                break;
             case NORMAL:
                 minObstacles = 1;
                 maxObstacles = 5;
                 break;
             case BOSS:
                 minObstacles = 0;
-                maxObstacles = 4;
+                maxObstacles = 3;
                 break;
             default:
                 minObstacles = 0;
@@ -179,6 +195,16 @@ public class Room {
         }
 
     }
+    public void setupTools() {
+        if(type == RoomType.TREASURE){
+            Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, Tool.getRandomToolType());
+            tools.add(newTool);
+       }
+        else if(type == RoomType.SHOP){
+            Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, Tool.getRandomToolType());
+            tools.add(newTool);
+        }
+    }
 
     // 在房间中生成敌人
     public void spawnEnemies(EntityManager entityManager) {
@@ -190,11 +216,11 @@ public class Room {
         } else if (type == RoomType.BOSS) {
             totalEnemies = 1; // BOSS房间只有一个BOSS
         }
-        else if(type == RoomType.EMPTY) {
+        else if(type == RoomType.EMPTY || type == RoomType.SHOP || type == RoomType.TREASURE) {
             totalEnemies = 0;
         }
         else {
-            totalEnemies = random.nextInt(2); // 其他房间0-1个敌人
+            totalEnemies = random.nextInt(0); // 其他房间0-1个敌人
         }
 
         // 生成敌人
@@ -263,16 +289,14 @@ public class Room {
 
         // 绘制障碍物
         for (Obstacle obs : obstacles) {
-            if(obs.getType() == Obstacle.ObstacleType.STONE){
-                //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
-                //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
-                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone.png"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
-            }else if(obs.getType() == Obstacle.ObstacleType.SPINE){
-                //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
-                //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
-                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine.png"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
-            }
+            obs.render(gc);
+        }
 
+        //绘制道具
+        for(Tool tool : tools) {
+            if(tool.isAlive()){
+                tool.render(gc);
+            }
         }
 
         // 绘制门
@@ -374,5 +398,17 @@ public class Room {
 
     public List<Obstacle> getObstacles() {
         return obstacles;
+    }
+
+    public List<Tool> getTools() {
+        return tools;
+    }
+
+    public boolean isHasGeneratedLoot() {
+        return hasGeneratedLoot;
+    }
+
+    public void setHasGeneratedLoot(boolean hasGeneratedLoot) {
+        this.hasGeneratedLoot = hasGeneratedLoot;
     }
 }

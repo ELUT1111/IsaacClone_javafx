@@ -1,5 +1,7 @@
 package com.example.isaacclone.entities;
 
+import com.example.isaacclone.GameController;
+import com.example.isaacclone.ResLoader;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
 import javafx.scene.canvas.GraphicsContext;
@@ -31,7 +33,6 @@ public class Obstacle extends Entity {
         checkBulletCollision();
 
         checkEnemyCOllision();
-
     }
 
     @Override
@@ -41,7 +42,15 @@ public class Obstacle extends Entity {
 
     @Override
     public void render(GraphicsContext gc) {
-
+        if(getType() == Obstacle.ObstacleType.STONE){
+            //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+            //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+            gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone.png"), getX(), getY(), getWidth(), getWidth());
+        }else if(getType() == Obstacle.ObstacleType.SPINE){
+            //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+            //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+            gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine.png"), getX(), getY(), getWidth(), getWidth());
+        }
     }
     private void checkPlayerCollision() {
         Player player = EntityManager.getInstance().getPlayer();
@@ -56,11 +65,13 @@ public class Obstacle extends Entity {
     }
 
     private void checkBulletCollision() {
-        List<Entity> entities = EntityManager.getInstance().getEntities();
-        for (Entity entity : entities) {
-            if (entity instanceof Bullet && entity.isAlive() && collidesWith(entity)) {
-                if(this.type == ObstacleType.STONE) {
-                    entity.setAlive(false); // 销毁子弹
+        if(EntityManager.getInstance().getPlayer().isAlive() && !EntityManager.getInstance().getPlayer().isGetOuijaBoard()) {
+            List<Entity> entities = EntityManager.getInstance().getEntities();
+            for (Entity entity : entities) {
+                if (entity instanceof Bullet && entity.isAlive() && collidesWith(entity)) {
+                    if (this.type == ObstacleType.STONE) {
+                        entity.setAlive(false); // 销毁子弹
+                    }
                 }
             }
         }
@@ -69,8 +80,8 @@ public class Obstacle extends Entity {
     private void checkEnemyCOllision(){
         List<Entity> entities = EntityManager.getInstance().getEntities();
         for (Entity entity : entities) {
-            if(entity instanceof Enemy && entity.isAlive() && collidesWith(entity)) {
-                if(this.type == ObstacleType.STONE) {
+            if (entity instanceof Enemy && entity.isAlive() && collidesWith(entity)) {
+                if (this.type == ObstacleType.STONE) {
                     resolveCollision(entity);
                 }
             }

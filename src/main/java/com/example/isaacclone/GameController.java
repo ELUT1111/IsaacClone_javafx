@@ -1,6 +1,7 @@
 package com.example.isaacclone;
 
 
+import com.example.isaacclone.entities.Tool;
 import com.example.isaacclone.rooms.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -31,6 +32,8 @@ import javafx.animation.FadeTransition;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
+
 
 public class GameController {
     @FXML private AnchorPane gamePane;
@@ -40,6 +43,30 @@ public class GameController {
     @FXML private Label speedLabel;
     @FXML private Label roomLabel;
     @FXML private Label enemiesLabel;
+
+    public static String[] imgStr = new String[]{
+            "obstacle/spine0_back.jpg",
+            "obstacle/spine0_front.jpg",
+            "obstacle/stone0_back.jpg",
+            "obstacle/stone0_front.jpg",
+            "obstacle/stone.png",
+            "obstacle/spine.png",
+            "bullet/bullet0_back.jpg",
+            "prop/arrow.png",
+            "prop/milk.png",
+            "prop/ouija_board.png",
+            "prop/sad_onion.png",
+            "prop/steven.png",
+            "prop/prop2_back.jpg",
+            "prop/prop3_front.jpg",
+            "prop/prop3_back.jpg",
+            "prop/prop4_front.jpg",
+            "prop/prop4_back.jpg",
+            "prop/prop5_front.jpg",
+            "prop/prop5_back.jpg",
+            "prop/prop6_front.jpg",
+            "prop/prop6_back.jpg",
+    };
 
     private GraphicsContext gc;
     private static EntityManager entityManager;
@@ -134,16 +161,8 @@ public class GameController {
         playRoomMusic();
     }
 
-    //TODO :在这里加载资源
     private void resPreLoad() {
-        resLoader.preloadImage(new String[]{"obstacle/spine0_back.jpg",
-                "obstacle/spine0_front.jpg",
-                "obstacle/stone0_back.jpg",
-                "obstacle/stone0_front.jpg",
-                "obstacle/stone.png",
-                "obstacle/spine.png",
-                "bullet/bullet0_back.jpg"
-        });
+        resLoader.preloadImage(imgStr);
     }
 
     // 返回开始界面
@@ -159,7 +178,7 @@ public class GameController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("start-view.fxml"));
             Parent root = loader.load();
 
-            // 获取控制器并设置舞台引用
+            //获取控制器并设置舞台引用
             StartViewController controller = loader.getController();
             controller.setStage(stage);
 
@@ -167,7 +186,7 @@ public class GameController {
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.setTitle("以撒的结合 复刻版");
-        } catch (IOException e) {
+        } catch (Exception e) {
             System.err.println("加载开始界面失败: " + e.getMessage());
         }
     }
@@ -258,7 +277,6 @@ public class GameController {
 
             // 检查房间是否清空
             if (currentRoom.isCleared(entityManager)) {
-                // 房间清空逻辑
             }
         } else {
             // 游戏结束时检测重启按键
@@ -491,11 +509,29 @@ public class GameController {
             player.setY(spawnY);
         }
 
-        //生成敌人
+        //生成敌人和道具
         if(!currentRoom.isHasBeenPassed())
         {
             currentRoom.spawnEnemies(entityManager);
             currentRoom.setHasBeenPassed(true);
+
+            currentRoom.setupTools();
+
+            //TODO 待完善
+//            if(currentRoom.isCleared(entityManager)){
+//                if(currentRoom.getType() == Room.RoomType.NORMAL && !currentRoom.isHasGeneratedLoot()){
+//                    System.out.println("你好");
+//                    Random random = new Random();
+//                    if((random.nextInt(100))<25){
+//                        //25%概率生成奖励
+//                        double centerX = (currentRoom.getLeftWall() + currentRoom.getRightWall()) / 2.0;
+//                        double centerY = (currentRoom.getTopWall() + currentRoom.getBottomWall()) / 2.0;
+//                        Tool tool = new Tool(centerX,centerY);
+//                        currentRoom.getTools().add(tool);
+//                        currentRoom.setHasGeneratedLoot(true);
+//                    }
+//            }
+//            }
         }
 
         System.out.println("进入房间 " + newRoom.getRoomNumber() + "，类型：" + newRoom.getType());
@@ -719,7 +755,7 @@ public class GameController {
             if (shootBreakSoundPlayer == null) {
                 URL soundUrl = getClass().getResource("/sounds/shootBreak.mp3");
                 if (soundUrl != null) {
-                    System.out.println("成功找到射击音效文件: " + soundUrl.toExternalForm());
+                    //System.out.println("成功找到射击音效文件: " + soundUrl.toExternalForm());
                     Media shootBreakSound = new Media(soundUrl.toExternalForm());
                     shootBreakSoundPlayer = new MediaPlayer(shootBreakSound);
 

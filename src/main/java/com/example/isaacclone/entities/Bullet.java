@@ -115,10 +115,6 @@ public class Bullet extends Entity {
         if (x < room.getLeftWall() || x + width > room.getRightWall() ||
                 y < room.getTopWall() || y + height > room.getBottomWall()) {
             setAlive(false);
-
-//            System.out.println("子弹超出边界销毁：x=" + x + ", y=" + y +
-//                    "，边界：(" + room.getLeftWall() + "," + room.getTopWall() +
-//                    ")-(" + room.getRightWall() + "," + room.getBottomWall() + ")");
         }
 
     }
@@ -141,7 +137,7 @@ public class Bullet extends Entity {
 
     @Override
     public void render(GraphicsContext gc) {
-        // 绘制子弹（黄色矩形）
+        // 绘制子弹
         if(!alive)return;
 
         if(bulletImage!=null){

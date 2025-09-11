@@ -19,8 +19,6 @@ public class IsaacGame extends Application {
        StartViewController controller = fxmlLoader.getController();
        controller.setStage(stage);
 
-
-
         // 配置舞台
         stage.setTitle("以撒的结合 复刻版");
         stage.setScene(scene);

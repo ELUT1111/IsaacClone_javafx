@@ -100,8 +100,8 @@ public class GameController {
         // 创建玩家,确报玩家在中心
 
         //定义玩家的尺寸
-        final double playerWidth = 28;
-        final double playerHeight = 33;
+        final double playerWidth = 64;
+        final double playerHeight = 64;
 
         // 计算出能让玩家视觉居中的左上角坐标
         double startX = ((currentRoom.getLeftWall() + currentRoom.getRightWall()) / 2.0) - (playerWidth / 2.0);

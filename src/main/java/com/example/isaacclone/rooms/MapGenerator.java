@@ -5,13 +5,13 @@ import java.util.stream.Collectors;
 
 
 public class MapGenerator {
-    private static final int MAX_ROOMS = 10; // 最大房间数
+    private static final int MAX_ROOMS = 12; // 最大房间数
     private static final int MAX_PATH_LENGTH = 5; // 最大路径长度
     private static final int MIN_ITEM_ROOMS = 1; // 最小道具房数量
-    private static final int MAX_ITEM_ROOMS = 3; // 最大道具房数量
+    private static final int MAX_ITEM_ROOMS = 2; // 最大道具房数量
 
     private List<Room> allRooms = new ArrayList<>();
-    private Map<Point, Room> roomGrid = new HashMap<>(); // 用坐标记录房间位置
+    public Map<Point, Room> roomGrid = new HashMap<>(); // 用坐标记录房间位置
     private Room startRoom;
     private Room bossRoom;
     private int itemRoomCount = 0;
@@ -255,7 +255,7 @@ public class MapGenerator {
     }
 
     // 检查两个房间是否相连 √
-    private boolean areRoomsConnected(Room a, Room b) {
+    public static boolean areRoomsConnected(Room a, Room b) {
         // 根据门的位置和房间坐标判断
         for(Door doora : a.getDoors()) {
             if((a.getPos().getAdjacent(doora.getPosition()).equals(b.getPos()))){

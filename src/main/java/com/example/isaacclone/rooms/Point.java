@@ -4,7 +4,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 // 点坐标类，用于记录房间位置
 public  class Point {
-    int x, y;
+    public int x;
+    public int y;
 
     Point(int x, int y) {
         this.x = x;
@@ -12,7 +13,7 @@ public  class Point {
     }
 
     // 计算相邻点
-    Point getAdjacent(Direction dir) {
+    public Point getAdjacent(Direction dir) {
         switch (dir) {
             case TOP: return new Point(x, y - 1);
             case BOTTOM: return new Point(x, y + 1);

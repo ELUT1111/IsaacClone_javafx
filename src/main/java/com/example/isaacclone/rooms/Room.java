@@ -25,6 +25,7 @@ public class Room {
     private int totalEnemies;
     public Point pos; //在地图中坐标
     private boolean hasBeenPassed;
+    public boolean hasBeenSeen = false; //记录是否在小地图上显示
 
     public void update() {
         for (Obstacle obstacle : obstacles) {
@@ -263,11 +264,13 @@ public class Room {
         // 绘制障碍物
         for (Obstacle obs : obstacles) {
             if(obs.getType() == Obstacle.ObstacleType.STONE){
-                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
-                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+                //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+                //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone.png"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
             }else if(obs.getType() == Obstacle.ObstacleType.SPINE){
-                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
-                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+                //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+                //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
+                gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine.png"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
             }
 
         }

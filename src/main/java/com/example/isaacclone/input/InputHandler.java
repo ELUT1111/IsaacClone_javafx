@@ -11,7 +11,7 @@ public class InputHandler {
     public enum Key {
         UP, DOWN, LEFT, RIGHT,
         SHOOT_UP, SHOOT_DOWN, SHOOT_LEFT, SHOOT_RIGHT, // 射击方向键
-        NEXT_ROOM, PAUSE, RESTART
+        NEXT_ROOM, PAUSE, RESTART,MAP_TOGGLE
     }
 
     // 按键状态映射（是否按下）
@@ -43,6 +43,7 @@ public class InputHandler {
         keyMap.put(Key.NEXT_ROOM, KeyCode.E);
         keyMap.put(Key.PAUSE, KeyCode.ESCAPE);
         keyMap.put(Key.RESTART, KeyCode.R);
+        keyMap.put(Key.MAP_TOGGLE, KeyCode.M); //控制小地图
     }
 
     // 处理按键按下事件

@@ -1,8 +1,7 @@
 package com.example.isaacclone;
 
 
-import com.example.isaacclone.rooms.Door;
-import com.example.isaacclone.rooms.MapGenerator;
+import com.example.isaacclone.rooms.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
@@ -15,8 +14,6 @@ import javafx.scene.control.Label;
 import com.example.isaacclone.entities.EntityManager;
 import com.example.isaacclone.entities.Player;
 import com.example.isaacclone.input.InputHandler;
-import com.example.isaacclone.rooms.Room;
-import com.example.isaacclone.rooms.RoomGenerator;
 //新增import语句
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -49,6 +46,11 @@ public class GameController {
     private boolean isGameOver = false;
     private MapGenerator mapGenerator;
     private List<Room> allRooms;
+    // 小地图相关变量
+    private boolean isMapVisible = true;  //小地图是否可见
+    private final int MINI_MAP_SIZE = 150;  //小地图尺寸
+    private final int ROOM_CELL_SIZE = 15;  //房间单元格大小
+    private final int MAP_MARGIN = 10;      //小地图与界面边缘间距
     // 添加以下成员变量
     private Stage pauseStage;
     private boolean isPaused = false;
@@ -113,11 +115,15 @@ public class GameController {
         playRoomMusic();
     }
 
+    //TODO :在这里加载资源
     private void resPreLoad() {
         resLoader.preloadImage(new String[]{"obstacle/spine0_back.jpg",
                 "obstacle/spine0_front.jpg",
                 "obstacle/stone0_back.jpg",
-                "obstacle/stone0_front.jpg"
+                "obstacle/stone0_front.jpg",
+                "obstacle/stone.png",
+                "obstacle/spine.png",
+                "bullet/bullet0_back.jpg"
         });
     }
 
@@ -229,6 +235,10 @@ public class GameController {
 
         // 渲染所有实体
         entityManager.render(gc);
+
+        if(isMapVisible){
+            renderMiniMap();
+        }
     }
 
     private void updateHUD() {
@@ -255,6 +265,12 @@ public class GameController {
         if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.PAUSE)) && !isGameOver) {
             if (!isPaused) {
                 pauseGame();
+            }
+        }
+        // 处理小地图显示
+        if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.MAP_TOGGLE))) {
+            if(!isPaused){
+                isMapVisible = !isMapVisible;
             }
         }
     }
@@ -335,6 +351,7 @@ public class GameController {
         // 清除旧房间的敌人和子弹
         entityManager.clearNonPlayerEntities();
 
+        //newRoom.setHasBeenPassed(true);
         // 更新当前房间引用
         currentRoom = newRoom;
 
@@ -395,6 +412,85 @@ public class GameController {
         }
 
         System.out.println("进入房间 " + newRoom.getRoomNumber() + "，类型：" + newRoom.getType());
+    }
+    private void renderMiniMap() {
+
+        // 计算小地图位置
+        int mapX = (int)(gameCanvas.getWidth() - MINI_MAP_SIZE - MAP_MARGIN);
+        int mapY = MAP_MARGIN;
+
+        // 绘制地图背景
+        gc.setFill(new Color(0, 0, 0, 0.7));  // 半透明黑色背景
+        gc.fillRect(mapX, mapY, MINI_MAP_SIZE, MINI_MAP_SIZE);
+        gc.setStroke(Color.WHITE);
+        gc.strokeRect(mapX, mapY, MINI_MAP_SIZE, MINI_MAP_SIZE);  // 边框
+
+        // 计算地图中心偏移量
+        int centerOffsetX = MINI_MAP_SIZE / 2;
+        int centerOffsetY = MINI_MAP_SIZE / 2;
+
+        // 绘制所有房间
+        for (Room room : allRooms) {
+            Point roomPos = room.getPos();
+            if (roomPos == null) continue;
+
+            // 计算房间在小地图上的位置
+            int drawX = mapX + centerOffsetX + roomPos.x * ROOM_CELL_SIZE - ROOM_CELL_SIZE/2;
+            int drawY = mapY + centerOffsetY + roomPos.y * ROOM_CELL_SIZE - ROOM_CELL_SIZE/2;
+
+            // 根据房间类型设置
+            //TODO:添加素材
+            if (room == currentRoom) {
+                gc.setFill(Color.YELLOW);  // 当前房间黄色
+            } else if (room.getType() == Room.RoomType.BOSS) {
+                gc.setFill(Color.RED);  // BOSS房间红色
+            } else if (room.getType() == Room.RoomType.TREASURE) {
+                gc.setFill(Color.GREEN);  // 道具房绿色
+            } else if (room.getType() == Room.RoomType.SHOP) {
+                gc.setFill(Color.BROWN);  // 商店棕色
+            } else if (room.getType() == Room.RoomType.SECRET) {
+                gc.setFill(Color.GRAY);   // 隐藏房间灰色
+            } else if (room.getType() == Room.RoomType.EMPTY) {
+                gc.setFill(Color.WHITE);  // 空房间白色
+            } else {
+                gc.setFill(Color.ORANGE);   // 普通房间橙色
+            }
+
+            // 已探索的房间、当前房间和与当前房间连接的房间
+            if (room.isHasBeenPassed() || room == currentRoom || MapGenerator.areRoomsConnected(currentRoom,room) || room.hasBeenSeen) {
+                room.hasBeenSeen = true;
+                gc.fillRect(drawX, drawY, ROOM_CELL_SIZE, ROOM_CELL_SIZE);
+
+                // 绘制房间边框
+                gc.setStroke(Color.BLACK);
+                gc.strokeRect(drawX, drawY, ROOM_CELL_SIZE, ROOM_CELL_SIZE);
+            }
+        }
+
+        // 绘制房间之间的连接
+        gc.setStroke(Color.LIGHTGRAY);
+        for (Room room : allRooms) {
+            if (!room.hasBeenSeen && room != currentRoom) continue;
+
+            Point roomPos = room.getPos();
+            if (roomPos == null) continue;
+
+            int fromX = mapX + centerOffsetX + roomPos.x * ROOM_CELL_SIZE;
+            int fromY = mapY + centerOffsetY + roomPos.y * ROOM_CELL_SIZE;
+
+            // 检查各个方向的连接
+            for (Door door : room.getDoors()) {
+                Direction dir = door.getPosition();
+                Point adjacentPos = roomPos.getAdjacent(dir);
+                Room adjacentRoom = mapGenerator.roomGrid.get(adjacentPos);
+
+                if (adjacentRoom != null && adjacentRoom.hasBeenSeen) {
+                    int toX = mapX + centerOffsetX + adjacentPos.x * ROOM_CELL_SIZE;
+                    int toY = mapY + centerOffsetY + adjacentPos.y * ROOM_CELL_SIZE;
+                    gc.strokeLine(fromX, fromY, toX, toY);
+                }
+            }
+        }
     }
 
     // 播放房间背景音乐
@@ -501,7 +597,7 @@ public class GameController {
             if (hurtSoundPlayer == null) {
                 URL soundUrl = getClass().getResource("/sounds/hurt0.mp3");
                 if (soundUrl != null) {
-                    System.out.println("成功找到受伤音效文件: " + soundUrl.toExternalForm());
+                    //System.out.println("成功找到受伤音效文件: " + soundUrl.toExternalForm());
                     Media hurtSound = new Media(soundUrl.toExternalForm());
                     hurtSoundPlayer = new MediaPlayer(hurtSound);
 

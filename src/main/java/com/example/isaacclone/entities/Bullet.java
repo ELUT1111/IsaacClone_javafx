@@ -1,6 +1,7 @@
 package com.example.isaacclone.entities;
 
 import com.example.isaacclone.GameController;
+import com.example.isaacclone.ResLoader;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
@@ -14,7 +15,7 @@ public class Bullet extends Entity {
     private int lifetime; // 子弹生命周期（帧数）
     private int maxLifetime; // 最大生命周期
 
-    private Image bulletImage;
+    private Image bulletImage = ResLoader.getInstance().loadImage("bullet/bullet0_back.jpg"); //提前缓存子弹图片
     private GameController gameController;
 
     public Bullet(double x, double y, double width, double height,
@@ -30,12 +31,12 @@ public class Bullet extends Entity {
         this.maxLifetime = 120; // 子弹存在的最大帧数
         this.lifetime = maxLifetime;
 
-        try {
-            bulletImage = new Image(getClass().getResourceAsStream("/images/bullet/bullet0_back.jpg"));
-        }catch (Exception e){
-            System.err.println("角色图片加载失败:"+e.getMessage());
-            bulletImage = null;
-        }
+//        try {
+//            bulletImage = new Image(getClass().getResourceAsStream("/images/bullet/bullet0_back.jpg"));
+//        }catch (Exception e){
+//            System.err.println("角色图片加载失败:"+e.getMessage());
+//            bulletImage = null;
+//        }
 
     }
 
@@ -66,12 +67,12 @@ public class Bullet extends Entity {
         this.maxLifetime = 120; // 子弹存在的最大帧数
         this.lifetime = maxLifetime;
 
-        try {
-            bulletImage = new Image(getClass().getResourceAsStream("/images/bullet/bullet0_back.jpg"));
-        }catch (Exception e){
-            System.err.println("角色图片加载失败:"+e.getMessage());
-            bulletImage = null;
-        }
+//        try {
+//            bulletImage = new Image(getClass().getResourceAsStream("/images/bullet/bullet0_back.jpg"));
+//        }catch (Exception e){
+//            System.err.println("角色图片加载失败:"+e.getMessage());
+//            bulletImage = null;
+//        }
     }
 
     // 重载构造函数，直接指定方向和GameController

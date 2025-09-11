@@ -263,18 +263,18 @@ public class StartViewController {
                 // P键：暂停/播放音乐
                 toggleMusic();
             }
-            else if (event.getCode() == KeyCode.R) {
-                // R键：重新开始音乐
+            else if (event.getCode() == KeyCode.Y) {
+                // Y键：重新开始音乐
                 restartBackgroundMusic();
             }
-//            else if (event.getCode() == KeyCode.UP) {
-//                // 上箭头：增加音量
-//                increaseVolume();
-//            }
-//            else if (event.getCode() == KeyCode.DOWN) {
-//                // 下箭头：减少音量
-//                decreaseVolume();
-//            }
+            else if (event.getCode() == KeyCode.PAGE_UP) {
+                // 小键盘PGUp：增加音量
+                increaseVolume();
+            }
+            else if (event.getCode() == KeyCode.PAGE_DOWN) {
+                // 小键盘PGDN：减少音量
+                decreaseVolume();
+            }
             else if (event.getCode() == KeyCode.M) {
                 // M键：静音/取消静音
                 if (musicVolume > 0) {

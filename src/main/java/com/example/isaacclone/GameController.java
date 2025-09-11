@@ -7,6 +7,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
@@ -250,6 +251,11 @@ public class GameController {
     // 修改handleKeyPress方法，添加ESC键处理
     private void handleKeyPress(KeyEvent event) {
         inputHandler.handleKeyPress(event);
+        //任何时候按下R键都能够重启游戏
+        if(event.getCode() == KeyCode.R){
+            resetGame();
+            return;
+        }
 
         // 处理暂停键（ESC）
         if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.PAUSE)) && !isGameOver) {
@@ -305,8 +311,15 @@ public class GameController {
     private void resetGame() {
         // 重置游戏状态
         isGameOver = false;
+        isPaused = false;
         previousHealth = -1; // 重置上一帧生命值记录
 
+        //停止所有音效
+        stopRoomMusic();
+        if(deathSoundPlayer != null) deathSoundPlayer.stop();
+        if(hurtSoundPlayer != null) hurtSoundPlayer.stop();
+        if(shootSoundPlayer != null) shootSoundPlayer.stop();
+        if(shootBreakSoundPlayer != null) shootBreakSoundPlayer.stop();
 
         // 重置房间编号
         RoomGenerator.resetRoomNumbering();
@@ -321,6 +334,7 @@ public class GameController {
 
         // 创建新玩家
         player = new Player(300, 250);
+        player.setGameController(this);
         entityManager.addEntity(player);
 
         // 生成新房间的敌人
@@ -328,6 +342,9 @@ public class GameController {
 
         // 重新播放音乐
         playRoomMusic();
+
+        //刷新ui
+        updateHUD();
     }
 
     //进入房间

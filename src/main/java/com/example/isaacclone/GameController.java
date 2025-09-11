@@ -623,5 +623,10 @@ public class GameController {
             shootSoundPlayer.dispose();
             shootSoundPlayer = null;
         }
+        if (shootBreakSoundPlayer != null) {
+            shootBreakSoundPlayer.stop();
+            shootBreakSoundPlayer.dispose();
+            shootBreakSoundPlayer = null;
+        }
     }
 }

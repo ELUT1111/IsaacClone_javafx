@@ -124,30 +124,30 @@ public class GameController {
     }
 
     // 返回菜单界面
-    public void returnToMenu() {
-        try {
-            // 清理资源
-            cleanup();
-
-            // 获取当前舞台
-            Stage stage = (Stage) gamePane.getScene().getWindow();
-
-            // 加载菜单界面
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("start-view.fxml"));
-            Parent root = loader.load();
-
-            // 获取控制器并设置舞台引用
-            MenuViewController controller = loader.getController();
-            controller.setStage(stage);
-
-            // 切换场景
-            Scene scene = new Scene(root);
-            stage.setScene(scene);
-            stage.setTitle("以撒的结合 复刻版 - 菜单");
-        } catch (IOException e) {
-            System.err.println("加载菜单界面失败: " + e.getMessage());
-        }
-    }
+//    public void returnToMenu() {
+//        try {
+//            // 清理资源
+//            cleanup();
+//
+//            // 获取当前舞台
+//            Stage stage = (Stage) gamePane.getScene().getWindow();
+//
+//            // 加载菜单界面
+//            FXMLLoader loader = new FXMLLoader(getClass().getResource("game-view.fxml"));
+//            Parent root = loader.load();
+//
+//            // 获取控制器并设置舞台引用
+//            MenuViewController controller = loader.getController();
+//            controller.setStage(stage);
+//
+//            // 切换场景
+//            Scene scene = new Scene(root);
+//            stage.setScene(scene);
+//            stage.setTitle("以撒的结合 复刻版 - 菜单");
+//        } catch (IOException e) {
+//            System.err.println("加载菜单界面失败: " + e.getMessage());
+//        }
+//    }
 
     private void setupInputHandling() {
         gamePane.setOnKeyPressed(this::handleKeyPress);
@@ -156,13 +156,13 @@ public class GameController {
         gamePane.requestFocus(); // 确保面板能接收键盘输入
 
         // 添加ESC键返回主界面
-        gamePane.setOnKeyPressed(event -> {
-            if (event.getCode() == KeyCode.ESCAPE) {
-                returnToMenu();
-            }
+    //    gamePane.setOnKeyPressed(event -> {
+    //        if (event.getCode() == KeyCode.ESCAPE) {
+    //            returnToMenu();
+    //        }
             // 保留原有按键处理逻辑
-            handleKeyPress(event);
-        });
+    //        handleKeyPress(event);
+    //    });
     }
 
     private void startGameLoop() {

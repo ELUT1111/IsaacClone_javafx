@@ -48,8 +48,8 @@ public class MenuViewController {
 
     public void setStage(Stage stage) {
         this.stage = stage;
-        // 设置ESC键返回初始界面
-        setupKeyPressHandler();
+//        // 设置ESC键返回初始界面
+//        setupKeyPressHandler();
     }
 
     private void setupKeyPressHandler() {

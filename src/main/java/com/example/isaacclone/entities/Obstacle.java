@@ -65,12 +65,15 @@ public class Obstacle extends Entity {
     }
 
     private void checkBulletCollision() {
-        if(EntityManager.getInstance().getPlayer().isAlive() && !EntityManager.getInstance().getPlayer().isGetOuijaBoard()) {
-            List<Entity> entities = EntityManager.getInstance().getEntities();
-            for (Entity entity : entities) {
-                if (entity instanceof Bullet && entity.isAlive() && collidesWith(entity)) {
-                    if (this.type == ObstacleType.STONE) {
-                        entity.setAlive(false); // 销毁子弹
+        Player player = EntityManager.getInstance().getPlayer();
+        if(player != null) {
+            if (player.isAlive() && player.isGetOuijaBoard()) {
+                List<Entity> entities = EntityManager.getInstance().getEntities();
+                for (Entity entity : entities) {
+                    if (entity instanceof Bullet && entity.isAlive() && collidesWith(entity)) {
+                        if (this.type == ObstacleType.STONE) {
+                            entity.setAlive(false); // 销毁子弹
+                        }
                     }
                 }
             }

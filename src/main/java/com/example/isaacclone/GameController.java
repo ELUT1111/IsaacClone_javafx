@@ -152,9 +152,12 @@ public class GameController {
         startGameLoop();
 
         // 点击面板时重新获取焦点
+
         gamePane.setOnMouseClicked(event -> {
-            gamePane.requestFocus();
-            System.out.println("面板已获取焦点");
+                if(!isPaused) {
+                    gamePane.requestFocus();
+                    System.out.println("面板已获取焦点");
+                }
         });
 
         // 播放房间背景音乐

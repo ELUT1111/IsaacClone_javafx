@@ -7,6 +7,7 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.control.Button;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -29,6 +30,20 @@ public class MenuViewController {
 
     @FXML
     public void initialize() {
+        // 加载自定义字体
+        try {
+            // 检查资源是否存在
+            if (getClass().getResourceAsStream("/PressStart2P-1.ttf") != null) {
+                Font.loadFont(getClass().getResourceAsStream("/PressStart2P-1.ttf"), 24);
+                System.out.println("成功加载PressStart2P字体");
+            } else {
+                System.out.println("PressStart2P字体文件不存在，使用默认字体");
+            }
+        } catch (Exception e) {
+            System.err.println("无法加载自定义字体: " + e.getMessage());
+            // 设置备用字体方案
+            System.out.println("使用系统字体作为替代");
+        }
         // 加载背景图片
         try {
             // 尝试从menu文件夹加载背景图，如果不存在则使用panel文件夹的图片

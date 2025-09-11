@@ -56,6 +56,9 @@
                         <id>default-cli</id>
                         <configuration>
                             <mainClass>com.example.isaacclone.IsaacGame</mainClass>
+                            <options>
+                                <option>--add-exports=javafx.base/com.sun.javafx=javafx.media</option>
+                            </options>
                         </configuration>
                     </execution>
                 </executions>

@@ -1,5 +1,6 @@
 package com.example.isaacclone.rooms;
 
+import com.example.isaacclone.GameController;
 import com.example.isaacclone.ResLoader;
 import com.example.isaacclone.entities.Obstacle;
 import com.example.isaacclone.entities.Tool;
@@ -196,12 +197,26 @@ public class Room {
 
     }
     public void setupTools() {
+
+        Tool.ToolType toolType = Tool.getRandomToolType();
+
+        if(EntityManager.getInstance().getPlayer().isGetArrow()){
+            while(toolType == Tool.ToolType.ARROW){
+                toolType = Tool.getRandomToolType();
+            }
+        }
+        if(EntityManager.getInstance().getPlayer().isGetOuijaBoard()){
+            while(toolType == Tool.ToolType.OUIJA_BOARD){
+                toolType = Tool.getRandomToolType();
+            }
+        }
+
         if(type == RoomType.TREASURE){
-            Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, Tool.getRandomToolType());
+            Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, toolType);
             tools.add(newTool);
        }
         else if(type == RoomType.SHOP){
-            Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, Tool.getRandomToolType());
+            Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, toolType);
             tools.add(newTool);
         }
     }

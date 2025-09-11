@@ -33,6 +33,7 @@ public class StartViewController {
     private MediaPlayer backgroundMusicPlayer; // 背景音乐播放器
     private boolean isMusicPlaying = false;
     private double musicVolume = 0.5;
+    private boolean isControllerActive = true;
 
     // 初始化方法，加载图片资源和设置动画
     @FXML
@@ -56,6 +57,10 @@ public class StartViewController {
 
         // 开始背景图片循环动画
         startBackgroundAnimation();
+    }
+
+    public void setControllerActive(boolean isControllerActive) {
+        this.isControllerActive = isControllerActive;
     }
 
     // 设置舞台引用
@@ -109,6 +114,10 @@ public class StartViewController {
 
     //暂停背景音乐
     private void pauseBackgroundMusic() {
+        // 检查控制器是否激活
+        if (!isControllerActive || backgroundMusicPlayer ==null) {
+            return;
+        }
         if (backgroundMusicPlayer != null && isMusicPlaying) {
             backgroundMusicPlayer.pause();
             isMusicPlaying = false;
@@ -118,6 +127,10 @@ public class StartViewController {
 
     //恢复背景音乐
     private void resumeBackgroundMusic() {
+        // 检查控制器是否激活
+        if (!isControllerActive || backgroundMusicPlayer ==null) {
+            return;
+        }
         if (backgroundMusicPlayer != null && !isMusicPlaying) {
             backgroundMusicPlayer.play();
             isMusicPlaying = true;
@@ -127,6 +140,10 @@ public class StartViewController {
 
     // 重新开始播放背景音乐（从头开始）
     private void restartBackgroundMusic() {
+        // 检查控制器是否激活
+        if (!isControllerActive || backgroundMusicPlayer ==null) {
+            return;
+        }
         if (backgroundMusicPlayer != null && backgroundMusicPlayer.getStatus() != MediaPlayer.Status.DISPOSED) {
             try {
                 backgroundMusicPlayer.stop();
@@ -147,6 +164,10 @@ public class StartViewController {
 
     // 设置音量
     private void setMusicVolume(double volume) {
+        // 检查控制器是否激活
+        if (!isControllerActive || backgroundMusicPlayer ==null) {
+            return;
+        }
         musicVolume = Math.max(0.0, Math.min(1.0, volume)); // 限制在0.0-1.0之间
         if (backgroundMusicPlayer != null) {
             try {
@@ -254,6 +275,10 @@ public class StartViewController {
     // 单独的方法用于设置场景的按键监听
     private void setSceneKeyListener(Scene scene) {
         scene.setOnKeyPressed(event -> {
+            // 检查控制器是否激活
+            if (!isControllerActive) {
+                return;
+            }
             if (event.getCode() == KeyCode.SPACE && !gameStarted) {
                 gameStarted = true;
                 handleStartGame();
@@ -365,6 +390,8 @@ public class StartViewController {
             backgroundMusicPlayer.stop();
             backgroundMusicPlayer.dispose();
         }
+
+        setControllerActive(false);
 
         if (backgroundAnimation != null) {
             backgroundAnimation.stop();

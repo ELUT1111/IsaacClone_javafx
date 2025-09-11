@@ -19,12 +19,15 @@ import com.example.isaacclone.input.InputHandler;
 //新增import语句
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
 import java.io.IOException;
 import java.net.URL;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.util.Duration;
+import javafx.animation.FadeTransition;
 
 import java.util.List;
 import java.util.Optional;
@@ -64,6 +67,8 @@ public class GameController {
     private MediaPlayer shootBreakSoundPlayer;
     private int previousHealth = -1; // 上一帧的玩家生命值，初始为-1表示未初始化
     private MediaPlayer shootSoundPlayer; // 射击音效播放器
+    private ImageView testamentImageView; // 死亡时显示的图像视图
+    private boolean testamentVisible = false; // 死亡图像是否可见
 
     @FXML
     public void initialize() {
@@ -79,6 +84,9 @@ public class GameController {
 
         //资源预加载
         resPreLoad();
+        
+        // 初始化死亡图像视图
+        initTestamentView();
 
         // 创建玩家,确报玩家在中心
 
@@ -129,31 +137,31 @@ public class GameController {
         });
     }
 
-    // 返回菜单界面
-//    public void returnToMenu() {
-//        try {
-//            // 清理资源
-//            cleanup();
-//
-//            // 获取当前舞台
-//            Stage stage = (Stage) gamePane.getScene().getWindow();
-//
-//            // 加载菜单界面
-//            FXMLLoader loader = new FXMLLoader(getClass().getResource("game-view.fxml"));
-//            Parent root = loader.load();
-//
-//            // 获取控制器并设置舞台引用
-//            MenuViewController controller = loader.getController();
-//            controller.setStage(stage);
-//
-//            // 切换场景
-//            Scene scene = new Scene(root);
-//            stage.setScene(scene);
-//            stage.setTitle("以撒的结合 复刻版 - 菜单");
-//        } catch (IOException e) {
-//            System.err.println("加载菜单界面失败: " + e.getMessage());
-//        }
-//    }
+    // 返回开始界面
+    private void returnToStartView() {
+        try {
+            // 清理资源
+            cleanup();
+
+            // 获取当前舞台
+            Stage stage = (Stage) gamePane.getScene().getWindow();
+
+            // 加载开始界面
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("start-view.fxml"));
+            Parent root = loader.load();
+
+            // 获取控制器并设置舞台引用
+            StartViewController controller = loader.getController();
+            controller.setStage(stage);
+
+            // 切换场景
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            stage.setTitle("以撒的结合 复刻版");
+        } catch (IOException e) {
+            System.err.println("加载开始界面失败: " + e.getMessage());
+        }
+    }
 
     private void setupInputHandling() {
         gamePane.setOnKeyPressed(this::handleKeyPress);
@@ -219,6 +227,7 @@ public class GameController {
                 isGameOver = true;
                 stopRoomMusic(); // 玩家死亡时停止音乐
                 playDeathSound(); // 播放死亡音效
+                showTestamentImage(); // 显示死亡图像并播放淡入动画
             }
 
             // 检查玩家是否受伤（生命值减少）
@@ -315,6 +324,11 @@ public class GameController {
                 isMapVisible = !isMapVisible;
             }
         }
+        
+        // 游戏结束时检测空格键返回开始界面
+        if (isGameOver && event.getCode() == KeyCode.SPACE && testamentVisible) {
+            returnToStartView();
+        }
     }
 
     // 添加暂停游戏方法
@@ -365,6 +379,12 @@ public class GameController {
         isGameOver = false;
         isPaused = false;
         previousHealth = -1; // 重置上一帧生命值记录
+        testamentVisible = false; // 隐藏死亡图像
+        if (testamentImageView != null) {
+            Platform.runLater(() -> {
+                gamePane.getChildren().remove(testamentImageView);
+            });
+        }
 
         //停止所有音效
         stopRoomMusic();
@@ -750,6 +770,61 @@ public class GameController {
 
 
 
+    // 初始化死亡图像视图
+    private void initTestamentView() {
+        try {
+            // 创建死亡图像视图
+            testamentImageView = new ImageView();
+            Image testamentImage = new Image(getClass().getResourceAsStream("/images/panel/testament_back.png"));
+            testamentImageView.setImage(testamentImage);
+            
+            // 设置图像视图的属性
+            testamentImageView.setPreserveRatio(true);
+            testamentImageView.setSmooth(true); // 图像平滑渲染
+            testamentImageView.setOpacity(0.0); // 初始为透明
+            testamentImageView.setVisible(false);
+            
+            // 创建一个StackPane作为图像的容器，确保居中
+            StackPane imageContainer = new StackPane();
+            imageContainer.setAlignment(javafx.geometry.Pos.CENTER);
+            imageContainer.getChildren().add(testamentImageView);
+            
+            // 将图像容器添加到面板
+            gamePane.getChildren().add(imageContainer);
+            
+            // 对于AnchorPane，使用约束确保容器铺满整个面板
+            AnchorPane.setTopAnchor(imageContainer, 0.0);
+            AnchorPane.setBottomAnchor(imageContainer, 0.0);
+            AnchorPane.setLeftAnchor(imageContainer, 0.0);
+            AnchorPane.setRightAnchor(imageContainer, 0.0);
+            
+            // 添加宽度和高度属性绑定，确保图像始终与游戏画布大小一致
+            testamentImageView.fitWidthProperty().bind(gameCanvas.widthProperty());
+            testamentImageView.fitHeightProperty().bind(gameCanvas.heightProperty());
+        } catch (Exception e) {
+            System.err.println("加载死亡图像失败: " + e.getMessage());
+        }
+    }
+    
+    // 显示死亡图像并播放淡入动画
+    private void showTestamentImage() {
+        if (testamentImageView != null) {
+            Platform.runLater(() -> {
+                testamentImageView.setVisible(true);
+                testamentVisible = true;
+                
+                // 创建淡入动画
+                FadeTransition fadeTransition = new FadeTransition(Duration.seconds(1.5), testamentImageView);
+                fadeTransition.setFromValue(0.0);
+                fadeTransition.setToValue(1.0);
+                fadeTransition.play();
+                
+                // 显示提示信息
+                System.out.println("游戏结束！按空格键返回开始界面，或按R键重新开始游戏。");
+            });
+        }
+    }
+    
     // 清理资源
     public void cleanup() {
         if (roomMusicPlayer != null) {

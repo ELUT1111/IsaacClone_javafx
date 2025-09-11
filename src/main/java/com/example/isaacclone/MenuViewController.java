@@ -22,6 +22,9 @@ public class MenuViewController {
     @FXML
     private Button exitButton;
 
+    @FXML
+    private Button backButton;
+
     private Stage stage;
 
     @FXML
@@ -44,11 +47,12 @@ public class MenuViewController {
         // 设置按钮事件
         startButton.setOnAction(event -> handleStartGame());
         exitButton.setOnAction(event -> handleExitGame());
+        backButton.setOnAction(event -> returnToStartView());
     }
 
     public void setStage(Stage stage) {
         this.stage = stage;
-//        // 设置ESC键返回初始界面
+       // 设置ESC键返回初始界面
 //        setupKeyPressHandler();
     }
 
@@ -113,6 +117,9 @@ public class MenuViewController {
             // 获取控制器并设置舞台引用
             StartViewController controller = loader.getController();
             controller.setStage(stage);
+
+            // 重置游戏状态
+            controller.resetGameState();
 
             // 切换场景
             Scene scene = new Scene(root);

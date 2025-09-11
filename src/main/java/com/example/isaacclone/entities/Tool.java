@@ -87,7 +87,7 @@ public class Tool extends Entity {
             case MILK:
                 player.setMaxHealth(player.getMaxHealth() + (int)type.value);
                 player.heal((int)type.value);
-                System.out.println("获得牛奶！现在生命值: " + player.getHealth());
+                System.out.println("牛奶:生命值上限提高");
                 break;
             case STEVEN:
                 player.setDamage(player.getDamage() + (int)type.value);

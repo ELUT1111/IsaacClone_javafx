@@ -128,7 +128,7 @@ public class SplashScreenController {
             // 加载开始界面
             FXMLLoader fxmlLoader = new FXMLLoader(IsaacGame.class.getResource("start-view.fxml"));
             Parent root = fxmlLoader.load();
-            Scene scene = new Scene(root, 800, 600);
+            Scene scene = new Scene(root, GameController.sceneWidth, GameController.sceneHeight);
 
             // 获取控制器并设置舞台引用
             StartViewController controller = fxmlLoader.getController();

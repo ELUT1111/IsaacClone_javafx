@@ -12,12 +12,12 @@ public class IsaacGame extends Application {
 
         // 加载游戏主界面
         FXMLLoader fxmlLoader = new FXMLLoader(IsaacGame.class.getResource("splash-screen.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 800, 600);
+        Scene scene = new Scene(fxmlLoader.load(), GameController.sceneWidth, GameController.sceneHeight);
 
 
         // 获取控制器并设置舞台引用
         SplashScreenController controller = fxmlLoader.getController();
-       controller.setStage(stage);
+        controller.setStage(stage);
 
         // 配置舞台
         stage.setTitle("以撒的结合 复刻版");

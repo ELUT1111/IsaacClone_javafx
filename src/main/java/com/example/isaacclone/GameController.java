@@ -66,7 +66,16 @@ public class GameController {
             "prop/prop5_back.jpg",
             "prop/prop6_front.jpg",
             "prop/prop6_back.jpg",
+            "ui/minimap_icons.png",
+            "ui/minimap_icons/boss.png",
+            "ui/minimap_icons/shop.png",
+            "ui/minimap_icons/treasure.png",
+            "ui/minimap_icons/secret.png",
+            "ui/minimap_icons/now.png"
     };
+
+    public static int sceneWidth = 800; //窗口分辨率
+    public static  int sceneHeight = 600;
 
     private GraphicsContext gc;
     private static EntityManager entityManager;
@@ -537,6 +546,8 @@ public class GameController {
     }
     private void renderMiniMap() {
 
+        //Image minimap_icons = resLoader.loadImage("ui/minimap_icons.png"); //ui精灵图
+
         // 计算小地图位置
         int mapX = (int)(gameCanvas.getWidth() - MINI_MAP_SIZE - MAP_MARGIN);
         int mapY = MAP_MARGIN;
@@ -560,28 +571,45 @@ public class GameController {
             int drawX = mapX + centerOffsetX + (int)(roomPos.x * ROOM_CELL_SIZE*1.4) - ROOM_CELL_SIZE/2 ;
             int drawY = mapY + centerOffsetY + (int)(roomPos.y * ROOM_CELL_SIZE*1.4) - ROOM_CELL_SIZE/2 ;
 
-            // 根据房间类型设置
-            //TODO:添加素材
-            if (room == currentRoom) {
-                gc.setFill(Color.YELLOW);  // 当前房间黄色
-            } else if (room.getType() == Room.RoomType.BOSS) {
-                gc.setFill(Color.RED);  // BOSS房间红色
-            } else if (room.getType() == Room.RoomType.TREASURE) {
-                gc.setFill(Color.GREEN);  // 道具房绿色
-            } else if (room.getType() == Room.RoomType.SHOP) {
-                gc.setFill(Color.BROWN);  // 商店棕色
-            } else if (room.getType() == Room.RoomType.SECRET) {
-                gc.setFill(Color.GRAY);   // 隐藏房间灰色
-            } else if (room.getType() == Room.RoomType.EMPTY) {
-                gc.setFill(Color.WHITE);  // 空房间白色
-            } else {
-                gc.setFill(Color.ORANGE);   // 普通房间橙色
-            }
-
             // 已探索的房间、当前房间和与当前房间连接的房间
             if (room.isHasBeenPassed() || room == currentRoom || MapGenerator.areRoomsConnected(currentRoom,room) || room.hasBeenSeen) {
+
                 room.hasBeenSeen = true;
-                gc.fillRect(drawX, drawY, ROOM_CELL_SIZE, ROOM_CELL_SIZE);
+
+                // 根据房间类型设置
+                //TODO:添加素材
+                if (room == currentRoom) {
+                    gc.setFill(Color.YELLOW);  // 当前房间
+                    gc.fillRect(drawX, drawY, ROOM_CELL_SIZE, ROOM_CELL_SIZE);
+                    gc.drawImage(resLoader.loadImage("ui/minimap_icons/now.png"),
+                            drawX,drawY,ROOM_CELL_SIZE,ROOM_CELL_SIZE);
+                } else if (room.getType() == Room.RoomType.BOSS) {
+                    gc.setFill(Color.RED);
+                    gc.fillRect(drawX, drawY, ROOM_CELL_SIZE, ROOM_CELL_SIZE);
+                    gc.drawImage(resLoader.loadImage("ui/minimap_icons/boss.png"),
+                                drawX,drawY,ROOM_CELL_SIZE,ROOM_CELL_SIZE);  // BOSS房间
+                } else if (room.getType() == Room.RoomType.TREASURE) {
+                    gc.setFill(Color.GREEN);
+                    gc.fillRect(drawX, drawY, ROOM_CELL_SIZE, ROOM_CELL_SIZE);
+                    gc.drawImage(resLoader.loadImage("ui/minimap_icons/treasure.png"),
+                            drawX,drawY,ROOM_CELL_SIZE,ROOM_CELL_SIZE);  // 道具房
+                } else if (room.getType() == Room.RoomType.SHOP) {
+                    gc.setFill(Color.BROWN);
+                    gc.fillRect(drawX, drawY, ROOM_CELL_SIZE, ROOM_CELL_SIZE);
+                    gc.drawImage(resLoader.loadImage("ui/minimap_icons/shop.png"),
+                            drawX,drawY,ROOM_CELL_SIZE,ROOM_CELL_SIZE); // 商店
+                } else if (room.getType() == Room.RoomType.SECRET) {
+                    gc.setFill(Color.GRAY);
+                    gc.fillRect(drawX, drawY, ROOM_CELL_SIZE, ROOM_CELL_SIZE);
+                    gc.drawImage(resLoader.loadImage("ui/minimap_icons/secret.png"),
+                            drawX,drawY,ROOM_CELL_SIZE,ROOM_CELL_SIZE);   // 隐藏房间
+                } else if (room.getType() == Room.RoomType.EMPTY) {
+                    gc.setFill(Color.WHITE);  // 空房间白色
+                    gc.fillRect(drawX, drawY, ROOM_CELL_SIZE, ROOM_CELL_SIZE);
+                } else {
+                    gc.setFill(Color.ORANGE);   // 普通房间橙色
+                    gc.fillRect(drawX, drawY, ROOM_CELL_SIZE, ROOM_CELL_SIZE);
+                }
 
                 // 绘制房间边框
                 gc.setStroke(Color.BLACK);
@@ -597,18 +625,33 @@ public class GameController {
             Point roomPos = room.getPos();
             if (roomPos == null) continue;
 
-            int fromX = mapX + centerOffsetX + (int)(roomPos.x * ROOM_CELL_SIZE*1.4);
-            int fromY = mapY + centerOffsetY + (int)(roomPos.y * ROOM_CELL_SIZE*1.4);
-
             // 检查各个方向的连接
             for (Door door : room.getDoors()) {
+
                 Direction dir = door.getPosition();
                 Point adjacentPos = roomPos.getAdjacent(dir);
                 Room adjacentRoom = mapGenerator.roomGrid.get(adjacentPos);
 
                 if (adjacentRoom != null && adjacentRoom.hasBeenSeen) {
+                    int fromX = mapX + centerOffsetX + (int)(roomPos.x * ROOM_CELL_SIZE*1.4);
+                    int fromY = mapY + centerOffsetY + (int)(roomPos.y * ROOM_CELL_SIZE*1.4);
                     int toX = mapX + centerOffsetX + (int)(adjacentPos.x * ROOM_CELL_SIZE*1.4);
                     int toY = mapY + centerOffsetY + (int)(adjacentPos.y * ROOM_CELL_SIZE*1.4);
+                    if(dir == Direction.RIGHT) {
+                        fromX = fromX + ROOM_CELL_SIZE/2;
+                        toX = toX - ROOM_CELL_SIZE/2;
+                    }else if(dir == Direction.LEFT) {
+                        fromX = fromX - ROOM_CELL_SIZE/2;
+                        toX = toX + ROOM_CELL_SIZE/2;
+                    }else if(dir == Direction.TOP){
+                        fromY = fromY - ROOM_CELL_SIZE/2;
+                        toY = toY + ROOM_CELL_SIZE/2;
+                    }else if(dir == Direction.BOTTOM){
+                        fromY = fromY + ROOM_CELL_SIZE/2;
+                        toY = toY - ROOM_CELL_SIZE/2;
+                    }
+
+                    gc.setLineWidth(3);
                     gc.strokeLine(fromX, fromY, toX, toY);
                 }
             }

@@ -139,8 +139,12 @@ public class StartViewController {
     private void setMusicVolume(double volume) {
         musicVolume = Math.max(0.0, Math.min(1.0, volume)); // 限制在0.0-1.0之间
         if (backgroundMusicPlayer != null) {
-            backgroundMusicPlayer.setVolume(musicVolume);
-            System.out.println("音量设置为: " + musicVolume);
+            try {
+                backgroundMusicPlayer.setVolume(musicVolume);
+                System.out.println("音量设置为: " + musicVolume);
+            }catch(NullPointerException e) {
+                System.err.println("背景音乐播放器失效: " + e.getMessage());
+            }
         }
     }
 
@@ -253,14 +257,14 @@ public class StartViewController {
                 // R键：重新开始音乐
                 restartBackgroundMusic();
             }
-            else if (event.getCode() == KeyCode.UP) {
-                // 上箭头：增加音量
-                increaseVolume();
-            }
-            else if (event.getCode() == KeyCode.DOWN) {
-                // 下箭头：减少音量
-                decreaseVolume();
-            }
+//            else if (event.getCode() == KeyCode.UP) {
+//                // 上箭头：增加音量
+//                increaseVolume();
+//            }
+//            else if (event.getCode() == KeyCode.DOWN) {
+//                // 下箭头：减少音量
+//                decreaseVolume();
+//            }
             else if (event.getCode() == KeyCode.M) {
                 // M键：静音/取消静音
                 if (musicVolume > 0) {

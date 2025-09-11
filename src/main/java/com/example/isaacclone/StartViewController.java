@@ -163,59 +163,115 @@ public class StartViewController {
         }
     }
 
+//    // 设置按键按下事件处理
+//    private void setupKeyPressHandler() {
+//        Scene scene = null;
+//        if (stage != null) {
+//            scene = stage.getScene();
+//        }
+//        if (scene == null && backgroundImage1 != null) {
+//            scene = backgroundImage1.getScene();
+//        }
+//
+//        if (scene != null) {
+//            // 只设置一次按键监听
+//            scene.setOnKeyPressed(event -> {
+//                if (event.getCode() == KeyCode.SPACE && !gameStarted) {
+//                    gameStarted = true;
+//                    handleStartGame();
+//                }
+//                // 添加音乐控制快捷键
+//                else if (event.getCode() == KeyCode.P) {
+//                    // P键：暂停/播放音乐
+//                    toggleMusic();
+//                }
+//                else if (event.getCode() == KeyCode.R) {
+//                    // R键：重新开始音乐
+//                    restartBackgroundMusic();
+//                }
+//                else if (event.getCode() == KeyCode.UP) {
+//                    // 上箭头：增加音量
+//                    increaseVolume();
+//                }
+//                else if (event.getCode() == KeyCode.DOWN) {
+//                    // 下箭头：减少音量
+//                    decreaseVolume();
+//                }
+//                else if (event.getCode() == KeyCode.M) {
+//                    // M键：静音/取消静音
+//                    if (musicVolume > 0) {
+//                        setMusicVolume(0);
+//                        System.out.println("音乐已静音");
+//                    } else {
+//                        setMusicVolume(0.5); // 恢复到默认音量
+//                        System.out.println("取消静音");
+//                    }
+//                }
+//            });
+//        } else if (backgroundImage1 != null) {
+//            // 确保在场景设置后添加按键监听
+//            backgroundImage1.sceneProperty().addListener((observable, oldScene, newScene) -> {
+//                if (newScene != null) {
+//                    setupKeyPressHandler();
+//                }
+//            });
+//        }
+//    }
+
     // 设置按键按下事件处理
     private void setupKeyPressHandler() {
-        Scene scene = null;
+        // 检查当前舞台是否有场景
         if (stage != null) {
-            scene = stage.getScene();
-        }
-        if (scene == null && backgroundImage1 != null) {
-            scene = backgroundImage1.getScene();
-        }
+            Scene scene = stage.getScene();
+            if (scene != null) {
+                // 直接设置按键监听
+                setSceneKeyListener(scene);
+            }
 
-        if (scene != null) {
-            // 只设置一次按键监听
-            scene.setOnKeyPressed(event -> {
-                if (event.getCode() == KeyCode.SPACE && !gameStarted) {
-                    gameStarted = true;
-                    handleStartGame();
-                }
-                // 添加音乐控制快捷键
-                else if (event.getCode() == KeyCode.P) {
-                    // P键：暂停/播放音乐
-                    toggleMusic();
-                }
-                else if (event.getCode() == KeyCode.R) {
-                    // R键：重新开始音乐
-                    restartBackgroundMusic();
-                }
-                else if (event.getCode() == KeyCode.UP) {
-                    // 上箭头：增加音量
-                    increaseVolume();
-                }
-                else if (event.getCode() == KeyCode.DOWN) {
-                    // 下箭头：减少音量
-                    decreaseVolume();
-                }
-                else if (event.getCode() == KeyCode.M) {
-                    // M键：静音/取消静音
-                    if (musicVolume > 0) {
-                        setMusicVolume(0);
-                        System.out.println("音乐已静音");
-                    } else {
-                        setMusicVolume(0.5); // 恢复到默认音量
-                        System.out.println("取消静音");
-                    }
-                }
-            });
-        } else if (backgroundImage1 != null) {
-            // 确保在场景设置后添加按键监听
-            backgroundImage1.sceneProperty().addListener((observable, oldScene, newScene) -> {
+            // 添加场景变化监听器，确保场景切换后也能设置按键监听
+            stage.sceneProperty().addListener((observable, oldScene, newScene) -> {
                 if (newScene != null) {
-                    setupKeyPressHandler();
+                    setSceneKeyListener(newScene);
                 }
             });
         }
+    }
+
+    // 单独的方法用于设置场景的按键监听
+    private void setSceneKeyListener(Scene scene) {
+        scene.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.SPACE && !gameStarted) {
+                gameStarted = true;
+                handleStartGame();
+            }
+            // 添加音乐控制快捷键
+            else if (event.getCode() == KeyCode.P) {
+                // P键：暂停/播放音乐
+                toggleMusic();
+            }
+            else if (event.getCode() == KeyCode.R) {
+                // R键：重新开始音乐
+                restartBackgroundMusic();
+            }
+            else if (event.getCode() == KeyCode.UP) {
+                // 上箭头：增加音量
+                increaseVolume();
+            }
+            else if (event.getCode() == KeyCode.DOWN) {
+                // 下箭头：减少音量
+                decreaseVolume();
+            }
+            else if (event.getCode() == KeyCode.M) {
+                // M键：静音/取消静音
+                if (musicVolume > 0) {
+                    setMusicVolume(0);
+                    System.out.println("音乐已静音");
+                } else {
+                    setMusicVolume(0.5); // 恢复到默认音量
+                    System.out.println("取消静音");
+                }
+            }
+        });
     }
 
     // 开始背景图片循环动画 - 加快播放速度
@@ -324,6 +380,8 @@ public class StartViewController {
             alert.showAndWait(); // 显示对话框并等待用户关闭
         }
     }
+
+
     // 清理资源
     public void cleanup() {
         if (backgroundMusicPlayer != null) {
@@ -333,5 +391,10 @@ public class StartViewController {
         if (backgroundAnimation != null) {
             backgroundAnimation.stop();
         }
+    }
+    //回到主界面后重置游戏方法
+    public void resetGameState() {
+        gameStarted = false;
+        System.out.println("游戏状态已重置，可以再次按空格键开始游戏");
     }
 }

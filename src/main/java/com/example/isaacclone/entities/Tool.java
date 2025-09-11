@@ -14,6 +14,7 @@ public class Tool extends Entity {
         MILK(30), //牛奶增加一格血量上限
         STEVEN(1), //史蒂夫:伤害+1
         SAD_ONION(5),//伤心洋葱:增加射速
+        TRANSCENDENCE,//超凡升天:身体消失，能够无视障碍物,仅在隐藏房生成
         OUIJA_BOARD;//通灵版:使子弹能穿越障碍物
 
         public final double value;
@@ -60,6 +61,9 @@ public class Tool extends Entity {
             case OUIJA_BOARD:
                 image = ResLoader.getInstance().loadImage( "prop/ouija_board.png");
                 break;
+            case TRANSCENDENCE:
+                image = ResLoader.getInstance().loadImage( "prop/transcendence.png");
+                break;
         }
 
     }
@@ -100,6 +104,10 @@ public class Tool extends Entity {
             case OUIJA_BOARD:
                 player.setGetOuijaBoard(true);
                 System.out.println("通灵版: 子弹可穿过障碍物");
+                break;
+            case TRANSCENDENCE:
+                player.setGetTranscendence(true);
+                System.out.println("超凡升天: 现在可以跨越障碍物");
                 break;
         }
     }

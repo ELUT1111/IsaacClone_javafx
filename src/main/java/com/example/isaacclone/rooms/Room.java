@@ -219,6 +219,10 @@ public class Room {
             Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, toolType);
             tools.add(newTool);
         }
+        else if(type == RoomType.SECRET){
+            Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, Tool.ToolType.TRANSCENDENCE);
+            tools.add(newTool);
+        }
     }
 
     // 在房间中生成敌人

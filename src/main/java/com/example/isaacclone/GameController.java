@@ -57,7 +57,7 @@ public class GameController {
             "prop/ouija_board.png",
             "prop/sad_onion.png",
             "prop/steven.png",
-            "prop/prop2_back.jpg",
+            "prop/transcendence.png",
             "prop/prop3_front.jpg",
             "prop/prop3_back.jpg",
             "prop/prop4_front.jpg",

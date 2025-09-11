@@ -27,6 +27,7 @@ public class Player extends Entity {
 
     private boolean getArrow = false;
     private boolean getOuijaBoard = false;
+    private boolean getTranscendence = false;
 
     // 用一个内部类来储存身体部件
     private static class AnimationSet{
@@ -424,5 +425,13 @@ public class Player extends Entity {
 
     public void setGetOuijaBoard(boolean getOuijaBoard) {
         this.getOuijaBoard = getOuijaBoard;
+    }
+
+    public boolean isGetTranscendence() {
+        return getTranscendence;
+    }
+
+    public void setGetTranscendence(boolean getTranscendence) {
+        this.getTranscendence = getTranscendence;
     }
 }

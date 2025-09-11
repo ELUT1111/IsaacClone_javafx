@@ -5,8 +5,10 @@ import com.example.isaacclone.rooms.Door;
 import com.example.isaacclone.rooms.MapGenerator;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
@@ -121,11 +123,46 @@ public class GameController {
         });
     }
 
+    // 返回菜单界面
+    public void returnToMenu() {
+        try {
+            // 清理资源
+            cleanup();
+
+            // 获取当前舞台
+            Stage stage = (Stage) gamePane.getScene().getWindow();
+
+            // 加载菜单界面
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("menu-view.fxml"));
+            Parent root = loader.load();
+
+            // 获取控制器并设置舞台引用
+            MenuViewController controller = loader.getController();
+            controller.setStage(stage);
+
+            // 切换场景
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            stage.setTitle("以撒的结合 复刻版 - 菜单");
+        } catch (IOException e) {
+            System.err.println("加载菜单界面失败: " + e.getMessage());
+        }
+    }
+
     private void setupInputHandling() {
         gamePane.setOnKeyPressed(this::handleKeyPress);
         gamePane.setOnKeyReleased(this::handleKeyRelease);
         gamePane.setFocusTraversable(true); // 允许面板获取焦点
         gamePane.requestFocus(); // 确保面板能接收键盘输入
+
+        // 添加ESC键返回菜单
+        gamePane.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                returnToMenu();
+            }
+            // 保留原有按键处理逻辑
+            handleKeyPress(event);
+        });
     }
 
     private void startGameLoop() {

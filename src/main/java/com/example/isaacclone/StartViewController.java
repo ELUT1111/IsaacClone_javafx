@@ -302,19 +302,23 @@ public class StartViewController {
 
         try {
             // 加载游戏主界面
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("game-view.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("menu-view.fxml"));
             Parent root = loader.load();
+
+            // 获取控制器并设置舞台引用
+            MenuViewController controller = loader.getController();
+            controller.setStage(stage);
 
             // 切换场景
             Scene scene = new Scene(root);
             stage.setScene(scene);
-            stage.setTitle("以撒的结合 复刻版");
+            stage.setTitle("以撒的结合 复刻版-菜单");
         } catch (IOException e) {
-            System.err.println("加载游戏主界面失败: " + e.getMessage());
+            System.err.println("加载菜单界面失败: " + e.getMessage());
             // 创建错误对话框
             Alert alert = new Alert(AlertType.ERROR);
             alert.setTitle("加载错误");
-            alert.setHeaderText("无法加载游戏主界面");
+            alert.setHeaderText("无法加载菜单界面");
             alert.setContentText("错误信息: " + e.getMessage() + "\n请检查游戏文件是否完整。");
             alert.initOwner(stage); // 设置对话框的所有者为当前舞台
             alert.showAndWait(); // 显示对话框并等待用户关闭

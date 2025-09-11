@@ -69,6 +69,15 @@ public class GameController {
     private MediaPlayer shootSoundPlayer; // 射击音效播放器
     private ImageView testamentImageView; // 死亡时显示的图像视图
     private boolean testamentVisible = false; // 死亡图像是否可见
+    private Stage stage;
+    // 添加 getter 和 setter 方法
+    public Stage getStage() {
+        return stage;
+    }
+
+    public void setStage(Stage stage) {
+        this.stage = stage;
+    }
 
     @FXML
     public void initialize() {
@@ -256,6 +265,10 @@ public class GameController {
             if (inputHandler.isKeyPressed(InputHandler.Key.RESTART)) {
                 resetGame();
             }
+            // 检测空格键返回开始界面
+            else if (inputHandler.isKeyPressed(InputHandler.Key.SPACE)) {
+                returnToStartView();
+            }
         }
         // 检查房间是否清空
         if (currentRoom.isCleared(entityManager)) {
@@ -374,18 +387,19 @@ public class GameController {
         inputHandler.handleKeyRelease(event);
     }
 
+    // 修改resetGame方法，确保正确隐藏死亡图像
     private void resetGame() {
-        // 重置游戏状态
         isGameOver = false;
         isPaused = false;
-        previousHealth = -1; // 重置上一帧生命值记录
-        testamentVisible = false; // 隐藏死亡图像
+        
+        // 隐藏死亡图像
         if (testamentImageView != null) {
             Platform.runLater(() -> {
-                gamePane.getChildren().remove(testamentImageView);
+                testamentImageView.setVisible(false);
+                testamentVisible = false;
             });
         }
-
+        
         //停止所有音效
         stopRoomMusic();
         if(deathSoundPlayer != null) deathSoundPlayer.stop();
@@ -818,6 +832,11 @@ public class GameController {
                 fadeTransition.setFromValue(0.0);
                 fadeTransition.setToValue(1.0);
                 fadeTransition.play();
+                
+                // 确保游戏窗口获得焦点
+                if (stage != null) {
+                    stage.requestFocus();
+                }
                 
                 // 显示提示信息
                 System.out.println("游戏结束！按空格键返回开始界面，或按R键重新开始游戏。");

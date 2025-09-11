@@ -127,11 +127,21 @@ public class StartViewController {
 
     // 重新开始播放背景音乐（从头开始）
     private void restartBackgroundMusic() {
-        if (backgroundMusicPlayer != null) {
-            backgroundMusicPlayer.stop();
-            backgroundMusicPlayer.play();
-            isMusicPlaying = true;
-            System.out.println("背景音乐重新开始播放");
+        if (backgroundMusicPlayer != null && backgroundMusicPlayer.getStatus() != MediaPlayer.Status.DISPOSED) {
+            try {
+                backgroundMusicPlayer.stop();
+                backgroundMusicPlayer.play();
+                isMusicPlaying = true;
+                System.out.println("背景音乐重新开始播放");
+            } catch (NullPointerException e) {
+                System.err.println("背景音乐播放器已失效，重新初始化");
+                // 重新初始化播放器
+                playBackgroundMusic();
+            }
+        } else {
+            // 如果播放器为null或已被销毁，重新初始化
+            System.out.println("背景音乐播放器不存在或已销毁，重新初始化");
+            playBackgroundMusic();
         }
     }
 

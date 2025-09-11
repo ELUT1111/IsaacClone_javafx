@@ -292,11 +292,11 @@ public class StartViewController {
                 // Y键：重新开始音乐
                 restartBackgroundMusic();
             }
-            else if (event.getCode() == KeyCode.PAGE_UP) {
+            else if (event.getCode() == KeyCode.UP) {
                 // 小键盘PGUp：增加音量
                 increaseVolume();
             }
-            else if (event.getCode() == KeyCode.PAGE_DOWN) {
+            else if (event.getCode() == KeyCode.DOWN) {
                 // 小键盘PGDN：减少音量
                 decreaseVolume();
             }

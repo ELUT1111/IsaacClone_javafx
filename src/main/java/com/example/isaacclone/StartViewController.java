@@ -320,7 +320,7 @@ public class StartViewController {
         }
 
         // 创建时间线，设置切换间隔0.3秒
-        backgroundAnimation = new Timeline(new KeyFrame(Duration.seconds(0.3), event -> {
+        backgroundAnimation = new Timeline(new KeyFrame(Duration.seconds(0.1), event -> {
             if (gameStarted) {
                 // 如果游戏已开始，停止动画
                 backgroundAnimation.stop();

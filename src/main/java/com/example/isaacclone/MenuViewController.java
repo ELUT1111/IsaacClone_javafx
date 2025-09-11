@@ -31,7 +31,7 @@ public class MenuViewController {
             // 尝试从menu文件夹加载背景图，如果不存在则使用panel文件夹的图片
             Image menuBg = null;
             try {
-                menuBg = new Image(getClass().getResourceAsStream("/images/panel/menu/menu_bg.jpg"));
+                menuBg = new Image(getClass().getResourceAsStream("/images/panel/menu.jpg"));
             } catch (Exception e) {
                 System.out.println("menu文件夹图片不存在，使用panel文件夹图片");
                 menuBg = new Image(getClass().getResourceAsStream("/images/panel/begin0.jpg"));
@@ -54,12 +54,29 @@ public class MenuViewController {
 
     private void setupKeyPressHandler() {
         if (stage != null) {
-            stage.getScene().setOnKeyPressed((KeyEvent event) -> {
-                if (event.getCode() == KeyCode.ESCAPE) {
-                    returnToStartView();
+            // 先检查当前是否有场景
+            Scene scene = stage.getScene();
+            if (scene != null) {
+                // 如果有场景，直接设置按键监听
+                setEscKeyListener(scene);
+            }
+
+            // 添加场景变化监听器，确保场景切换后也能设置按键监听
+            stage.sceneProperty().addListener((observable, oldScene, newScene) -> {
+                if (newScene != null) {
+                    setEscKeyListener(newScene);
                 }
             });
         }
+    }
+
+    // 单独的方法用于设置ESC键监听
+    private void setEscKeyListener(Scene scene) {
+        scene.setOnKeyPressed((KeyEvent event) -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                returnToStartView();
+            }
+        });
     }
 
     // 处理开始游戏

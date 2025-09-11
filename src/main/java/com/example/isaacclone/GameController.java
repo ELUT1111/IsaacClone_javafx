@@ -133,7 +133,7 @@ public class GameController {
             Stage stage = (Stage) gamePane.getScene().getWindow();
 
             // 加载菜单界面
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("menu-view.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("start-view.fxml"));
             Parent root = loader.load();
 
             // 获取控制器并设置舞台引用
@@ -155,7 +155,7 @@ public class GameController {
         gamePane.setFocusTraversable(true); // 允许面板获取焦点
         gamePane.requestFocus(); // 确保面板能接收键盘输入
 
-        // 添加ESC键返回菜单
+        // 添加ESC键返回主界面
         gamePane.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
                 returnToMenu();

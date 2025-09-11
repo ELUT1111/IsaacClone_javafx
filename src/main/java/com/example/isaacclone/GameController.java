@@ -4,8 +4,10 @@ package com.example.isaacclone;
 import com.example.isaacclone.rooms.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
@@ -127,11 +129,46 @@ public class GameController {
         });
     }
 
+    // 返回菜单界面
+//    public void returnToMenu() {
+//        try {
+//            // 清理资源
+//            cleanup();
+//
+//            // 获取当前舞台
+//            Stage stage = (Stage) gamePane.getScene().getWindow();
+//
+//            // 加载菜单界面
+//            FXMLLoader loader = new FXMLLoader(getClass().getResource("game-view.fxml"));
+//            Parent root = loader.load();
+//
+//            // 获取控制器并设置舞台引用
+//            MenuViewController controller = loader.getController();
+//            controller.setStage(stage);
+//
+//            // 切换场景
+//            Scene scene = new Scene(root);
+//            stage.setScene(scene);
+//            stage.setTitle("以撒的结合 复刻版 - 菜单");
+//        } catch (IOException e) {
+//            System.err.println("加载菜单界面失败: " + e.getMessage());
+//        }
+//    }
+
     private void setupInputHandling() {
         gamePane.setOnKeyPressed(this::handleKeyPress);
         gamePane.setOnKeyReleased(this::handleKeyRelease);
         gamePane.setFocusTraversable(true); // 允许面板获取焦点
         gamePane.requestFocus(); // 确保面板能接收键盘输入
+
+        // 添加ESC键返回主界面
+    //    gamePane.setOnKeyPressed(event -> {
+    //        if (event.getCode() == KeyCode.ESCAPE) {
+    //            returnToMenu();
+    //        }
+            // 保留原有按键处理逻辑
+    //        handleKeyPress(event);
+    //    });
     }
 
     private void startGameLoop() {
@@ -260,6 +297,11 @@ public class GameController {
     // 修改handleKeyPress方法，添加ESC键处理
     private void handleKeyPress(KeyEvent event) {
         inputHandler.handleKeyPress(event);
+        //任何时候按下R键都能够重启游戏
+        if(event.getCode() == KeyCode.R){
+            resetGame();
+            return;
+        }
 
         // 处理暂停键（ESC）
         if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.PAUSE)) && !isGameOver) {
@@ -321,8 +363,15 @@ public class GameController {
     private void resetGame() {
         // 重置游戏状态
         isGameOver = false;
+        isPaused = false;
         previousHealth = -1; // 重置上一帧生命值记录
 
+        //停止所有音效
+        stopRoomMusic();
+        if(deathSoundPlayer != null) deathSoundPlayer.stop();
+        if(hurtSoundPlayer != null) hurtSoundPlayer.stop();
+        if(shootSoundPlayer != null) shootSoundPlayer.stop();
+        if(shootBreakSoundPlayer != null) shootBreakSoundPlayer.stop();
 
         // 重置房间编号
         RoomGenerator.resetRoomNumbering();
@@ -337,6 +386,7 @@ public class GameController {
 
         // 创建新玩家
         player = new Player(300, 250);
+        player.setGameController(this);
         entityManager.addEntity(player);
 
         // 生成新房间的敌人
@@ -344,6 +394,9 @@ public class GameController {
 
         // 重新播放音乐
         playRoomMusic();
+
+        //刷新ui
+        updateHUD();
     }
 
     //进入房间
@@ -718,6 +771,11 @@ public class GameController {
             shootSoundPlayer.stop();
             shootSoundPlayer.dispose();
             shootSoundPlayer = null;
+        }
+        if (shootBreakSoundPlayer != null) {
+            shootBreakSoundPlayer.stop();
+            shootBreakSoundPlayer.dispose();
+            shootBreakSoundPlayer = null;
         }
     }
 }

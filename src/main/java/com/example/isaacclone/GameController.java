@@ -479,7 +479,7 @@ public class GameController {
         gc.strokeRect(mapX, mapY, MINI_MAP_SIZE, MINI_MAP_SIZE);  // 边框
 
         // 计算地图中心偏移量
-        int centerOffsetX = MINI_MAP_SIZE / 2;
+        int centerOffsetX = MINI_MAP_SIZE / 2 - ROOM_CELL_SIZE*2;
         int centerOffsetY = MINI_MAP_SIZE / 2;
 
         // 绘制所有房间
@@ -488,8 +488,8 @@ public class GameController {
             if (roomPos == null) continue;
 
             // 计算房间在小地图上的位置
-            int drawX = mapX + centerOffsetX + roomPos.x * ROOM_CELL_SIZE - ROOM_CELL_SIZE/2;
-            int drawY = mapY + centerOffsetY + roomPos.y * ROOM_CELL_SIZE - ROOM_CELL_SIZE/2;
+            int drawX = mapX + centerOffsetX + (int)(roomPos.x * ROOM_CELL_SIZE*1.4) - ROOM_CELL_SIZE/2 ;
+            int drawY = mapY + centerOffsetY + (int)(roomPos.y * ROOM_CELL_SIZE*1.4) - ROOM_CELL_SIZE/2 ;
 
             // 根据房间类型设置
             //TODO:添加素材
@@ -528,8 +528,8 @@ public class GameController {
             Point roomPos = room.getPos();
             if (roomPos == null) continue;
 
-            int fromX = mapX + centerOffsetX + roomPos.x * ROOM_CELL_SIZE;
-            int fromY = mapY + centerOffsetY + roomPos.y * ROOM_CELL_SIZE;
+            int fromX = mapX + centerOffsetX + (int)(roomPos.x * ROOM_CELL_SIZE*1.4);
+            int fromY = mapY + centerOffsetY + (int)(roomPos.y * ROOM_CELL_SIZE*1.4);
 
             // 检查各个方向的连接
             for (Door door : room.getDoors()) {
@@ -538,8 +538,8 @@ public class GameController {
                 Room adjacentRoom = mapGenerator.roomGrid.get(adjacentPos);
 
                 if (adjacentRoom != null && adjacentRoom.hasBeenSeen) {
-                    int toX = mapX + centerOffsetX + adjacentPos.x * ROOM_CELL_SIZE;
-                    int toY = mapY + centerOffsetY + adjacentPos.y * ROOM_CELL_SIZE;
+                    int toX = mapX + centerOffsetX + (int)(adjacentPos.x * ROOM_CELL_SIZE*1.4);
+                    int toY = mapY + centerOffsetY + (int)(adjacentPos.y * ROOM_CELL_SIZE*1.4);
                     gc.strokeLine(fromX, fromY, toX, toY);
                 }
             }

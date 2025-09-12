@@ -5,6 +5,7 @@ import com.example.isaacclone.ResLoader;
 import com.example.isaacclone.entities.Obstacle;
 import com.example.isaacclone.entities.Tool;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import com.example.isaacclone.entities.Enemy;
 import com.example.isaacclone.entities.EntityManager;
@@ -327,19 +328,42 @@ public class Room {
     // 渲染房间
     public void render(GraphicsContext gc) {
 
-        //TODO:绘制背景
+        //拉伸图片
+        double canvasWidth = gc.getCanvas().getWidth();
+        double canvasHeight = gc.getCanvas().getHeight();
+        double stretchFactorWidth = 1.0;
+        double stretchFactorHeight = 1.0;
+        // 绘制背景
+        try {
+            String bgPath = "panel/BK0.png"; // 默认背景
+            if (type == RoomType.BOSS) {
+                bgPath = "panel/BK1.png"; // 如果是BOSS房，可以用一个专属背景
+            }
+            // 加载图片
+            Image backgroundImage = ResLoader.getInstance().loadImage(bgPath);
+
+            if (backgroundImage != null) {
+                gc.drawImage(backgroundImage, -10, -10, canvasWidth * stretchFactorWidth, canvasHeight * stretchFactorHeight);
+            } else {
+                // 如果图片加载失败，可以给一个备用颜色，防止背景是空白
+                gc.setFill(Color.DARKGRAY);
+                gc.fillRect(-10, -10, gc.getCanvas().getWidth(), gc.getCanvas().getHeight());
+            }
+        } catch (Exception e) {
+            System.out.printf("图片加载有问题");
+        }
 
         // 绘制墙壁
         //TODO:更改为图片(可选)
-        gc.setFill(Color.DARKGRAY);
-        gc.fillRect(leftWall, topWall, rightWall - leftWall, topWall); // 上墙
-        gc.fillRect(leftWall, bottomWall, rightWall - leftWall, topWall); // 下墙
-        gc.fillRect(leftWall, topWall, leftWall, bottomWall - topWall); // 左墙
-        gc.fillRect(rightWall, topWall, leftWall, bottomWall - topWall); // 右墙
+//        gc.setFill(Color.DARKGRAY);
+//        gc.fillRect(leftWall, topWall, rightWall - leftWall, topWall); // 上墙
+//        gc.fillRect(leftWall, bottomWall, rightWall - leftWall, topWall); // 下墙
+//        gc.fillRect(leftWall, topWall, leftWall, bottomWall - topWall); // 左墙
+//        gc.fillRect(rightWall, topWall, leftWall, bottomWall - topWall); // 右墙
 
-        // 绘制地板
-        gc.setFill(Color.rgb(30, 30, 30));
-        gc.fillRect(leftWall, topWall, rightWall - leftWall, bottomWall - topWall);
+//        // 绘制地板
+//        gc.setFill(Color.rgb(30, 30, 30));
+//        gc.fillRect(leftWall, topWall, rightWall - leftWall, bottomWall - topWall);
 
         // 绘制障碍物
         for (Obstacle obs : obstacles) {

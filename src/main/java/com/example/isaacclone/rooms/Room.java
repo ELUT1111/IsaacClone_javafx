@@ -166,9 +166,9 @@ public class Room {
 
         int obstacleCount = random.nextInt(maxObstacles - minObstacles + 1) + minObstacles;
 
-        double obstacleSize = 30;  // 障碍物大小
-        double obstacleWidth = 30;
-        double obstacleHeight = 30;
+        double obstacleSize = 48;  // 障碍物大小（贴合美术）
+        double obstacleWidth = 48;
+        double obstacleHeight = 48;
 
         for (int i = 0; i < obstacleCount; i++) {
 
@@ -186,9 +186,9 @@ public class Room {
             // 循环直到生成合法位置
             do {
                 isPositionValid = true;
-                // 随机生成位置
-                x = random.nextDouble() * (width - obstacleSize);
-                y = random.nextDouble() * (height - obstacleSize);
+                // 随机生成位置（基于房间绝对坐标，确保不超出背景内壁）
+                x = leftWall + random.nextDouble() * (width - obstacleSize);
+                y = topWall + random.nextDouble() * (height - obstacleSize);
 
                 // 检查是否与门重叠
                 for (Door door : doors) {
@@ -387,27 +387,31 @@ public class Room {
                 case TOP:
                     int topDoorX = (leftWall + rightWall - doorWidth) / 2;
                     door.setX(topDoorX);
-                    door.setY(topWall - doorHeight/2);
+                    // 内墙边界线上（可被玩家触达）
+                    door.setY(topWall);
                     door.setWidth(doorWidth);
                     door.setHeight(doorHeight);
                     break;
                 case BOTTOM:
                     int bottomDoorX = (leftWall + rightWall - doorWidth) / 2;
                     door.setX(bottomDoorX);
-                    door.setY(bottomWall - doorHeight/2);
+                    // 贴内墙上沿，向内偏 doorHeight
+                    door.setY(bottomWall - doorHeight);
                     door.setWidth(doorWidth);
                     door.setHeight(doorHeight);
                     break;
                 case LEFT:
                     int leftDoorY = (topWall + bottomWall - doorWidth) / 2;
-                    door.setX(leftWall - doorHeight/2);
+                    // 内墙边界线上
+                    door.setX(leftWall);
                     door.setY(leftDoorY);
                     door.setWidth(doorHeight);
                     door.setHeight(doorWidth);
                     break;
                 case RIGHT:
                     int rightDoorY = (topWall + bottomWall - doorWidth) / 2;
-                    door.setX(rightWall - doorHeight/2);
+                    // 贴内墙左沿，向内偏 doorHeight
+                    door.setX(rightWall - doorHeight);
                     door.setY(rightDoorY);
                     door.setWidth(doorHeight);
                     door.setHeight(doorWidth);

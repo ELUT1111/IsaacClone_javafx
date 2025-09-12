@@ -8,11 +8,16 @@ public class RoomGenerator {
 
     // 生成随机房间
     public static Room generateRandomRoom() {
-        // 房间边界（基于600x500的游戏画布）
-        int leftWall = 0;
-        int rightWall = 800;
-        int topWall = 0;
-        int bottomWall = 600;
+        // 房间内可行走边界：为匹配背景墙体，留出统一内边距
+        int canvasWidth = 800;
+        int canvasHeight = 600;
+        int marginX = 64;  // 左右内边距
+        int marginY = 64;  // 上下内边距
+
+        int leftWall = marginX;
+        int rightWall = canvasWidth - marginX;
+        int topWall = marginY;
+        int bottomWall = canvasHeight - marginY;
 
         // 随机选择房间类型
         Room.RoomType type = getRandomRoomType();

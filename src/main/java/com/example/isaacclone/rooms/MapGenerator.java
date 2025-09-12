@@ -51,8 +51,18 @@ public class MapGenerator {
 
     // 初始化起始房间和中心房间
     private void initializeStartAndCenterRooms() {
-        // 创建起始房间
-        startRoom = new Room(1, Room.RoomType.EMPTY, 0, 600, 0, 500);
+        // 统一房间内墙边界（需与 RoomGenerator 保持一致）
+        int canvasWidth = 800;
+        int canvasHeight = 600;
+        int marginX = 64;
+        int marginY = 64;
+        int leftWall = marginX;
+        int rightWall = canvasWidth - marginX;
+        int topWall = marginY;
+        int bottomWall = canvasHeight - marginY;
+
+        // 创建起始房间（与其他房间相同边界，避免空气墙/错位）
+        startRoom = new Room(1, Room.RoomType.EMPTY, leftWall, rightWall, topWall, bottomWall);
         startRoom.setPos(new Point(0, 0));
         startRoom.getDoors().clear();
         startRoom.setHasBeenPassed(true);
@@ -62,7 +72,7 @@ public class MapGenerator {
         roomGrid.put(new Point(0, 0), startRoom);
 
         // 创建中心房间（与起始房间相连）
-        Room centerRoom = new Room(2, Room.RoomType.NORMAL, 0, 600, 0, 500);
+        Room centerRoom = new Room(2, Room.RoomType.NORMAL, leftWall, rightWall, topWall, bottomWall);
         centerRoom.setPos(new Point(1, 0));
         centerRoom.getDoors().clear();
         Door centerRoomDoor = new Door(Direction.LEFT);

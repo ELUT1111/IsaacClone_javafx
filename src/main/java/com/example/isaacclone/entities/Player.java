@@ -48,7 +48,7 @@ public class Player extends Entity {
     // 动画相关属性
 
     private Map<Direction,AnimationSet> animations;      // 存储各个方向动画帧
-    private Map<Direction, Image> shootHeadFrames;       // 射击时的头部帧
+    private Map<Direction, Image> shootHeadFrames;       // 射击时的头部单帧
     private Direction movingDirection;// 玩家当前的朝向
     private Direction facingDirection;// 头的朝向
     private PlayerAnimationState currentState;          // 玩家当前的动画状态
@@ -66,6 +66,7 @@ public class Player extends Entity {
     private static final double SHOOTING_HEAD_KICKBACK_PX = 6.0;    // 位移像素
     private Direction lastShotDirection = Direction.DOWN;            // 记录上次射击方向
     private boolean isHoldingShoot = false;                          // 是否按住射击键
+    
 
     public Player(double x, double y) {
         super(x, y, 64, 64);
@@ -177,11 +178,13 @@ public class Player extends Entity {
             animations.put(Direction.RIGHT, rightSet);
 
             // --- 加载射击头部帧（四方向）---
-            // 文件命名：isaac0_shoot_back.png(下)、isaac1_shoot_back.png(右)、isaac2_shoot_back.png(上)、isaac3_shoot_back.png(左)
+            // 基础单帧：isaac0_shoot_back.png(下)、isaac1_shoot_back.png(右)、isaac2_shoot_back.png(上)、isaac3_shoot_back.png(左)
             shootHeadFrames.put(Direction.DOWN,  resLoader.loadImage("character/isaac0_shoot_back.png"));
             shootHeadFrames.put(Direction.RIGHT, resLoader.loadImage("character/isaac1_shoot_back.png"));
             shootHeadFrames.put(Direction.UP,    resLoader.loadImage("character/isaac2_shoot_back.png"));
             shootHeadFrames.put(Direction.LEFT,  resLoader.loadImage("character/isaac3_shoot_back.png"));
+
+            // 长按仅显示单帧闭眼图，不做序列动画
 
         } catch (Exception e) {
             System.err.println("加载玩家分层动画失败: " + e.getMessage());
@@ -224,6 +227,8 @@ public class Player extends Entity {
                 shootingHeadAnimTimer = 0;
             }
         }
+
+        // 长按时不驱动序列帧动画，仅显示闭眼单帧
     }
 
     /**
@@ -402,7 +407,7 @@ public class Player extends Entity {
             System.err.println("头部动画未加载，facingDirection: " + facingDirection);
         }
 
-        // 如果正在按住射击键，切换为射击头部帧
+        // 如果正在按住射击键，切换为射击头部单帧
         if (isHoldingShoot) {
             Image shootHead = shootHeadFrames.get(facingDirection);
             if (shootHead != null) {

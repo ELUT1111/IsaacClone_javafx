@@ -206,19 +206,11 @@ public class GameController {
     }
 
     private void setupInputHandling() {
+        // 设置按键监听
         gamePane.setOnKeyPressed(this::handleKeyPress);
         gamePane.setOnKeyReleased(this::handleKeyRelease);
         gamePane.setFocusTraversable(true); // 允许面板获取焦点
         gamePane.requestFocus(); // 确保面板能接收键盘输入
-
-        // 添加ESC键返回主界面
-    //    gamePane.setOnKeyPressed(event -> {
-    //        if (event.getCode() == KeyCode.ESCAPE) {
-    //            returnToMenu();
-    //        }
-            // 保留原有按键处理逻辑
-    //        handleKeyPress(event);
-    //    });
     }
 
     private void startGameLoop() {
@@ -356,12 +348,21 @@ public class GameController {
             return;
         }
 
-        // 处理暂停键（ESC）
-        if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.PAUSE)) && !isGameOver) {
-            if (!isPaused) {
-                pauseGame();
+        // 处理ESC键：暂停游戏或返回主菜单
+        if (event.getCode() == KeyCode.ESCAPE) {
+            if (!isGameOver) {
+                if (!isPaused) {
+                    pauseGame();
+                } else {
+                    // 在暂停状态下再按ESC键返回主菜单
+                    gamePane.getChildren().removeIf(node -> node instanceof PixelPausePane);
+                    isPaused = false;
+                    returnToStartView();
+                }
             }
+            return; // 避免重复处理
         }
+
         // 处理小地图显示
         if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.MAP_TOGGLE))) {
             if(!isPaused){
@@ -386,6 +387,7 @@ public class GameController {
             gamePane.getChildren().remove(pausePane);
             isPaused = false;
             playRoomMusic();
+            gamePane.requestFocus(); // 恢复游戏时重新获取焦点
         });
         pausePane.setOnExit(() -> {
             gamePane.getChildren().remove(pausePane);

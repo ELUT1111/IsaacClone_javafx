@@ -21,6 +21,8 @@ public class Room {
     private int rightWall;  //右边界x坐标
     private int topWall; //上边界y坐标
     private int bottomWall; //下边界y坐标
+    public static int dXOfBg = 70; //背景偏移量
+    public static int dYOfBg = 80; //背景偏移量
     private double width;
     private double height;
     private List<Door> doors;
@@ -82,10 +84,10 @@ public class Room {
     public Room(int roomNumber, RoomType type, int left, int right, int top, int bottom) {
         this.roomNumber = roomNumber;
         this.type = type;
-        this.leftWall = left;
-        this.rightWall = right;
-        this.topWall = top;
-        this.bottomWall = bottom;
+        this.leftWall = left + dXOfBg;
+        this.rightWall = right + dXOfBg;
+        this.topWall = top + dYOfBg;
+        this.bottomWall = bottom + dYOfBg;
         this.doors = new ArrayList<>();
         this.totalEnemies = 0;
         this.hasBeenPassed = false;
@@ -354,7 +356,6 @@ public class Room {
         }
 
         // 绘制墙壁
-        //TODO:更改为图片(可选)
 //        gc.setFill(Color.DARKGRAY);
 //        gc.fillRect(leftWall, topWall, rightWall - leftWall, topWall); // 上墙
 //        gc.fillRect(leftWall, bottomWall, rightWall - leftWall, topWall); // 下墙

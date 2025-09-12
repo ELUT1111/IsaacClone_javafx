@@ -21,6 +21,8 @@ public class Obstacle extends Entity {
 
     public Obstacle(double x, double y, double width, double height, ObstacleType type, int damage) {
         super(x, y, width, height);
+        this.x = x+Room.dXOfBg;
+        this.y = y+Room.dYOfBg;
         this.damage = damage;
         this.type = type;
         this.speed  = 0;

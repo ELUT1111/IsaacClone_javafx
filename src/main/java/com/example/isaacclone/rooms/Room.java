@@ -36,6 +36,11 @@ public class Room {
     private boolean isCountdownActive = false;
     private boolean isCountdownFinished = false;
 
+    private int roomScore = 3;
+    private int initialScore = 0;
+    private double lastScoreCheckTime = 30.0;
+    private boolean isScoreCalculated = false;
+
     public void update() {
         for (Obstacle obstacle : obstacles) {
             obstacle.update();
@@ -53,9 +58,16 @@ public class Room {
             if (remainingEnemies > 0 && !isCountdownActive) {
                 // 敌人出现时开始倒计时
                 isCountdownActive = true;
+                lastScoreCheckTime = countdownTime;
             } else if (isCountdownActive && remainingEnemies > 0) {
                 // 减少倒计时（假设update方法每帧调用一次，约60FPS）
                 countdownTime -= 1.0 / 60.0;
+
+                // 检查是否应该减少分数（每10秒减少1分）
+                if (countdownTime <= lastScoreCheckTime - 10 && roomScore > 0) {
+                    roomScore--;
+                    lastScoreCheckTime = countdownTime;
+                }
 
                 // 检查倒计时是否结束
                 if (countdownTime <= 0) {
@@ -515,6 +527,7 @@ public class Room {
         countdownTime = 60.0;
         isCountdownActive = false;
         isCountdownFinished = false;
+        lastScoreCheckTime = 30.0;
     }
 
     // 获取当前剩余倒计时时间（秒）
@@ -535,5 +548,17 @@ public class Room {
     // 切换房间时重置倒计时
     public void onRoomEnter() {
         resetCountdown();
+    }
+
+    // 获取当前房间分数
+    public int getRoomScore() {
+        return roomScore;
+    }
+
+    // 结算房间分数并重置
+    public int CountScore() {
+        int finalScore = roomScore;
+        roomScore = initialScore;
+        return finalScore;
     }
 }

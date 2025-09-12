@@ -12,12 +12,12 @@
     <Canvas fx:id="gameCanvas" height="600.0" width="800.0" />
 
     <!-- 玩家状态栏 -->
-    <!-- 玩家状态栏 -->
     <VBox layoutX="10" layoutY="50" spacing="8">
         <Label fx:id="healthLabel"/>
         <Label fx:id="damageLabel"/>
         <Label fx:id="speedLabel"/>
         <Label fx:id="countdownLabel"/>
+        <Label fx:id="scoreLabel"/>
         <!-- 新增 -->
 
     </VBox>

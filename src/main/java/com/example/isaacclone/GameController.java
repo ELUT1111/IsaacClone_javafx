@@ -44,6 +44,7 @@ public class GameController {
     @FXML private Label roomLabel;
     @FXML private Label enemiesLabel;
     @FXML private Label countdownLabel;
+    @FXML private Label scoreLabel;
 
     public static String[] imgStr = new String[]{
             "obstacle/spine0_back.jpg",
@@ -127,6 +128,8 @@ public class GameController {
     private boolean testamentVisible = false; // 死亡图像是否可见
     private Stage stage;
     private MediaPlayer getPropSoundPlayer;
+    private int totalScore = 0;
+    private static int addTime =0;
 
     // 添加 getter 和 setter 方法
     public Stage getStage() {
@@ -348,6 +351,14 @@ public class GameController {
 
             // 检查房间是否清空
             if (currentRoom.isCleared(entityManager)) {
+                // 房间清空时结算分数（仅对NORMAL和BOSS房间）
+                if (currentRoom.getType() == Room.RoomType.NORMAL || currentRoom.getType() == Room.RoomType.BOSS) {
+                    if(addTime ==0){
+                    int roomScore = currentRoom.CountScore();
+                    totalScore += roomScore;
+                    System.out.println("房间分数: " + roomScore + ", 总分: " + totalScore);
+                }addTime++;
+                }
             }
         } else {
             // 游戏结束时检测重启按键
@@ -369,6 +380,14 @@ public class GameController {
                     goToNextFloor();
                 }
             }
+        }
+        // 检查倒计时是否结束
+        if ((currentRoom.getType() == Room.RoomType.NORMAL || currentRoom.getType() == Room.RoomType.BOSS) &&
+                currentRoom.isCountdownFinished() && !currentRoom.isCleared(entityManager)) {
+            // 倒计时结束时结算分数
+            int roomScore = currentRoom.CountScore();
+            totalScore += roomScore;
+            System.out.println("房间分数: " + roomScore + ", 总分: " + totalScore);
         }
 
         // 更新UI信息
@@ -400,6 +419,8 @@ public class GameController {
 
         // 使用Platform.runLater()将UI操作提交到FX应用线程
         Platform.runLater(() -> {
+            //更新分数
+            scoreLabel.setText("Score: " + totalScore);
 
             //字体颜色
             String pixelStyle = "-fx-font-family: 'Press Start 2P'; -fx-font-size: 14px; -fx-text-fill: white;";
@@ -409,6 +430,7 @@ public class GameController {
             roomLabel.setStyle(pixelStyle);
             countdownLabel.setStyle(pixelStyle);
             enemiesLabel.setStyle(pixelStyle);
+            scoreLabel.setStyle(pixelStyle);
 
             //伤害
             healthLabel.setText("Dmg: " + String.format("%.1f", player.getDamage()));
@@ -428,13 +450,19 @@ public class GameController {
             if ((currentRoom.getType() == Room.RoomType.NORMAL || currentRoom.getType() == Room.RoomType.BOSS)
                     && currentRoom.isCountdownActive()) {
                 int sec = (int) Math.ceil(currentRoom.getCountdownTime());
-                countdownLabel.setStyle(sec <= 10 ? "-fx-font-size: 14; -fx-text-fill: red;"
-                        : "-fx-font-size: 14; -fx-text-fill: white;");
                 countdownLabel.setText("Time: " + sec + "s");
             } else {
                 countdownLabel.setText("");
             }
 
+            // 显示当前房间可获得的分数
+            int currentRoomScore = currentRoom.getRoomScore();
+            int remainingEnemies = currentRoom.getRemainingEnemies(entityManager);
+            if(remainingEnemies > 0) {
+                scoreLabel.setText("分数: " + totalScore + " (+" + currentRoomScore + ")");
+            }else{
+                scoreLabel.setText("分数：" + totalScore);
+            }
             //敌人计数（继续用 enemiesLabel）
             enemiesLabel.setText("Enemy: " + currentRoom.getRemainingEnemies(entityManager)
                     + "/" + currentRoom.getTotalEnemies());
@@ -527,6 +555,7 @@ public class GameController {
     private void resetGame() {
         isGameOver = false;
         isPaused = false;
+        totalScore = 0;
         
         // 隐藏死亡图像
         if (testamentImageView != null) {
@@ -577,6 +606,8 @@ public class GameController {
         //newRoom.setHasBeenPassed(true);
         // 更新当前房间引用
         currentRoom = newRoom;
+
+        addTime = 0;
 
         // 设置玩家位置
         Player player = entityManager.getPlayer();

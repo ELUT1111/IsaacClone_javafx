@@ -256,9 +256,15 @@ public class MapGenerator {
 
     // 检查两个房间是否相连 √
     public static boolean areRoomsConnected(Room a, Room b) {
+        // 添加空值检查，防止NullPointerException
+        if (a == null || b == null || a.getPos() == null || b.getPos() == null) {
+            return false;
+        }
+        
         // 根据门的位置和房间坐标判断
         for(Door doora : a.getDoors()) {
-            if((a.getPos().getAdjacent(doora.getPosition()).equals(b.getPos()))){
+            Point adjacentPoint = a.getPos().getAdjacent(doora.getPosition());
+            if(adjacentPoint != null && adjacentPoint.equals(b.getPos())){
                 return true;
             }
         }

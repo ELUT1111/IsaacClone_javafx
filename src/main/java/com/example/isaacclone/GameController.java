@@ -313,19 +313,22 @@ public class GameController {
     }
 
     private void render() {
-        // 清空画布
-        gc.setFill(Color.BLACK);
-        gc.fillRect(0, 0, gameCanvas.getWidth(), gameCanvas.getHeight());
+        // 确保所有渲染操作在JavaFX应用程序线程中执行
+        Platform.runLater(() -> {
+            // 清空画布
+            gc.setFill(Color.BLACK);
+            gc.fillRect(0, 0, gameCanvas.getWidth(), gameCanvas.getHeight());
 
-        // 渲染房间
-        currentRoom.render(gc);
+            // 渲染房间
+            currentRoom.render(gc);
 
-        // 渲染所有实体
-        entityManager.render(gc);
+            // 渲染所有实体
+            entityManager.render(gc);
 
-        if(isMapVisible){
-            renderMiniMap();
-        }
+            if(isMapVisible){
+                renderMiniMap();
+            }
+        });
     }
 
     private void updateHUD() {
@@ -958,6 +961,10 @@ public class GameController {
     
     // 清理资源
     public void cleanup() {
+        // 停止游戏循环
+        isRunning = false;
+        
+        // 释放音频资源
         if (roomMusicPlayer != null) {
             roomMusicPlayer.stop();
             roomMusicPlayer.dispose();

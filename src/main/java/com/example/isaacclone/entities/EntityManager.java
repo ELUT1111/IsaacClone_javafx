@@ -51,9 +51,9 @@ public class EntityManager {
 
     // 渲染所有实体
     public void render(GraphicsContext gc) {
-        for (Entity entity : entities) {
+        // 使用实体列表的副本避免ConcurrentModificationException
+        for (Entity entity : new ArrayList<>(entities)) {
             if (entity.isAlive()) {
-                //System.out.println(entity);
                 entity.render(gc);
             }
         }
@@ -71,7 +71,8 @@ public class EntityManager {
 
     // 获取所有敌人
     public List<Enemy> getEnemies() {
-        return entities.stream()
+        // 使用实体列表的副本避免ConcurrentModificationException
+        return new ArrayList<>(entities).stream()
                 .filter(e -> e instanceof Enemy && e.isAlive())
                 .map(e -> (Enemy) e)
                 .collect(Collectors.toList());

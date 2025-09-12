@@ -30,6 +30,7 @@ public class Room {
     private boolean hasBeenPassed;
     public boolean hasBeenSeen = false; //记录是否在小地图上显示
     private boolean hasGeneratedLoot = false; // 清空奖励标记
+    private boolean canGoDeeper = false;
 
     public void update() {
         for (Obstacle obstacle : obstacles) {
@@ -83,7 +84,7 @@ public class Room {
             if (random.nextBoolean()) doors.add(new Door(Direction.LEFT));
             if (random.nextBoolean()) doors.add(new Door(Direction.RIGHT));
         }
-        // BOSS房间通常只有一个入口
+        // BOSS房间只有一个入口
         else if (type == RoomType.BOSS) {
             doors.add(new Door(Direction.LEFT));
         }
@@ -229,9 +230,10 @@ public class Room {
     public void spawnEnemies(EntityManager entityManager) {
         // 根据房间类型生成不同数量和类型的敌人
         Random random = new Random();
+        int floor = GameController.currentFloor;
 
         if (type == RoomType.NORMAL) {
-            totalEnemies = 2 + random.nextInt(3); // 2-4个敌人
+            totalEnemies = 2 + random.nextInt(2+floor); // 2-(3+floor)个敌人
         } else if (type == RoomType.BOSS) {
             totalEnemies = 1; // BOSS房间只有一个BOSS
         }
@@ -279,6 +281,10 @@ public class Room {
         if (cleared) {
             for (Door door : doors) {
                 door.open();
+            }
+            if(type == RoomType.BOSS){
+                //boss房被清空后，绘制出口
+                canGoDeeper = true;
             }
         }
         return cleared;
@@ -383,6 +389,15 @@ public class Room {
                 gc.setFill(Color.BROWN);
             }
         }
+        //绘制BOSS房出口
+        if(type == RoomType.BOSS){
+            if(!canGoDeeper){
+                gc.drawImage(ResLoader.getInstance().loadImage("ui/rapdoor/rapdoor_close.png"), leftWall + rightWall/2 -25, topWall + bottomWall/2-25, 50, 50);
+            }else{
+                gc.drawImage(ResLoader.getInstance().loadImage("ui/rapdoor/rapdoor_open.png"), leftWall + rightWall/2 -25, topWall + bottomWall/2-25, 50, 50);
+            }
+
+        }
     }
 
     // getter方法
@@ -429,5 +444,13 @@ public class Room {
 
     public void setHasGeneratedLoot(boolean hasGeneratedLoot) {
         this.hasGeneratedLoot = hasGeneratedLoot;
+    }
+
+    public boolean isCanGoDeeper() {
+        return canGoDeeper;
+    }
+
+    public void setCanGoDeeper(boolean canGoDeeper) {
+        this.canGoDeeper = canGoDeeper;
     }
 }

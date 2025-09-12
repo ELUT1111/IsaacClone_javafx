@@ -458,7 +458,7 @@ public class GameController {
             // 显示当前房间可获得的分数
             int currentRoomScore = currentRoom.getRoomScore();
             int remainingEnemies = currentRoom.getRemainingEnemies(entityManager);
-            if(remainingEnemies > 0) {
+            if(remainingEnemies > 0&& (currentRoom.getType() == Room.RoomType.NORMAL || currentRoom.getType() == Room.RoomType.BOSS)) {
                 scoreLabel.setText("Score: " + totalScore + " (+" + currentRoomScore + ")");
             }else{
                 scoreLabel.setText("Score:" + totalScore);

@@ -23,6 +23,7 @@
         <Label fx:id="healthLabel" text="生命值: 3" style="-fx-font-size: 14;"/>
         <Label fx:id="damageLabel" text="伤害: 3.5" style="-fx-font-size: 14;"/>
         <Label fx:id="speedLabel" text="速度: 1.0" style="-fx-font-size: 14;"/>
+        <Label fx:id="countdownLabel" text="倒计时: 60s" style="-fx-font-size: 14;"/>
     </VBox>
 
     <!-- 房间信息 -->

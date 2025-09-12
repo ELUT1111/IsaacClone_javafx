@@ -43,6 +43,7 @@ public class GameController {
     @FXML private Label speedLabel;
     @FXML private Label roomLabel;
     @FXML private Label enemiesLabel;
+    @FXML private Label countdownLabel;
 
     public static String[] imgStr = new String[]{
             "obstacle/spine0_back.jpg",
@@ -398,7 +399,23 @@ public class GameController {
             roomLabel.setText("房间: " + currentRoom.getRoomNumber());
             enemiesLabel.setText("敌人: " + currentRoom.getRemainingEnemies(entityManager) +
                     "/" + currentRoom.getTotalEnemies());
-        });
+
+
+        // 更新倒计时显示
+        if ((currentRoom.getType() == Room.RoomType.NORMAL || currentRoom.getType() == Room.RoomType.BOSS) && currentRoom.isCountdownActive()) {
+            int seconds = (int) Math.ceil(currentRoom.getCountdownTime());
+            countdownLabel.setText("倒计时: " + seconds + "s");
+
+            // 倒计时快结束时改变颜色提醒玩家
+            if (seconds <= 10) {
+                countdownLabel.setStyle("-fx-font-size: 14; -fx-text-fill: red;");
+            } else {
+                countdownLabel.setStyle("-fx-font-size: 14; -fx-text-fill: white;");
+            }
+        } else {
+            countdownLabel.setText(""); // 非NORMAL/BOSS房间或无敌人时不显示倒计时
+        }
+    });
     }
 
     // 修改handleKeyPress方法，添加ESC键处理

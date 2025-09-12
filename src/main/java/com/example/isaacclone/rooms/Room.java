@@ -31,6 +31,9 @@ public class Room {
     public boolean hasBeenSeen = false; //记录是否在小地图上显示
     private boolean hasGeneratedLoot = false; // 清空奖励标记
     private boolean canGoDeeper = false;
+    private double countdownTime = 30.0;
+    private boolean isCountdownActive = false;
+    private boolean isCountdownFinished = false;
 
     public void update() {
         for (Obstacle obstacle : obstacles) {
@@ -38,6 +41,30 @@ public class Room {
         }
         for (Tool tool : tools) {
             tool.update();
+        }
+
+        // 更新倒计时（仅在NORMAL和BOSS房间且有敌人时激活）
+        if ((type == RoomType.NORMAL || type == RoomType.BOSS) && !isCountdownFinished) {
+            // 检查是否有敌人，如果有则激活倒计时
+            EntityManager entityManager = EntityManager.getInstance();
+            int remainingEnemies = entityManager.getEnemies().size();
+
+            if (remainingEnemies > 0 && !isCountdownActive) {
+                // 敌人出现时开始倒计时
+                isCountdownActive = true;
+            } else if (isCountdownActive && remainingEnemies > 0) {
+                // 减少倒计时（假设update方法每帧调用一次，约60FPS）
+                countdownTime -= 1.0 / 60.0;
+
+                // 检查倒计时是否结束
+                if (countdownTime <= 0) {
+                    countdownTime = 0;
+                    isCountdownFinished = true;
+                }
+            } else if (remainingEnemies <= 0) {
+                // 敌人全部消灭，重置倒计时
+                resetCountdown();
+            }
         }
     }
 
@@ -194,6 +221,8 @@ public class Room {
 
             // 添加合法的障碍物到集合
             obstacles.add(new Obstacle(x, y, obstacleWidth, obstacleHeight, obstacleType, damage));
+
+            new Obstacle(x, y, 64, 64, Obstacle.ObstacleType.SPINE, 1);   // 1 伤害 = 1 碎片 = 半心
         }
 
     }
@@ -452,5 +481,31 @@ public class Room {
 
     public void setCanGoDeeper(boolean canGoDeeper) {
         this.canGoDeeper = canGoDeeper;
+    }
+    // 重置倒计时
+    public void resetCountdown() {
+        countdownTime = 60.0;
+        isCountdownActive = false;
+        isCountdownFinished = false;
+    }
+
+    // 获取当前剩余倒计时时间（秒）
+    public double getCountdownTime() {
+        return countdownTime;
+    }
+
+    // 检查倒计时是否激活
+    public boolean isCountdownActive() {
+        return isCountdownActive;
+    }
+
+    // 检查倒计时是否结束
+    public boolean isCountdownFinished() {
+        return isCountdownFinished;
+    }
+
+    // 切换房间时重置倒计时
+    public void onRoomEnter() {
+        resetCountdown();
     }
 }

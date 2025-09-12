@@ -43,6 +43,7 @@ public class GameController {
     @FXML private Label speedLabel;
     @FXML private Label roomLabel;
     @FXML private Label enemiesLabel;
+    @FXML private Label countdownLabel;
 
     public static String[] imgStr = new String[]{
             "obstacle/spine0_back.jpg",
@@ -89,6 +90,12 @@ public class GameController {
     public static int sceneWidth = 800; //窗口分辨率
     public static  int sceneHeight = 600;
     public static  int currentFloor = 1; //当前层数
+
+    // 添加红心图片资源
+    private Image fullHeart;
+    private Image halfHeart;
+    private Image emptyHeart;
+
 
     private GraphicsContext gc;
     private static EntityManager entityManager;
@@ -148,6 +155,9 @@ public class GameController {
         // 初始化死亡图像视图
         initTestamentView();
 
+        //初始化红心
+        loadHeartImages();
+
         // 创建玩家,确报玩家在中心
 
         //定义玩家的尺寸
@@ -191,6 +201,48 @@ public class GameController {
     private void resPreLoad() {
         resLoader.preloadImage(imgStr);
     }
+
+    // 在initialize()方法中加载红心图片
+    private void loadHeartImages() {
+        try {
+            fullHeart = resLoader.loadImage("panel/health0_back.png");
+            halfHeart = resLoader.loadImage("panel/health1_back.png");
+            emptyHeart = resLoader.loadImage("panel/health2_back.png");
+        } catch (Exception e) {
+            System.err.println("加载生命值图片失败: " + e.getMessage());
+        }
+    }
+
+    // 在render()方法中添加红心渲染逻辑
+    private void renderHearts() {
+        if (player == null) return;
+
+        int totalHearts = player.getRedHearts();
+        int heartPieces = player.getRedHeartPieces();
+        int heartSize = 32; // 红心图片尺寸
+        int startX = 20;
+        int startY = 20;
+
+        // 渲染整颗红心
+        for (int i = 0; i < totalHearts; i++) {
+            gc.drawImage(fullHeart, startX + i * heartSize, startY, heartSize, heartSize);
+        }
+
+        // 渲染半颗红心
+        if (heartPieces > 0) {
+            gc.drawImage(halfHeart, startX + totalHearts * heartSize, startY, heartSize, heartSize);
+        }
+
+        // 渲染空的心形容器(最多显示6个容器)
+        int maxHearts = 6;
+        int emptyStart = totalHearts + (heartPieces > 0 ? 1 : 0);
+        for (int i = emptyStart; i < maxHearts; i++) {
+            gc.drawImage(emptyHeart, startX + i * heartSize, startY, heartSize, heartSize);
+        }
+    }
+
+
+
 
     // 返回开始界面
     private void returnToStartView() {
@@ -336,6 +388,8 @@ public class GameController {
             // 渲染所有实体
             entityManager.render(gc);
 
+            renderHearts(); // 添加红心渲染
+
             if(isMapVisible){
                 renderMiniMap();
             }
@@ -355,7 +409,23 @@ public class GameController {
             roomLabel.setText("房间: " + currentRoom.getRoomNumber());
             enemiesLabel.setText("敌人: " + currentRoom.getRemainingEnemies(entityManager) +
                     "/" + currentRoom.getTotalEnemies());
-        });
+
+
+        // 更新倒计时显示
+        if ((currentRoom.getType() == Room.RoomType.NORMAL || currentRoom.getType() == Room.RoomType.BOSS) && currentRoom.isCountdownActive()) {
+            int seconds = (int) Math.ceil(currentRoom.getCountdownTime());
+            countdownLabel.setText("倒计时: " + seconds + "s");
+
+            // 倒计时快结束时改变颜色提醒玩家
+            if (seconds <= 10) {
+                countdownLabel.setStyle("-fx-font-size: 14; -fx-text-fill: red;");
+            } else {
+                countdownLabel.setStyle("-fx-font-size: 14; -fx-text-fill: white;");
+            }
+        } else {
+            countdownLabel.setText(""); // 非NORMAL/BOSS房间或无敌人时不显示倒计时
+        }
+    });
     }
 
     // 修改handleKeyPress方法，添加ESC键处理
@@ -367,16 +437,17 @@ public class GameController {
             return;
         }
 
-        // 处理ESC键：暂停游戏或返回主菜单
+        // 处理ESC键：暂停游戏或继续游戏
         if (event.getCode() == KeyCode.ESCAPE) {
             if (!isGameOver) {
                 if (!isPaused) {
                     pauseGame();
                 } else {
-                    // 在暂停状态下再按ESC键返回主菜单
+                    // 在暂停状态下再按ESC键继续游戏
                     gamePane.getChildren().removeIf(node -> node instanceof PixelPausePane);
                     isPaused = false;
-                    returnToStartView();
+                    playRoomMusic();
+                    gamePane.requestFocus();
                 }
             }
             return; // 避免重复处理
@@ -841,7 +912,7 @@ public class GameController {
         }
     }
     // 新增播放受伤音效的方法
-    private void playHurtSound() {
+    public void playHurtSound() {
         try {
             // 如果受伤音效播放器不存在，创建新的
             if (hurtSoundPlayer == null) {

@@ -106,6 +106,8 @@ public class GameController {
     private ImageView testamentImageView; // 死亡时显示的图像视图
     private boolean testamentVisible = false; // 死亡图像是否可见
     private Stage stage;
+    private MediaPlayer getPropSoundPlayer;
+
     // 添加 getter 和 setter 方法
     public Stage getStage() {
         return stage;
@@ -921,6 +923,38 @@ public class GameController {
             });
         }
     }
+
+    public void playGetPropSound(){
+        try{
+            //如果不存在，创建新的
+            if (getPropSoundPlayer == null) {
+                URL soundUrl = getClass().getResource("/sounds/getProp.mp3");
+                if (soundUrl != null) {
+                    Media getPropSound = new Media(soundUrl.toExternalForm());
+                    getPropSoundPlayer = new MediaPlayer(getPropSound);
+
+                    // 设置音量
+                    getPropSoundPlayer.setVolume(musicVolume);
+
+                    // 添加错误监听
+                    getPropSoundPlayer.setOnError(() -> {
+                        System.err.println("获取道具音效播放错误：" + getPropSoundPlayer.getError().getMessage());
+                    });
+                } else {
+                    System.err.println("找不到获取道具音效文件: /sounds/getProp.mp3");
+                    return;
+                }
+            } else {
+                // 如果已有播放器，将其重置到开始位置
+                getPropSoundPlayer.seek(Duration.ZERO);
+            }
+            // 播放获取道具音效
+            getPropSoundPlayer.play();
+        }catch(Exception e){
+            System.err.println("播放获取道具音效失败: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
     
     // 清理资源
     public void cleanup() {
@@ -948,6 +982,12 @@ public class GameController {
             shootBreakSoundPlayer.stop();
             shootBreakSoundPlayer.dispose();
             shootBreakSoundPlayer = null;
+        }
+
+        if (getPropSoundPlayer != null) {
+            getPropSoundPlayer.stop();
+            getPropSoundPlayer.dispose();
+            getPropSoundPlayer = null;
         }
     }
 }

@@ -223,7 +223,10 @@ public class MapGenerator {
     private void validateAndFixMap() {
         // 检查连通性
         Set<Room> reachableRooms = findReachableRooms(startRoom);
-        List<Room> unreachable = allRooms.stream()
+
+        List<Room>allRoomsCopy = new ArrayList<>(allRooms);
+
+        List<Room> unreachable = allRoomsCopy.stream()
                 .filter(room -> !reachableRooms.contains(room))
                 .collect(Collectors.toList());
 
@@ -241,10 +244,12 @@ public class MapGenerator {
         visited.add(start);
         queue.add(start);
 
+        List<Room>roomsCopy = new ArrayList<>(allRooms);
+
         while (!queue.isEmpty()) {
             Room current = queue.poll();
             // 查找相邻房间
-            for (Room room : allRooms) {
+            for (Room room : roomsCopy) {
                 if (!visited.contains(room) && areRoomsConnected(current, room)) {
                     visited.add(room);
                     queue.add(room);

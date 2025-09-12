@@ -12,12 +12,14 @@ import java.util.Random;
 public class Tool extends Entity {
     public enum ToolType {
         ARROW, //丘比特之箭使子弹具有穿透效果
-        MILK(30), //牛奶增加一格血量上限
+        MILK(1), //牛奶增加一格血量上限
         STEVEN(1), //史蒂夫:伤害+1
         SAD_ONION(5),//伤心洋葱:增加射速
         TRANSCENDENCE,//超凡升天:身体消失，能够无视障碍物,仅在隐藏房生成
-        OUIJA_BOARD;//通灵版:使子弹能穿越障碍物
-
+        OUIJA_BOARD,//通灵版:使子弹能穿越障碍物
+        HEART_ONE(2),
+        HEART_TWO(4),
+        HEART_HALF(1);
         public final double value;
 
         ToolType(){
@@ -37,6 +39,10 @@ public class Tool extends Entity {
         if(type == ToolType.ARROW){
             width=23;
             height=55;
+        }
+        if(type == ToolType.HEART_HALF || type == ToolType.HEART_ONE || type == ToolType.HEART_TWO){
+            width=30;
+            height=30;
         }
     }
 
@@ -64,6 +70,15 @@ public class Tool extends Entity {
                 break;
             case TRANSCENDENCE:
                 image = ResLoader.getInstance().loadImage( "prop/transcendence.png");
+                break;
+            case HEART_ONE:
+                image = ResLoader.getInstance().loadImage( "prop/heart_one.png");
+                break;
+            case HEART_TWO:
+                image = ResLoader.getInstance().loadImage("prop/heart_two.png");
+                break;
+            case  HEART_HALF:
+                image = ResLoader.getInstance().loadImage("prop/heart_half.png");
                 break;
         }
 
@@ -113,6 +128,15 @@ public class Tool extends Entity {
             case TRANSCENDENCE:
                 player.setGetTranscendence(true);
                 System.out.println("超凡升天: 现在可以跨越障碍物");
+                break;
+            case HEART_HALF:
+                player.heal(1);
+                break;
+            case HEART_ONE:
+                player.heal(2);
+                break;
+            case  HEART_TWO:
+                player.heal(4);
                 break;
         }
 

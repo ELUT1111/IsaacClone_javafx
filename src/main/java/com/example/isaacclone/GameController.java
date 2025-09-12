@@ -60,6 +60,9 @@ public class GameController {
             "prop/sad_onion.png",
             "prop/steven.png",
             "prop/transcendence.png",
+            "prop/heart_one.png",
+            "prop/heart_half.png",
+            "prop/heart_two.png",
             "ui/minimap_icons.png",
             "ui/minimap_icons/boss.png",
             "ui/minimap_icons/shop.png",
@@ -577,7 +580,7 @@ public class GameController {
         currentRoom = mapGenerator.getStartRoom(); // 设置起始房间
 
         // 创建新玩家
-        player = new Player(300, 250);
+        player = new Player(300 + Room.marginX, 200 + Room.marginY);
         player.setGameController(this);
         entityManager.addEntity(player);
 
@@ -659,22 +662,7 @@ public class GameController {
             currentRoom.setHasBeenPassed(true);
 
             currentRoom.setupTools();
-
-            //TODO 待完善
-//            if(currentRoom.isCleared(entityManager)){
-//                if(currentRoom.getType() == Room.RoomType.NORMAL && !currentRoom.isHasGeneratedLoot()){
-//                    System.out.println("你好");
-//                    Random random = new Random();
-//                    if((random.nextInt(100))<25){
-//                        //25%概率生成奖励
-//                        double centerX = (currentRoom.getLeftWall() + currentRoom.getRightWall()) / 2.0;
-//                        double centerY = (currentRoom.getTopWall() + currentRoom.getBottomWall()) / 2.0;
-//                        Tool tool = new Tool(centerX,centerY);
-//                        currentRoom.getTools().add(tool);
-//                        currentRoom.setHasGeneratedLoot(true);
-//                    }
-//            }
-//            }
+            entityManager.updateAdd();
         }
 
         System.out.println("进入房间 " + newRoom.getRoomNumber() + "，类型：" + newRoom.getType());

@@ -19,6 +19,8 @@ public class Room {
     private int rightWall;  //右边界x坐标
     private int topWall; //上边界y坐标
     private int bottomWall; //下边界y坐标
+    public double centerX;
+    public double centerY;
     public static int marginX = 80; //背景偏移量
     public static int marginY = 90; //背景偏移量
     private double width;
@@ -35,6 +37,7 @@ public class Room {
     private double countdownTime = 30.0;
     private boolean isCountdownActive = false;
     private boolean isCountdownFinished = false;
+    private boolean hasTriedToGenerateTools = false;
 
     private int roomScore = 3;
     private int initialScore = 0;
@@ -60,7 +63,7 @@ public class Room {
                 isCountdownActive = true;
                 lastScoreCheckTime = countdownTime;
             } else if (isCountdownActive && remainingEnemies > 0) {
-                // 减少倒计时（假设update方法每帧调用一次，约60FPS）
+                // 减少倒计时
                 countdownTime -= 1.0 / 60.0;
 
                 // 检查是否应该减少分数（每10秒减少1分）
@@ -103,6 +106,8 @@ public class Room {
         this.hasBeenPassed = false;
         this.width = rightWall - leftWall;
         this.height = bottomWall - topWall;
+        centerX = (getLeftWall() + getRightWall()) / 2.0;
+        centerY = (getTopWall() + getBottomWall()) / 2.0;
 
         // 根据房间类型设置门
         setupDoors();
@@ -260,8 +265,10 @@ public class Room {
             tools.add(newTool);
        }
         else if(type == RoomType.SHOP){
-            Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, toolType);
-            tools.add(newTool);
+            Tool newTool1 = new Tool(leftWall + width/4,topWall + height/2,50,50, toolType);
+            tools.add(newTool1);
+            Tool newTool2 = new Tool(leftWall + (width/4)*3,topWall + height/2,50,50, toolType);
+            tools.add(newTool2);
         }
         else if(type == RoomType.SECRET){
             Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, Tool.ToolType.TRANSCENDENCE);
@@ -329,6 +336,19 @@ public class Room {
             if(type == RoomType.BOSS){
                 //boss房被清空后，绘制出口
                 canGoDeeper = true;
+            }
+            if(getType() == Room.RoomType.NORMAL && !isHasTriedToGenerateTools()){
+
+                setHasTriedToGenerateTools(true);
+                Random random = new Random();
+                double rand = random.nextDouble();
+                if(rand < 0.05){
+                    getTools().add(new Tool(centerX,centerY,30,30,Tool.ToolType.HEART_TWO));
+                }else if(rand < 0.15){
+                    getTools().add(new Tool(centerX,centerY,30,30,Tool.ToolType.HEART_ONE));
+                }else if(rand < 0.35){
+                    getTools().add(new Tool(centerX,centerY,30,30,Tool.ToolType.HEART_HALF));
+                }
             }
         }
         return cleared;
@@ -615,6 +635,14 @@ public class Room {
     // 获取当前房间分数
     public int getRoomScore() {
         return roomScore;
+    }
+
+    public boolean isHasTriedToGenerateTools() {
+        return hasTriedToGenerateTools;
+    }
+
+    public void setHasTriedToGenerateTools(boolean hasTriedToGenerateTools) {
+        this.hasTriedToGenerateTools = hasTriedToGenerateTools;
     }
 
     // 结算房间分数并重置

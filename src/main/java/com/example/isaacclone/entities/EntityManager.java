@@ -30,7 +30,6 @@ public class EntityManager {
     // 添加实体
     public void addEntity(Entity entity) {
         toAdd.add(entity);
-
     }
 
     // 更新所有实体
@@ -47,6 +46,11 @@ public class EntityManager {
                 entities.remove(entity);
             }
         }
+    }
+    public void updateAdd() {
+        // 添加待添加的实体
+        entities.addAll(toAdd);
+        toAdd.clear();
     }
 
     // 渲染所有实体
@@ -95,4 +99,5 @@ public class EntityManager {
     public List<Entity> getEntities() {
         return new ArrayList<>(entities);
     }
+
 }

@@ -165,8 +165,8 @@ public class GameController {
         final double playerHeight = 64;
 
         // 计算出能让玩家视觉居中的左上角坐标
-        double startX = ((currentRoom.getLeftWall() + currentRoom.getRightWall()) / 2.0) - (playerWidth / 2.0) - Room.dXOfBg;
-        double startY = ((currentRoom.getTopWall() + currentRoom.getBottomWall()) / 2.0) - (playerHeight / 2.0) - Room.dYOfBg;
+        double startX = ((currentRoom.getLeftWall() + currentRoom.getRightWall()) / 2.0) - (playerWidth / 2.0);
+        double startY = ((currentRoom.getTopWall() + currentRoom.getBottomWall()) / 2.0) - (playerHeight / 2.0);
 
         // 在这个计算好的坐标上创建玩家
         player = new Player(startX, startY);

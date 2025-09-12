@@ -11,8 +11,8 @@ public  class Door {
     private Direction position;
     private boolean isOpen;
 
-    private double x = 0 + Room.dXOfBg;
-    private double y = 0 + Room.dYOfBg;
+    private double x = 0;
+    private double y = 0;
     private int width;
     private int height;
 

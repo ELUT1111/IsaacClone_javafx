@@ -109,6 +109,8 @@ public class GameController {
     private ImageView testamentImageView; // 死亡时显示的图像视图
     private boolean testamentVisible = false; // 死亡图像是否可见
     private Stage stage;
+    private MediaPlayer getPropSoundPlayer;
+
     // 添加 getter 和 setter 方法
     public Stage getStage() {
         return stage;
@@ -207,19 +209,11 @@ public class GameController {
     }
 
     private void setupInputHandling() {
+        // 设置按键监听
         gamePane.setOnKeyPressed(this::handleKeyPress);
         gamePane.setOnKeyReleased(this::handleKeyRelease);
         gamePane.setFocusTraversable(true); // 允许面板获取焦点
         gamePane.requestFocus(); // 确保面板能接收键盘输入
-
-        // 添加ESC键返回主界面
-    //    gamePane.setOnKeyPressed(event -> {
-    //        if (event.getCode() == KeyCode.ESCAPE) {
-    //            returnToMenu();
-    //        }
-            // 保留原有按键处理逻辑
-    //        handleKeyPress(event);
-    //    });
     }
 
     private void startGameLoop() {
@@ -320,19 +314,22 @@ public class GameController {
     }
 
     private void render() {
-        // 清空画布
-        gc.setFill(Color.BLACK);
-        gc.fillRect(0, 0, gameCanvas.getWidth(), gameCanvas.getHeight());
+        // 确保所有渲染操作在JavaFX应用程序线程中执行
+        Platform.runLater(() -> {
+            // 清空画布
+            gc.setFill(Color.BLACK);
+            gc.fillRect(0, 0, gameCanvas.getWidth(), gameCanvas.getHeight());
 
-        // 渲染房间
-        currentRoom.render(gc);
+            // 渲染房间
+            currentRoom.render(gc);
 
-        // 渲染所有实体
-        entityManager.render(gc);
+            // 渲染所有实体
+            entityManager.render(gc);
 
-        if(isMapVisible){
-            renderMiniMap();
-        }
+            if(isMapVisible){
+                renderMiniMap();
+            }
+        });
     }
 
     private void updateHUD() {
@@ -360,12 +357,21 @@ public class GameController {
             return;
         }
 
-        // 处理暂停键（ESC）
-        if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.PAUSE)) && !isGameOver) {
-            if (!isPaused) {
-                pauseGame();
+        // 处理ESC键：暂停游戏或返回主菜单
+        if (event.getCode() == KeyCode.ESCAPE) {
+            if (!isGameOver) {
+                if (!isPaused) {
+                    pauseGame();
+                } else {
+                    // 在暂停状态下再按ESC键返回主菜单
+                    gamePane.getChildren().removeIf(node -> node instanceof PixelPausePane);
+                    isPaused = false;
+                    returnToStartView();
+                }
             }
+            return; // 避免重复处理
         }
+
         // 处理小地图显示
         if (event.getCode().equals(inputHandler.getKeyMap().get(InputHandler.Key.MAP_TOGGLE))) {
             if(!isPaused){
@@ -390,6 +396,7 @@ public class GameController {
             gamePane.getChildren().remove(pausePane);
             isPaused = false;
             playRoomMusic();
+            gamePane.requestFocus(); // 恢复游戏时重新获取焦点
         });
         pausePane.setOnExit(() -> {
             gamePane.getChildren().remove(pausePane);
@@ -989,9 +996,45 @@ public class GameController {
             });
         }
     }
+
+    public void playGetPropSound(){
+        try{
+            //如果不存在，创建新的
+            if (getPropSoundPlayer == null) {
+                URL soundUrl = getClass().getResource("/sounds/getProp.mp3");
+                if (soundUrl != null) {
+                    Media getPropSound = new Media(soundUrl.toExternalForm());
+                    getPropSoundPlayer = new MediaPlayer(getPropSound);
+
+                    // 设置音量
+                    getPropSoundPlayer.setVolume(musicVolume);
+
+                    // 添加错误监听
+                    getPropSoundPlayer.setOnError(() -> {
+                        System.err.println("获取道具音效播放错误：" + getPropSoundPlayer.getError().getMessage());
+                    });
+                } else {
+                    System.err.println("找不到获取道具音效文件: /sounds/getProp.mp3");
+                    return;
+                }
+            } else {
+                // 如果已有播放器，将其重置到开始位置
+                getPropSoundPlayer.seek(Duration.ZERO);
+            }
+            // 播放获取道具音效
+            getPropSoundPlayer.play();
+        }catch(Exception e){
+            System.err.println("播放获取道具音效失败: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
     
     // 清理资源
     public void cleanup() {
+        // 停止游戏循环
+        isRunning = false;
+        
+        // 释放音频资源
         if (roomMusicPlayer != null) {
             roomMusicPlayer.stop();
             roomMusicPlayer.dispose();
@@ -1016,6 +1059,12 @@ public class GameController {
             shootBreakSoundPlayer.stop();
             shootBreakSoundPlayer.dispose();
             shootBreakSoundPlayer = null;
+        }
+
+        if (getPropSoundPlayer != null) {
+            getPropSoundPlayer.stop();
+            getPropSoundPlayer.dispose();
+            getPropSoundPlayer = null;
         }
     }
 }

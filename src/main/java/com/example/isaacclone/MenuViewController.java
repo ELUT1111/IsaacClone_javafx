@@ -27,6 +27,10 @@ public class MenuViewController {
     private Button backButton;
 
     private Stage stage;
+    private int currentSelection = 0;  // 0=开始游戏, 1=退出游戏, 2=返回
+    private Button[] menuButtonsArray;  // 存储菜单项的数组，避免与FXML中的menuButtons VBox冲突
+    private final String normalStyle = "-fx-background-color: transparent; -fx-text-fill: black; -fx-font-family: \"Press Start 2P\"; -fx-font-size: 28.0; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.7), 10, 0, 0, 0), innershadow(gaussian, rgba(255,255,255,0.3), 5, 0, 0, 0);";
+    private final String selectedStyle = "-fx-background-color: transparent; -fx-text-fill: yellow; -fx-font-family: \"Press Start 2P\"; -fx-font-size: 28.0; -fx-effect: dropshadow(gaussian, rgba(255,215,0,0.7), 15, 0, 0, 0), innershadow(gaussian, rgba(255,255,255,0.3), 5, 0, 0, 0);";
 
     @FXML
     public void initialize() {
@@ -59,16 +63,21 @@ public class MenuViewController {
             System.err.println("加载菜单背景图片失败: " + e.getMessage());
         }
 
+        // 初始化按钮数组
+        menuButtonsArray = new Button[]{startButton, exitButton, backButton};
+
         // 设置按钮事件
         startButton.setOnAction(event -> handleStartGame());
         exitButton.setOnAction(event -> handleExitGame());
         backButton.setOnAction(event -> returnToStartView());
+        
+        // 设置初始高亮
+        highlightCurrentSelection();
     }
 
     public void setStage(Stage stage) {
         this.stage = stage;
-       // 设置ESC键返回初始界面
-//        setupKeyPressHandler();
+ //       setupKeyPressHandler();
     }
 
     private void setupKeyPressHandler() {
@@ -77,25 +86,53 @@ public class MenuViewController {
             Scene scene = stage.getScene();
             if (scene != null) {
                 // 如果有场景，直接设置按键监听
-                setEscKeyListener(scene);
+                setKeyListeners(scene);
             }
 
             // 添加场景变化监听器，确保场景切换后也能设置按键监听
             stage.sceneProperty().addListener((observable, oldScene, newScene) -> {
                 if (newScene != null) {
-                    setEscKeyListener(newScene);
+                    setKeyListeners(newScene);
                 }
             });
         }
     }
 
-    // 单独的方法用于设置ESC键监听
-    private void setEscKeyListener(Scene scene) {
+    // 设置键盘监听器
+    private void setKeyListeners(Scene scene) {
         scene.setOnKeyPressed((KeyEvent event) -> {
             if (event.getCode() == KeyCode.ESCAPE) {
                 returnToStartView();
+            } else if (event.getCode() == KeyCode.UP || event.getCode() == KeyCode.W) {
+                // 向上移动选择
+                currentSelection = (currentSelection - 1 + menuButtonsArray.length) % menuButtonsArray.length;
+                highlightCurrentSelection();
+            } else if (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.S) {
+                // 向下移动选择
+                currentSelection = (currentSelection + 1) % menuButtonsArray.length;
+                highlightCurrentSelection();
+            } else if (event.getCode() == KeyCode.SPACE || event.getCode() == KeyCode.ENTER) {
+                // 确认选择
+                menuButtonsArray[currentSelection].fire();
             }
         });
+        
+        // 确保界面获得焦点
+        if (scene.getRoot() != null) {
+            scene.getRoot().setFocusTraversable(true);
+            scene.getRoot().requestFocus();
+        }
+    }
+    
+    // 高亮当前选择的按钮
+    private void highlightCurrentSelection() {
+        for (int i = 0; i < menuButtonsArray.length; i++) {
+            if (i == currentSelection) {
+                menuButtonsArray[i].setStyle(selectedStyle);
+            } else {
+                menuButtonsArray[i].setStyle(normalStyle);
+            }
+        }
     }
 
     // 处理开始游戏

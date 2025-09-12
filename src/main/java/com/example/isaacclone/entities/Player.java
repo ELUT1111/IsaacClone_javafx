@@ -240,6 +240,10 @@ public class Player extends Entity {
         }
     }
 
+    public GameController getGameController() {
+        return controller;
+    }
+
 
 
     private void handleMovement(InputHandler input, double delta) {

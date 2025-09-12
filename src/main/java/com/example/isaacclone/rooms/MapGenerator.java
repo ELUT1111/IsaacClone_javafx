@@ -11,7 +11,11 @@ public class MapGenerator {
     private static final int MIN_ITEM_ROOMS = 1; // 最小道具房数量
     private static final int MAX_ITEM_ROOMS = 2; // 最大道具房数量
 
-    private List<Room> allRooms = new ArrayList<>();
+
+    //private List<Room> allRooms = new ArrayList<>();
+
+    private List<Room> allRooms = Collections.synchronizedList(new ArrayList<>());
+
     public Map<Point, Room> roomGrid = new ConcurrentHashMap<>(); // 用坐标记录房间位置
     private Room startRoom;
     private Room bossRoom;
@@ -84,6 +88,12 @@ public class MapGenerator {
         while (!queue.isEmpty() && allRooms.size() < MAX_ROOMS) {
             Point currentPoint = queue.poll();
             Room currentRoom = roomGrid.get(currentPoint);
+
+            // 添加null检查
+            if (currentRoom == null) {
+                continue;  // 如果房间不存在，跳过当前循环
+            }
+
             int currentPathLength = pathLength.get(currentPoint);
 
             // 如果当前路径太长，停止扩展
@@ -253,7 +263,10 @@ public class MapGenerator {
     private void validateAndFixMap() {
         // 检查连通性
         Set<Room> reachableRooms = findReachableRooms(startRoom);
-        List<Room> unreachable = allRooms.stream()
+
+        List<Room>allRoomsCopy = new ArrayList<>(allRooms);
+
+        List<Room> unreachable = allRoomsCopy.stream()
                 .filter(room -> !reachableRooms.contains(room))
                 .collect(Collectors.toList());
 
@@ -271,10 +284,12 @@ public class MapGenerator {
         visited.add(start);
         queue.add(start);
 
+        List<Room>roomsCopy = new ArrayList<>(allRooms);
+
         while (!queue.isEmpty()) {
             Room current = queue.poll();
             // 查找相邻房间
-            for (Room room : allRooms) {
+            for (Room room : roomsCopy) {
                 if (!visited.contains(room) && areRoomsConnected(current, room)) {
                     visited.add(room);
                     queue.add(room);
@@ -286,9 +301,15 @@ public class MapGenerator {
 
     // 检查两个房间是否相连 √
     public static boolean areRoomsConnected(Room a, Room b) {
+        // 添加空值检查，防止NullPointerException
+        if (a == null || b == null || a.getPos() == null || b.getPos() == null) {
+            return false;
+        }
+        
         // 根据门的位置和房间坐标判断
         for(Door doora : a.getDoors()) {
-            if((a.getPos().getAdjacent(doora.getPosition()).equals(b.getPos()))){
+            Point adjacentPoint = a.getPos().getAdjacent(doora.getPosition());
+            if(adjacentPoint != null && adjacentPoint.equals(b.getPos())){
                 return true;
             }
         }

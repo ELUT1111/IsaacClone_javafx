@@ -1,5 +1,6 @@
 package com.example.isaacclone.entities;
 
+import com.example.isaacclone.GameController;
 import com.example.isaacclone.ResLoader;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
@@ -109,6 +110,12 @@ public class Tool extends Entity {
                 player.setGetTranscendence(true);
                 System.out.println("超凡升天: 现在可以跨越障碍物");
                 break;
+        }
+
+        //播放获得道具音效
+        GameController gameController = player.getGameController();
+        if(gameController != null){
+            gameController.playGetPropSound();
         }
     }
 

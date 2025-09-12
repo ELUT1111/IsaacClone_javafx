@@ -43,12 +43,8 @@ public class Obstacle extends Entity {
     @Override
     public void render(GraphicsContext gc) {
         if(getType() == Obstacle.ObstacleType.STONE){
-            //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
-            //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
             gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone.png"), getX(), getY(), getWidth(), getWidth());
         }else if(getType() == Obstacle.ObstacleType.SPINE){
-            //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_front.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
-            //gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine0_back.jpg"), obs.getX(), obs.getY(), obs.getWidth(), obs.getWidth());
             gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine.png"), getX(), getY(), getWidth(), getWidth());
         }
     }

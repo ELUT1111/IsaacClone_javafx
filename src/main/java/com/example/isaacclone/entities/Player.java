@@ -323,6 +323,7 @@ public class Player extends Entity {
 
     @Override
     public void render(GraphicsContext gc) {
+        //TODO: 在getTranscendence状态下，只绘制头部
         if (!isAlive()) return;
 
         Image lowerBodyFrame = null;
@@ -433,5 +434,41 @@ public class Player extends Entity {
 
     public void setGetTranscendence(boolean getTranscendence) {
         this.getTranscendence = getTranscendence;
+    }
+
+    public void setHealth(int health) {
+        this.health = health;
+    }
+
+    public double getFireCooldown() {
+        return fireCooldown;
+    }
+
+    public void setFireCooldown(double fireCooldown) {
+        this.fireCooldown = fireCooldown;
+    }
+
+    public double getTearRange() {
+        return tearRange;
+    }
+
+    public double getTearSpeed() {
+        return tearSpeed;
+    }
+
+    public Image getPlayerImage() {
+        return playerImage;
+    }
+
+    public void setPlayerImage(Image playerImage) {
+        this.playerImage = playerImage;
+    }
+
+    public GameController getController() {
+        return controller;
+    }
+
+    public void setController(GameController controller) {
+        this.controller = controller;
     }
 }

@@ -1,17 +1,18 @@
 package com.example.isaacclone.rooms;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 
 public class MapGenerator {
-    private static final int MAX_ROOMS = 12; // 最大房间数
+    private static int MAX_ROOMS = 9; // 初始最大房间数
     private static final int MAX_PATH_LENGTH = 5; // 最大路径长度
     private static final int MIN_ITEM_ROOMS = 1; // 最小道具房数量
     private static final int MAX_ITEM_ROOMS = 2; // 最大道具房数量
 
     private List<Room> allRooms = new ArrayList<>();
-    public Map<Point, Room> roomGrid = new HashMap<>(); // 用坐标记录房间位置
+    public Map<Point, Room> roomGrid = new ConcurrentHashMap<>(); // 用坐标记录房间位置
     private Room startRoom;
     private Room bossRoom;
     private int itemRoomCount = 0;
@@ -19,6 +20,9 @@ public class MapGenerator {
 
     // 生成完整地图
     public List<Room> generateMap(int floor) {
+
+        MAX_ROOMS = 8 + floor; //最大房间数随层数增加
+
         //初始化起始房间和中心房间
         initializeStartAndCenterRooms();
 
@@ -49,7 +53,6 @@ public class MapGenerator {
         startRoom.getDoors().clear();
         startRoom.setHasBeenPassed(true);
         Door startRoomDoor = new Door(Direction.RIGHT);
-        //startRoomDoor.connectedRooms.put(Direction.LEFT, startRoom);
         startRoom.getDoors().add(startRoomDoor);
         allRooms.add(startRoom);
         roomGrid.put(new Point(0, 0), startRoom);
@@ -59,10 +62,7 @@ public class MapGenerator {
         centerRoom.setPos(new Point(1, 0));
         centerRoom.getDoors().clear();
         Door centerRoomDoor = new Door(Direction.LEFT);
-        //centerRoomDoor.connectedRooms.put(Direction.RIGHT, centerRoom);
-        //centerRoomDoor.connectedRooms.put(Direction.LEFT, startRoom);
         centerRoom.getDoors().add(centerRoomDoor);
-        //startRoomDoor.connectedRooms.put(Direction.RIGHT, centerRoom);
         allRooms.add(centerRoom);
         roomGrid.put(new Point(1, 0), centerRoom);
 
@@ -139,7 +139,7 @@ public class MapGenerator {
                     // 首领房只留一个入口
                     newRoom.getDoors().clear();
                     newRoom.getDoors().add(newRoomDoor);
-                    return; // 生成首领房后停止扩展
+                    //return; // 生成首领房后停止扩展
                 }
 
                 // 计数道具房
@@ -153,7 +153,7 @@ public class MapGenerator {
     private Room.RoomType determineRoomType() {
         // 如果还没有首领房，且房间数量足够多，有概率生成首领房
         if (bossRoom == null && allRooms.size() > MAX_ROOMS * 0.7) {
-            if (random.nextInt(100) < 20) { // 20%
+            if (random.nextInt(100) < 40) { // 40%
                 return Room.RoomType.BOSS;
             }
         }
@@ -170,7 +170,7 @@ public class MapGenerator {
         // 概率分布
         int rand = random.nextInt(100);
         if (rand < 70) return Room.RoomType.NORMAL;
-        else if (rand < 85) return Room.RoomType.TREASURE;
+        else if (rand < 80) return Room.RoomType.TREASURE;
         else if (rand < 90) return Room.RoomType.SHOP;
         else return Room.RoomType.SECRET;
     }
@@ -182,6 +182,7 @@ public class MapGenerator {
             // 找到合适的位置生成首领房
             Optional<Point> farthestPoint = findFarthestRoom();
             if (farthestPoint.isPresent()) {
+                System.out.println("正在强制创建BOSS房");
                 Point farPoint = farthestPoint.get();
                 Room farRoom = roomGrid.get(farPoint);
 
@@ -214,10 +215,39 @@ public class MapGenerator {
 
     // 找到最远的房间
     private Optional<Point> findFarthestRoom() {
+//        Point centerPoint = new Point(1, 0);
+//        return roomGrid.keySet().stream()
+//                .max(Comparator.comparingInt(p ->
+//                        Math.abs(p.x - centerPoint.x) + Math.abs(p.y - centerPoint.y)));
         Point centerPoint = new Point(1, 0);
-        return roomGrid.keySet().stream()
-                .max(Comparator.comparingInt(p ->
-                        Math.abs(p.x - centerPoint.x) + Math.abs(p.y - centerPoint.y)));
+        List<Point> allPoints = new ArrayList<>(roomGrid.keySet());
+
+        // 处理极端情况
+        if (allPoints.isEmpty()) {
+            return Optional.of(centerPoint); // 返回中心房间
+        }
+
+        //计算所有房间到中心的距离，并记录最大距离
+        Map<Point, Integer> distanceMap = new HashMap<>();
+        int maxDistance = 0;
+        for (Point p : allPoints) {
+            int distance = Math.abs(p.x - centerPoint.x) + Math.abs(p.y - centerPoint.y);
+            distanceMap.put(p, distance);
+            if (distance > maxDistance) {
+                maxDistance = distance;
+            }
+        }
+
+        //筛选出所有距离等于最大距离的房间
+        int finalMaxDistance = maxDistance;
+        List<Point> farthestPoints = distanceMap.entrySet().stream()
+                .filter(entry -> entry.getValue() == finalMaxDistance)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+
+        //从最远房间中随机选择一个
+        int randomIndex = random.nextInt(farthestPoints.size());
+        return Optional.of(farthestPoints.get(randomIndex));
     }
     // 校验并修正地图
     private void validateAndFixMap() {
@@ -269,6 +299,8 @@ public class MapGenerator {
     {
         allRooms.clear();
         roomGrid.clear();
+        bossRoom = null;
+        startRoom = null;
         itemRoomCount = 0;
     }
 

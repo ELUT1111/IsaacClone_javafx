@@ -71,11 +71,14 @@ public class GameController {
             "ui/minimap_icons/shop.png",
             "ui/minimap_icons/treasure.png",
             "ui/minimap_icons/secret.png",
-            "ui/minimap_icons/now.png"
+            "ui/minimap_icons/now.png",
+            "ui/rapdoor/rapdoor_close.png",
+            "ui/rapdoor/rapdoor_open.png"
     };
 
     public static int sceneWidth = 800; //窗口分辨率
     public static  int sceneHeight = 600;
+    public static  int currentFloor = 1; //当前层数
 
     private GraphicsContext gc;
     private static EntityManager entityManager;
@@ -83,14 +86,14 @@ public class GameController {
     private InputHandler inputHandler;
     private static Room currentRoom;
     private boolean isRunning;
-    private Player player;
+    public static Player player;
     private boolean isGameOver = false;
     private MapGenerator mapGenerator;
     private List<Room> allRooms;
     // 小地图相关变量
     private boolean isMapVisible = true;  //小地图是否可见
     private final int MINI_MAP_SIZE = 150;  //小地图尺寸
-    private final int ROOM_CELL_SIZE = 15;  //房间单元格大小
+    private final int ROOM_CELL_SIZE = 18;  //房间单元格大小
     private final int MAP_MARGIN = 10;      //小地图与界面边缘间距
     // 添加以下成员变量
     private Stage pauseStage;
@@ -302,6 +305,12 @@ public class GameController {
             for(Door door:currentRoom.getDoors()){
                 if(door.touchDoor(player)){
                     GameController.enterRoom(door.connectedRooms.get(door.getPosition()),door);
+                }
+            }
+            //在BOSS房进入出口切换下一层
+            if(currentRoom.isCanGoDeeper() && currentRoom.getType() == Room.RoomType.BOSS){
+                if(checkTouchRapdoor(currentRoom.getLeftWall() + currentRoom.getRightWall()/2 -25, currentRoom.getTopWall() + currentRoom.getBottomWall()/2-25, 50, 50)){
+                    goToNextFloor();
                 }
             }
         }
@@ -544,6 +553,59 @@ public class GameController {
 
         System.out.println("进入房间 " + newRoom.getRoomNumber() + "，类型：" + newRoom.getType());
     }
+    public void goToNextFloor(){
+        //保存玩家当前状态
+        Player savedPlayer = entityManager.getPlayer();
+        int savedHealth = savedPlayer.getHealth();
+        double savedDamage = savedPlayer.getDamage();
+        double savedSpeed = savedPlayer.getSpeed();
+        double savedFireRate = savedPlayer.getFireRate();
+        double savedTearRange = savedPlayer.getTearRange();
+        double savedTearSpeed = savedPlayer.getTearSpeed();
+        boolean savedArrow = savedPlayer.isGetArrow();
+        boolean savedOuijaBoard = savedPlayer.isGetOuijaBoard();
+        boolean savedTranscendence = savedPlayer.isGetTranscendence();
+        double savedWidth = savedPlayer.getWidth();
+        double savedHeight = savedPlayer.getHeight();
+
+        //清理当前楼层资源
+        entityManager.clearAll(); // 清除所有实体
+        stopRoomMusic(); // 停止当前楼层音乐
+
+        //生成下一层地图
+        currentFloor++;
+        mapGenerator.clearMap(); // 清除当前地图
+        allRooms = mapGenerator.generateMap(currentFloor); // 生成新楼层地图
+        currentRoom = mapGenerator.getStartRoom(); // 设置新楼层起始房间
+
+        // 重新创建玩家并恢复状态
+        double startX = ((currentRoom.getLeftWall() + currentRoom.getRightWall()) / 2.0) - (savedWidth / 2.0);
+        double startY = ((currentRoom.getTopWall() + currentRoom.getBottomWall()) / 2.0) - (savedHeight / 2.0);
+
+        player = new Player(startX, startY);
+        player.setGameController(this);
+
+        // 恢复玩家状态
+        player.setHealth(savedHealth);
+        player.setDamage(savedDamage);
+        player.setSpeed(savedSpeed);
+        player.setFireRate(savedFireRate);
+        player.setTearRange(savedTearRange);
+        player.setTearSpeed(savedTearSpeed);
+        if (savedArrow) player.setGetArrow(true);
+        if (savedOuijaBoard) player.setGetOuijaBoard(true);
+        if (savedTranscendence) player.setGetTranscendence(true);
+
+        entityManager.addEntity(player);
+
+        //更新ui
+        updateHUD();
+
+        //播放新楼层音乐
+        playRoomMusic();
+
+        System.out.println("进入下一层: " + currentFloor);
+    }
     private void renderMiniMap() {
 
         //Image minimap_icons = resLoader.loadImage("ui/minimap_icons.png"); //ui精灵图
@@ -577,7 +639,6 @@ public class GameController {
                 room.hasBeenSeen = true;
 
                 // 根据房间类型设置
-                //TODO:添加素材
                 if (room == currentRoom) {
                     gc.setFill(Color.YELLOW);  // 当前房间
                     gc.fillRect(drawX, drawY, ROOM_CELL_SIZE, ROOM_CELL_SIZE);
@@ -656,6 +717,13 @@ public class GameController {
                 }
             }
         }
+    }
+    //检测玩家是否接触出口
+    private boolean checkTouchRapdoor(int x,int y,int width,int height){
+        return x < player.getX() + player.getWidth() &&
+                x + width > player.getX() &&
+                y < player.getY() + player.getHeight() &&
+                y + height > player.getY();
     }
 
     // 播放房间背景音乐

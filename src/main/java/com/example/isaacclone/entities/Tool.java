@@ -154,10 +154,10 @@ public class Tool extends Entity {
         if(random < 0.3) {
             return ToolType.STEVEN;
         }
-        else if(random < 0.4) {
+        else if(random < 0.6) {
             return ToolType.SAD_ONION;
         }
-        else if(random < 1) {
+        else if(random < 0.7) {
             return ToolType.MILK;
         }
         else if(random < 0.85) {

@@ -12,17 +12,20 @@
     <Canvas fx:id="gameCanvas" height="600.0" width="800.0" />
 
     <!-- 玩家状态栏 -->
-    <VBox layoutX="14.0" layoutY="105.0" spacing="10" style="-fx-text-fill: white;">
-        <Label fx:id="healthLabel" style="-fx-font-size: 14;" text="生命值: 3" />
-        <Label fx:id="damageLabel" style="-fx-font-size: 14;" text="伤害: 3.5" />
-        <Label fx:id="speedLabel" style="-fx-font-size: 14;" text="速度: 1.0" />
-        <Label fx:id="countdownLabel" text="倒计时: 60s" style="-fx-font-size: 14;"/>
+    <!-- 玩家状态栏 -->
+    <VBox layoutX="10" layoutY="50" spacing="8">
+        <Label fx:id="healthLabel"/>
+        <Label fx:id="damageLabel"/>
+        <Label fx:id="speedLabel"/>
+        <Label fx:id="countdownLabel"/>
+        <!-- 新增 -->
+
     </VBox>
 
     <!-- 房间信息 -->
     <HBox layoutX="14.0" layoutY="558.0" spacing="20" style="-fx-text-fill: white;">
-        <Label fx:id="roomLabel" style="-fx-font-size: 14;" text="房间: 1-1" />
-        <Label fx:id="enemiesLabel" style="-fx-font-size: 14;" text="敌人: 3/3" />
+        <Label fx:id="roomLabel"/>
+        <Label fx:id="enemiesLabel"/>
     </HBox>
 
 </AnchorPane>

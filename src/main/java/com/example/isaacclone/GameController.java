@@ -390,32 +390,45 @@ public class GameController {
 
         // 使用Platform.runLater()将UI操作提交到FX应用线程
         Platform.runLater(() -> {
-            // 更新玩家状态显示
-            healthLabel.setText("生命值: " + player.getHealth());
-            damageLabel.setText("伤害: " + player.getDamage());
-            speedLabel.setText("速度: " + player.getSpeed());
 
-            // 更新房间信息
-            roomLabel.setText("房间: " + currentRoom.getRoomNumber());
-            enemiesLabel.setText("敌人: " + currentRoom.getRemainingEnemies(entityManager) +
-                    "/" + currentRoom.getTotalEnemies());
+            //字体颜色
+            String pixelStyle = "-fx-font-family: 'Press Start 2P'; -fx-font-size: 14px; -fx-text-fill: white;";
+            healthLabel.setStyle(pixelStyle);
+            damageLabel.setStyle(pixelStyle);
+            speedLabel.setStyle(pixelStyle);
+            roomLabel.setStyle(pixelStyle);
+            countdownLabel.setStyle(pixelStyle);
+            enemiesLabel.setStyle(pixelStyle);
 
+            //伤害
+            healthLabel.setText("Dmg: " + String.format("%.1f", player.getDamage()));
 
-        // 更新倒计时显示
-        if ((currentRoom.getType() == Room.RoomType.NORMAL || currentRoom.getType() == Room.RoomType.BOSS) && currentRoom.isCountdownActive()) {
-            int seconds = (int) Math.ceil(currentRoom.getCountdownTime());
-            countdownLabel.setText("倒计时: " + seconds + "s");
+            //射速
+            double tps = 30.0 / player.getFireRate();
+            damageLabel.setText("Tears: " + String.format("%.2f", tps));
 
-            // 倒计时快结束时改变颜色提醒玩家
-            if (seconds <= 10) {
-                countdownLabel.setStyle("-fx-font-size: 14; -fx-text-fill: red;");
+            //射程
+            speedLabel.setText("Range: " + (int) player.getTearRange());
+
+            //速度
+            // 用 roomLabel 临时显示速度（你原来就有这个 Label）
+            roomLabel.setText("Speed: " + String.format("%.1f", player.getSpeed()));
+
+            //倒计时
+            if ((currentRoom.getType() == Room.RoomType.NORMAL || currentRoom.getType() == Room.RoomType.BOSS)
+                    && currentRoom.isCountdownActive()) {
+                int sec = (int) Math.ceil(currentRoom.getCountdownTime());
+                countdownLabel.setStyle(sec <= 10 ? "-fx-font-size: 14; -fx-text-fill: red;"
+                        : "-fx-font-size: 14; -fx-text-fill: white;");
+                countdownLabel.setText("Time: " + sec + "s");
             } else {
-                countdownLabel.setStyle("-fx-font-size: 14; -fx-text-fill: white;");
+                countdownLabel.setText("");
             }
-        } else {
-            countdownLabel.setText(""); // 非NORMAL/BOSS房间或无敌人时不显示倒计时
-        }
-    });
+
+            //敌人计数（继续用 enemiesLabel）
+            enemiesLabel.setText("Enemy: " + currentRoom.getRemainingEnemies(entityManager)
+                    + "/" + currentRoom.getTotalEnemies());
+        });
     }
 
     // 修改handleKeyPress方法，添加ESC键处理

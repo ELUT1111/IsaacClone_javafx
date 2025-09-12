@@ -430,6 +430,7 @@ public class GameController {
             roomLabel.setStyle(pixelStyle);
             countdownLabel.setStyle(pixelStyle);
             enemiesLabel.setStyle(pixelStyle);
+            scoreLabel.setStyle(pixelStyle);
 
             //伤害
             healthLabel.setText("Dmg: " + String.format("%.1f", player.getDamage()));
@@ -456,8 +457,12 @@ public class GameController {
 
             // 显示当前房间可获得的分数
             int currentRoomScore = currentRoom.getRoomScore();
-            scoreLabel.setText("分数: " + totalScore + " (+" + currentRoomScore + ")");
-
+            int remainingEnemies = currentRoom.getRemainingEnemies(entityManager);
+            if(remainingEnemies > 0) {
+                scoreLabel.setText("分数: " + totalScore + " (+" + currentRoomScore + ")");
+            }else{
+                scoreLabel.setText("分数：" + totalScore);
+            }
             //敌人计数（继续用 enemiesLabel）
             enemiesLabel.setText("Enemy: " + currentRoom.getRemainingEnemies(entityManager)
                     + "/" + currentRoom.getTotalEnemies());

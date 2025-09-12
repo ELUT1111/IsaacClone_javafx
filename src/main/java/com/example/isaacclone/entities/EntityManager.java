@@ -41,9 +41,9 @@ public class EntityManager {
 
         // 更新所有实体
         for (Entity entity : new ArrayList<>(entities)) { // 使用副本避免ConcurrentModificationException
-            if (entity.isAlive()) {
+                  if (entity!=null && entity.isAlive()) {//添加null判断
                 entity.update(delta, input, room);
-            } else {
+            } else if (entity!=null) {
                 entities.remove(entity);
             }
         }
@@ -53,7 +53,7 @@ public class EntityManager {
     public void render(GraphicsContext gc) {
         // 使用实体列表的副本避免ConcurrentModificationException
         for (Entity entity : new ArrayList<>(entities)) {
-            if (entity.isAlive()) {
+            if (entity != null && entity.isAlive()) {
                 entity.render(gc);
             }
         }

@@ -1,6 +1,7 @@
 package com.example.isaacclone.rooms;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 
@@ -10,8 +11,8 @@ public class MapGenerator {
     private static final int MIN_ITEM_ROOMS = 1; // 最小道具房数量
     private static final int MAX_ITEM_ROOMS = 2; // 最大道具房数量
 
-    private List<Room> allRooms = new ArrayList<>();
-    public Map<Point, Room> roomGrid = new HashMap<>(); // 用坐标记录房间位置
+    private List<Room> allRooms = Collections.synchronizedList(new ArrayList<>());
+    public Map<Point, Room> roomGrid = new ConcurrentHashMap<>(); // 用坐标记录房间位置
     private Room startRoom;
     private Room bossRoom;
     private int itemRoomCount = 0;
@@ -84,6 +85,12 @@ public class MapGenerator {
         while (!queue.isEmpty() && allRooms.size() < MAX_ROOMS) {
             Point currentPoint = queue.poll();
             Room currentRoom = roomGrid.get(currentPoint);
+
+            // 添加null检查
+            if (currentRoom == null) {
+                continue;  // 如果房间不存在，跳过当前循环
+            }
+
             int currentPathLength = pathLength.get(currentPoint);
 
             // 如果当前路径太长，停止扩展

@@ -77,7 +77,7 @@ public class MenuViewController {
 
     public void setStage(Stage stage) {
         this.stage = stage;
-//        setupKeyPressHandler();
+ //       setupKeyPressHandler();
     }
 
     private void setupKeyPressHandler() {

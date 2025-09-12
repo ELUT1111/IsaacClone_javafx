@@ -12,13 +12,11 @@ public class RoomGenerator {
         // 房间内可行走边界：为匹配背景墙体，留出统一内边距
         int canvasWidth = 800;
         int canvasHeight = 600;
-        int marginX = 80;  // 左右内边距
-        int marginY = 80;  // 上下内边距
 
-        int leftWall = marginX;
-        int rightWall = canvasWidth - marginX;
-        int topWall = marginY;
-        int bottomWall = canvasHeight - marginY;
+        int leftWall = Room.marginX;
+        int rightWall = canvasWidth - Room.marginX;
+        int topWall = Room.marginY;
+        int bottomWall = canvasHeight - Room.marginY;
 
 
         // 随机选择房间类型

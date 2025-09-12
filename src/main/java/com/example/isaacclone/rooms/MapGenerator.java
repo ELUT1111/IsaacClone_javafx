@@ -54,12 +54,10 @@ public class MapGenerator {
         // 统一房间内墙边界（需与 RoomGenerator 保持一致）
         int canvasWidth = 800;
         int canvasHeight = 600;
-        int marginX = 80;
-        int marginY = 90;
-        int leftWall = marginX;
-        int rightWall = canvasWidth - marginX;
-        int topWall = marginY;
-        int bottomWall = canvasHeight - marginY;
+        int leftWall = Room.marginX;
+        int rightWall = canvasWidth - Room.marginX;
+        int topWall = Room.marginY;
+        int bottomWall = canvasHeight - Room.marginY;
 
         // 创建起始房间（与其他房间相同边界，避免空气墙/错位）
         startRoom = new Room(1, Room.RoomType.EMPTY, leftWall, rightWall, topWall, bottomWall);

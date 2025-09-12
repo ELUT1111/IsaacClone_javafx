@@ -459,9 +459,9 @@ public class GameController {
             int currentRoomScore = currentRoom.getRoomScore();
             int remainingEnemies = currentRoom.getRemainingEnemies(entityManager);
             if(remainingEnemies > 0) {
-                scoreLabel.setText("分数: " + totalScore + " (+" + currentRoomScore + ")");
+                scoreLabel.setText("Score: " + totalScore + " (+" + currentRoomScore + ")");
             }else{
-                scoreLabel.setText("分数：" + totalScore);
+                scoreLabel.setText("Score:" + totalScore);
             }
             //敌人计数（继续用 enemiesLabel）
             enemiesLabel.setText("Enemy: " + currentRoom.getRemainingEnemies(entityManager)
@@ -603,7 +603,6 @@ public class GameController {
         // 清除旧房间的敌人和子弹
         entityManager.clearNonPlayerEntities();
 
-        //newRoom.setHasBeenPassed(true);
         // 更新当前房间引用
         currentRoom = newRoom;
 
@@ -613,7 +612,7 @@ public class GameController {
         Player player = entityManager.getPlayer();
         if (player != null) {
             double spawnX, spawnY;
-            int doorOffset = 20; // 玩家与门的距离偏移量
+            int doorOffset = 25; // 玩家与门的距离偏移量
 
             if (comingDoor == null) {
                 // 无来源门时居中放置
@@ -656,6 +655,8 @@ public class GameController {
             // 设置玩家位置
             player.setX(spawnX);
             player.setY(spawnY);
+
+            newRoom.setHasBeenPassed(true);
         }
 
         //生成敌人和道具

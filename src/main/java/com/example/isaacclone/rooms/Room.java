@@ -21,8 +21,8 @@ public class Room {
     private int rightWall;  //右边界x坐标
     private int topWall; //上边界y坐标
     private int bottomWall; //下边界y坐标
-    public static int marginX = 64; //背景偏移量
-    public static int marginY = 64; //背景偏移量
+    public static int marginX = 80; //背景偏移量
+    public static int marginY = 90; //背景偏移量
     private double width;
     private double height;
     private List<Door> doors;
@@ -394,37 +394,38 @@ public class Room {
         gc.setFill(Color.BROWN);
         for (Door door : doors) {
             int doorWidth = 40;
-            int doorHeight = 10;
+            int doorHeight = 12; // 稍厚，便于触发
+            int doorInset = 6;   // 向内墙偏移，避免视觉贴边
 
             switch (door.getPosition()) {
                 case TOP:
                     int topDoorX = (leftWall + rightWall - doorWidth) / 2;
                     door.setX(topDoorX);
-                    // 内墙边界线上（可被玩家触达）
-                    door.setY(topWall);
+                    // 稍微下移，贴内墙但不越界
+                    door.setY(topWall + doorInset);
                     door.setWidth(doorWidth);
                     door.setHeight(doorHeight);
                     break;
                 case BOTTOM:
                     int bottomDoorX = (leftWall + rightWall - doorWidth) / 2;
                     door.setX(bottomDoorX);
-                    // 贴内墙上沿，向内偏 doorHeight
-                    door.setY(bottomWall - doorHeight);
+                    // 再往上移一点，避免贴底边显得外置
+                    door.setY(bottomWall - doorHeight - doorInset);
                     door.setWidth(doorWidth);
                     door.setHeight(doorHeight);
                     break;
                 case LEFT:
                     int leftDoorY = (topWall + bottomWall - doorWidth) / 2;
-                    // 内墙边界线上
-                    door.setX(leftWall);
+                    // 向内偏移一点
+                    door.setX(leftWall + doorInset);
                     door.setY(leftDoorY);
                     door.setWidth(doorHeight);
                     door.setHeight(doorWidth);
                     break;
                 case RIGHT:
                     int rightDoorY = (topWall + bottomWall - doorWidth) / 2;
-                    // 贴内墙左沿，向内偏 doorHeight
-                    door.setX(rightWall - doorHeight);
+                    // 向内偏移一点
+                    door.setX(rightWall - doorHeight - doorInset);
                     door.setY(rightDoorY);
                     door.setWidth(doorHeight);
                     door.setHeight(doorWidth);
@@ -439,18 +440,20 @@ public class Room {
                 switch (door.getPosition()) {
                     case TOP:
                     case BOTTOM:
+                        // 与门主体水平对齐，缩短为一半宽
                         gc.fillRect(
-                                (leftWall + rightWall - doorWidth/2) / 2,
-                                door.getPosition() == Direction.TOP ? topWall - doorHeight/2 : bottomWall - doorHeight/2,
+                                door.getX() + doorWidth/4,
+                                door.getY(),
                                 doorWidth/2,
                                 doorHeight
                         );
                         break;
                     case LEFT:
                     case RIGHT:
+                        // 与门主体垂直对齐，缩短为一半高
                         gc.fillRect(
-                                door.getPosition() == Direction.LEFT ? leftWall - doorHeight/2 : rightWall - doorHeight/2,
-                                (topWall + bottomWall - doorWidth/2) / 2,
+                                door.getX(),
+                                door.getY() + doorWidth/4,
                                 doorHeight,
                                 doorWidth/2
                         );

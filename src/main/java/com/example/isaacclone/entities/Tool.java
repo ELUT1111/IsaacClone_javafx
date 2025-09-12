@@ -92,10 +92,11 @@ public class Tool extends Entity {
             // 在Tool类的applyEffect方法中
             case MILK:
                 // 增加一个红心容器
-                player.setRedHearts(player.getRedHearts() + 1);
+                //player.setRedHearts(player.getRedHearts() + 1);
+                player.setMaxRedHearts(player.getMaxRedHearts()+1);
                 // 同时恢复一个整心
-                player.heal(2);
-                System.out.println("牛奶:增加一个红心容器并恢复满生命值");
+                player.heal(4);
+                System.out.println("牛奶:增加一个红心容器并额外回复1科心");
                 break;
             case STEVEN:
                 player.setDamage(player.getDamage() + (int)type.value);
@@ -153,10 +154,10 @@ public class Tool extends Entity {
         if(random < 0.3) {
             return ToolType.STEVEN;
         }
-        else if(random < 0.6) {
+        else if(random < 0.4) {
             return ToolType.SAD_ONION;
         }
-        else if(random < 0.7) {
+        else if(random < 1) {
             return ToolType.MILK;
         }
         else if(random < 0.85) {

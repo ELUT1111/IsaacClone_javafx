@@ -233,8 +233,8 @@ public class GameController {
             gc.drawImage(halfHeart, startX + totalHearts * heartSize, startY, heartSize, heartSize);
         }
 
-        // 渲染空的心形容器(最多显示6个容器)
-        int maxHearts = 6;
+        // 渲染空的心形容器
+        int maxHearts = player.getMaxRedHearts();
         int emptyStart = totalHearts + (heartPieces > 0 ? 1 : 0);
         for (int i = emptyStart; i < maxHearts; i++) {
             gc.drawImage(emptyHeart, startX + i * heartSize, startY, heartSize, heartSize);
@@ -656,6 +656,10 @@ public class GameController {
         double savedWidth = savedPlayer.getWidth();
         double savedHeight = savedPlayer.getHeight();
 
+        int maxRedHearts = player.getMaxRedHearts();
+        int redHearts = player.getRedHearts();
+        int RedHeartPiece = player.getRedHeartPieces();
+
         //清理当前楼层资源
         entityManager.clearAll(); // 清除所有实体
         stopRoomMusic(); // 停止当前楼层音乐
@@ -680,6 +684,9 @@ public class GameController {
         player.setFireRate(savedFireRate);
         player.setTearRange(savedTearRange);
         player.setTearSpeed(savedTearSpeed);
+        player.setMaxRedHearts(maxRedHearts);
+        player.setRedHearts(redHearts);
+        player.setRedHeartPieces(RedHeartPiece);
         if (savedArrow) player.setGetArrow(true);
         if (savedOuijaBoard) player.setGetOuijaBoard(true);
         if (savedTranscendence) player.setGetTranscendence(true);

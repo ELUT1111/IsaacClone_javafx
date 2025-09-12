@@ -73,7 +73,17 @@ public class GameController {
             "ui/minimap_icons/secret.png",
             "ui/minimap_icons/now.png",
             "ui/rapdoor/rapdoor_close.png",
-            "ui/rapdoor/rapdoor_open.png"
+            "ui/rapdoor/rapdoor_open.png",
+            "ui/doors/bossdoor_open.png",
+            "ui/doors/bossdoor_open_full.png",
+            "ui/doors/bossdoor_close.png",
+            "ui/doors/bossdoor_open.png",
+            "ui/doors/normaldoor_open.png",
+            "ui/doors/normaldoor_close.png",
+            "ui/doors/shopdoor_open.png",
+            "ui/doors/shopdoor_close.png",
+            "ui/doors/treasuredoor_open.png",
+            "ui/doors/treasuredoor_close.png",
     };
 
     public static int sceneWidth = 800; //窗口分辨率

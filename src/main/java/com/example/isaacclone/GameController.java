@@ -357,16 +357,17 @@ public class GameController {
             return;
         }
 
-        // 处理ESC键：暂停游戏或返回主菜单
+        // 处理ESC键：暂停游戏或继续游戏
         if (event.getCode() == KeyCode.ESCAPE) {
             if (!isGameOver) {
                 if (!isPaused) {
                     pauseGame();
                 } else {
-                    // 在暂停状态下再按ESC键返回主菜单
+                    // 在暂停状态下再按ESC键继续游戏
                     gamePane.getChildren().removeIf(node -> node instanceof PixelPausePane);
                     isPaused = false;
-                    returnToStartView();
+                    playRoomMusic();
+                    gamePane.requestFocus();
                 }
             }
             return; // 避免重复处理

@@ -22,6 +22,10 @@ public class Enemy extends Entity {
 
     private Image enemyImage;
 
+    private long lastDamageTime = 0;
+    private static final long DAMAGE_COOLDOWN = 1000; // 1秒伤害冷却
+
+
     // 敌人类型枚举
     public enum EnemyType {
         NORMAL(20, 1, 1.0),
@@ -38,6 +42,8 @@ public class Enemy extends Entity {
             this.speed = speed;
         }
     }
+
+
 
     public Enemy(double x, double y, EnemyType type) {
         super(x, y, 48, 48);
@@ -135,10 +141,13 @@ public class Enemy extends Entity {
 
     private void checkPlayerCollision() {
         Player player = EntityManager.getInstance().getPlayer();
-        if (player != null && collidesWith(player) && player.isAlive()) {
-            // 敌人接触到玩家，造成伤害 T
+        long currentTime = System.currentTimeMillis();
+
+        if (player != null && collidesWith(player) && player.isAlive()
+                && currentTime - lastDamageTime > DAMAGE_COOLDOWN) {
+            // 敌人接触到玩家，造成伤害
             player.takeDamage((int)damage);
-            //System.out.println("你受伤了!");
+            lastDamageTime = currentTime; // 记录上次伤害时间
         }
     }
 

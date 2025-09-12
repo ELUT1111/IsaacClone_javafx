@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Random;
 
 public class Player extends Entity {
+    private static final long INVULNERABILITY_MS = 1000;
     private int health;
     private int maxHealth;
     private double damage;
@@ -25,9 +26,17 @@ public class Player extends Entity {
     private Image playerImage;
     private GameController controller;
 
+    private long lastDamageTime = 0;
+
+    // 在Player类中添加
+    private int redHearts = 3; // 红心容器数量
+    private int redHeartPieces = 0; // 红心碎片(每2个组成1个整心)
+
+
     private boolean getArrow = false;
     private boolean getOuijaBoard = false;
     private boolean getTranscendence = false;
+
 
     // 用一个内部类来储存身体部件
     private static class AnimationSet{
@@ -52,6 +61,10 @@ public class Player extends Entity {
         super(x, y, 64, 64);
         this.maxHealth = 100;
         this.health = maxHealth;
+
+        this.redHearts = 3; // 3颗整心
+        this.redHeartPieces = 0; // 0个碎片
+
         this.damage = 3.5;
         this.speed = 2.5;
         this.fireRate = 40; // 射击间隔（帧数）
@@ -75,6 +88,12 @@ public class Player extends Entity {
     public enum PlayerAnimationState{
         IDLE,WALK
     }
+
+    //生命值计算
+    public int getTotalHealth() {
+        return redHearts * 2 + redHeartPieces;
+    }
+
 
     // 加载动画帧的方法
     private void loadAnimationFrames() {
@@ -379,22 +398,72 @@ public class Player extends Entity {
 // 2. 再绘制头部
 
     }
-    // 受伤方法
-    public void takeDamage(int amount) {
-        health = Math.max(0, health - amount);
-        if (health <= 0) {
+    // 添加生命值检查，防止负值
+    public void takeDamage(int damage) {
+
+        long now = System.currentTimeMillis();
+        if (now - lastDamageTime < INVULNERABILITY_MS) return; // 仍处于无敌时间
+        lastDamageTime = now;                                  // 重置计时
+
+        // 将伤害转换为红心碎片单位（1点伤害=1个碎片）
+        int damageInPieces = damage;
+
+        // 先扣除红心碎片
+        redHeartPieces -= damageInPieces;
+
+        // 如果碎片不够，扣除整颗红心
+        while (redHeartPieces < 0) {
+            redHearts -= 1;
+            redHeartPieces += 2; // 1颗整心=2个碎片
+
+            if (redHearts < 0) {
+                redHearts = 0;
+                redHeartPieces = 0;
+                break;
+            }
+        }
+
+        // 检查是否死亡
+        if (redHearts <= 0 && redHeartPieces <= 0) {
             setAlive(false);
-            System.out.println("GameOver, press R to restart");
-            //TODO 添加素材
+        }
+
+        // 播放受伤音效
+        if (controller != null) {
+            controller.playHurtSound();
         }
     }
 
-    // 恢复生命值
-    public void heal(int amount) {
-        health = Math.min(maxHealth, health + amount);
-    }
 
+    //治疗方法
+    public void heal(int pieces) {
+        redHeartPieces += pieces;
+
+        // 转换为整颗红心
+        while (redHeartPieces >= 2) {
+            if (redHearts < 6) { // 最多6颗红心容器
+                redHearts += 1;
+                redHeartPieces -= 2;
+            } else {
+                break;
+            }
+        }
+
+        // 防止超过最大容量
+        if (redHearts > 6) {
+            redHearts = 6;
+        }
+        if (redHeartPieces < 0) {
+            redHeartPieces = 0;
+        }
+    }
     // getter和setter方法
+
+    public int getRedHearts() { return redHearts; }
+    public int getRedHeartPieces() { return redHeartPieces; }
+    public void setRedHearts(int count) { this.redHearts = count; }
+    public void setRedHeartPieces(int pieces) { this.redHeartPieces = pieces; }
+
     public int getHealth() { return health; }
     public double getDamage() { return damage; }
     public double getSpeed() { return speed; }

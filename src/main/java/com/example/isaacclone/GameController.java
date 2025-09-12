@@ -80,6 +80,12 @@ public class GameController {
     public static  int sceneHeight = 600;
     public static  int currentFloor = 1; //当前层数
 
+    // 添加红心图片资源
+    private Image fullHeart;
+    private Image halfHeart;
+    private Image emptyHeart;
+
+
     private GraphicsContext gc;
     private static EntityManager entityManager;
     private static ResLoader resLoader;
@@ -138,6 +144,9 @@ public class GameController {
         // 初始化死亡图像视图
         initTestamentView();
 
+        //初始化红心
+        loadHeartImages();
+
         // 创建玩家,确报玩家在中心
 
         //定义玩家的尺寸
@@ -181,6 +190,48 @@ public class GameController {
     private void resPreLoad() {
         resLoader.preloadImage(imgStr);
     }
+
+    // 在initialize()方法中加载红心图片
+    private void loadHeartImages() {
+        try {
+            fullHeart = resLoader.loadImage("panel/health0_back.png");
+            halfHeart = resLoader.loadImage("panel/health1_back.png");
+            emptyHeart = resLoader.loadImage("panel/health2_back.png");
+        } catch (Exception e) {
+            System.err.println("加载生命值图片失败: " + e.getMessage());
+        }
+    }
+
+    // 在render()方法中添加红心渲染逻辑
+    private void renderHearts() {
+        if (player == null) return;
+
+        int totalHearts = player.getRedHearts();
+        int heartPieces = player.getRedHeartPieces();
+        int heartSize = 32; // 红心图片尺寸
+        int startX = 20;
+        int startY = 20;
+
+        // 渲染整颗红心
+        for (int i = 0; i < totalHearts; i++) {
+            gc.drawImage(fullHeart, startX + i * heartSize, startY, heartSize, heartSize);
+        }
+
+        // 渲染半颗红心
+        if (heartPieces > 0) {
+            gc.drawImage(halfHeart, startX + totalHearts * heartSize, startY, heartSize, heartSize);
+        }
+
+        // 渲染空的心形容器(最多显示6个容器)
+        int maxHearts = 6;
+        int emptyStart = totalHearts + (heartPieces > 0 ? 1 : 0);
+        for (int i = emptyStart; i < maxHearts; i++) {
+            gc.drawImage(emptyHeart, startX + i * heartSize, startY, heartSize, heartSize);
+        }
+    }
+
+
+
 
     // 返回开始界面
     private void returnToStartView() {
@@ -325,6 +376,8 @@ public class GameController {
 
             // 渲染所有实体
             entityManager.render(gc);
+
+            renderHearts(); // 添加红心渲染
 
             if(isMapVisible){
                 renderMiniMap();
@@ -832,7 +885,7 @@ public class GameController {
         }
     }
     // 新增播放受伤音效的方法
-    private void playHurtSound() {
+    public void playHurtSound() {
         try {
             // 如果受伤音效播放器不存在，创建新的
             if (hurtSoundPlayer == null) {

@@ -194,6 +194,8 @@ public class Room {
 
             // 添加合法的障碍物到集合
             obstacles.add(new Obstacle(x, y, obstacleWidth, obstacleHeight, obstacleType, damage));
+
+            new Obstacle(x, y, 64, 64, Obstacle.ObstacleType.SPINE, 1);   // 1 伤害 = 1 碎片 = 半心
         }
 
     }

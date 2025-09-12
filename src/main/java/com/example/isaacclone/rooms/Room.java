@@ -2,13 +2,11 @@ package com.example.isaacclone.rooms;
 
 import com.example.isaacclone.GameController;
 import com.example.isaacclone.ResLoader;
-import com.example.isaacclone.entities.Obstacle;
-import com.example.isaacclone.entities.Tool;
+import com.example.isaacclone.entities.*;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
-import com.example.isaacclone.entities.Enemy;
-import com.example.isaacclone.entities.EntityManager;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -211,10 +209,11 @@ public class Room {
                     double doorWidth = door.getWidth();
                     double doorHeight = door.getHeight();
                     // 检测障碍物与门是否碰撞
-                    if (x < doorX + doorWidth &&
-                            x + obstacleSize > doorX &&
-                            y < doorY + doorHeight &&
-                            y + obstacleSize > doorY) {
+                    //确保与门预留出一至少个玩家大小的距离
+                    if (x < doorX + doorWidth + 65 &&
+                            x + obstacleSize + 65 > doorX &&
+                            y < doorY + doorHeight +65 &&
+                            y + obstacleSize + 65 > doorY) {
                         isPositionValid = false;
                         break;
                     }
@@ -347,6 +346,7 @@ public class Room {
         double canvasHeight = gc.getCanvas().getHeight();
         double stretchFactorWidth = 1.0;
         double stretchFactorHeight = 1.0;
+        double angle = 0;
         // 绘制背景
         try {
             String bgPath = "panel/BK0.png"; // 默认背景
@@ -367,17 +367,6 @@ public class Room {
             System.out.printf("图片加载有问题");
         }
 
-        // 绘制墙壁
-//        gc.setFill(Color.DARKGRAY);
-//        gc.fillRect(leftWall, topWall, rightWall - leftWall, topWall); // 上墙
-//        gc.fillRect(leftWall, bottomWall, rightWall - leftWall, topWall); // 下墙
-//        gc.fillRect(leftWall, topWall, leftWall, bottomWall - topWall); // 左墙
-//        gc.fillRect(rightWall, topWall, leftWall, bottomWall - topWall); // 右墙
-
-//        // 绘制地板
-//        gc.setFill(Color.rgb(30, 30, 30));
-//        gc.fillRect(leftWall, topWall, rightWall - leftWall, bottomWall - topWall);
-
         // 绘制障碍物
         for (Obstacle obs : obstacles) {
             obs.render(gc);
@@ -397,6 +386,11 @@ public class Room {
             int doorHeight = 12; // 稍厚，便于触发
             int doorInset = 6;   // 向内墙偏移，避免视觉贴边
 
+            int dx=0;
+            int dy=0;
+            int dw=0;
+            int dh=0; //图片位置和大小偏移量
+
             switch (door.getPosition()) {
                 case TOP:
                     int topDoorX = (leftWall + rightWall - doorWidth) / 2;
@@ -405,6 +399,13 @@ public class Room {
                     door.setY(topWall + doorInset);
                     door.setWidth(doorWidth);
                     door.setHeight(doorHeight);
+
+                    dw = 22;
+                    dh = 28;
+                    dx = -doorWidth/3 + doorInset/3;
+                    dy = -(doorHeight + dh);
+                    if(door.getType()==3||door.getType()==2){dw=dw+20;dh=dh+10;dy = -(doorHeight + dh)+9;}
+                    angle = 0;
                     break;
                 case BOTTOM:
                     int bottomDoorX = (leftWall + rightWall - doorWidth) / 2;
@@ -413,6 +414,13 @@ public class Room {
                     door.setY(bottomWall - doorHeight - doorInset);
                     door.setWidth(doorWidth);
                     door.setHeight(doorHeight);
+
+                    dx = -doorWidth/3 + doorInset/3;
+                    dy = doorHeight;
+                    dw = 22;
+                    dh = 28;
+                    angle = 180;
+                    if(door.getType()==3||door.getType()==2){dy=dy-9;dw=dw+20;dh=dh+10;}
                     break;
                 case LEFT:
                     int leftDoorY = (topWall + bottomWall - doorWidth) / 2;
@@ -421,6 +429,13 @@ public class Room {
                     door.setY(leftDoorY);
                     door.setWidth(doorHeight);
                     door.setHeight(doorWidth);
+
+                    dx = door.getWidth();
+                    dy = 0;
+                    dw = -78;
+                    dh = 0;
+                    angle = 270;
+                    if(door.getType()==3||door.getType()==2){dx=9;dw=dw-20;dh=dh+10;}
                     break;
                 case RIGHT:
                     int rightDoorY = (topWall + bottomWall - doorWidth) / 2;
@@ -429,38 +444,50 @@ public class Room {
                     door.setY(rightDoorY);
                     door.setWidth(doorHeight);
                     door.setHeight(doorWidth);
+                    dx = 0;
+                    dy = 0 ;
+                    dw = 50;
+                    dh = 0;
+                    if(door.getType()==3||door.getType()==2){dx=-9;dw=dw+20;dh=dh+10;}
+                    angle = 90;
                     break;
             }
 
-            gc.fillRect(door.getX(), door.getY(), door.getWidth(), door.getHeight());
+//            gc.fillRect(door.getX(), door.getY(), door.getWidth(), door.getHeight());
 
-            // 如果门是关闭的，绘制门板
-            if (!door.isOpen()) {
-                gc.setFill(Color.rgb(100, 60, 30));
-                switch (door.getPosition()) {
-                    case TOP:
-                    case BOTTOM:
-                        // 与门主体水平对齐，缩短为一半宽
-                        gc.fillRect(
-                                door.getX() + doorWidth/4,
-                                door.getY(),
-                                doorWidth/2,
-                                doorHeight
-                        );
-                        break;
-                    case LEFT:
-                    case RIGHT:
-                        // 与门主体垂直对齐，缩短为一半高
-                        gc.fillRect(
-                                door.getX(),
-                                door.getY() + doorWidth/4,
-                                doorHeight,
-                                doorWidth/2
-                        );
-                        break;
-                }
-                gc.setFill(Color.BROWN);
+            if(door.isOpen()){
+                drawRotatedImage(gc,door.getOpenImage(),door.getX()+dx ,door.getY()+dy,door.getWidth()+dw,door.getHeight()+dh,angle);
+            }else{
+                drawRotatedImage(gc,door.getCloseImage(),door.getX()+dx ,door.getY()+dy,door.getWidth()+dw,door.getHeight()+dh,angle);
             }
+
+//            // 如果门是关闭的，绘制门板
+//            if (!door.isOpen()) {
+//                gc.setFill(Color.rgb(100, 60, 30));
+//                switch (door.getPosition()) {
+//                    case TOP:
+//                    case BOTTOM:
+//                        // 与门主体水平对齐，缩短为一半宽
+//                        gc.fillRect(
+//                                door.getX() + doorWidth/4,
+//                                door.getY(),
+//                                doorWidth/2,
+//                                doorHeight
+//                        );
+//                        break;
+//                    case LEFT:
+//                    case RIGHT:
+//                        // 与门主体垂直对齐，缩短为一半高
+//                        gc.fillRect(
+//                                door.getX(),
+//                                door.getY() + doorWidth/4,
+//                                doorHeight,
+//                                doorWidth/2
+//                        );
+//                        break;
+//                }
+//                gc.setFill(Color.BROWN);
+//            }
         }
         //绘制BOSS房出口
         if(type == RoomType.BOSS){
@@ -471,6 +498,36 @@ public class Room {
             }
 
         }
+    }
+    private void drawRotatedImage(
+            GraphicsContext gc,
+            Image image,
+            double destX,
+            double destY,
+            double drawWidth,
+            double drawHeight,
+            double angle
+    ) {
+        //保存状态
+        gc.save();
+
+        //平移到绘制区域的中心
+        gc.translate(destX + drawWidth / 2, destY + drawHeight / 2);
+
+        // 旋转
+        gc.rotate(angle);
+
+        // 绘制图片并指定大小
+        gc.drawImage(
+                image,
+                -drawWidth / 2,  // 绘制位置X
+                -drawHeight / 2, // 绘制位置Y
+                drawWidth,       // 绘制宽度
+                drawHeight       // 绘制高度
+        );
+
+        //恢复状态
+        gc.restore();
     }
 
     // getter方法

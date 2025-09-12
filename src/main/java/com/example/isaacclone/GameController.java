@@ -60,14 +60,6 @@ public class GameController {
             "prop/sad_onion.png",
             "prop/steven.png",
             "prop/transcendence.png",
-            "prop/prop3_front.jpg",
-            "prop/prop3_back.jpg",
-            "prop/prop4_front.jpg",
-            "prop/prop4_back.jpg",
-            "prop/prop5_front.jpg",
-            "prop/prop5_back.jpg",
-            "prop/prop6_front.jpg",
-            "prop/prop6_back.jpg",
             "ui/minimap_icons.png",
             "ui/minimap_icons/boss.png",
             "ui/minimap_icons/shop.png",
@@ -656,7 +648,7 @@ public class GameController {
             player.setX(spawnX);
             player.setY(spawnY);
 
-            newRoom.setHasBeenPassed(true);
+            //newRoom.setHasBeenPassed(true);
         }
 
         //生成敌人和道具

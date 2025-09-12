@@ -1,7 +1,9 @@
 package com.example.isaacclone.rooms;
 
 import com.example.isaacclone.GameController;
+import com.example.isaacclone.ResLoader;
 import com.example.isaacclone.entities.Player;
+import javafx.scene.image.Image;
 
 import java.util.HashMap;
 import java.util.List;
@@ -16,12 +18,18 @@ public  class Door {
     private int width;
     private int height;
 
+    private  int type = 0; // 1,2,3,4 normal treasure shop boss
+    private Image openImage;
+    private Image closeImage;
+
     public Map<Direction, Room> connectedRooms;   //记录门两侧的房间
 
     public Door(Direction position) {
         this.position = position;
         this.isOpen = false; // 初始关闭，清理房间后打开
         connectedRooms = new HashMap<Direction, Room>();
+        this.openImage = ResLoader.getInstance().loadImage("ui/doors/normaldoor_open.png");
+        this.closeImage = ResLoader.getInstance().loadImage("ui/doors/normaldoor_close.png");
     }
 
     public boolean touchDoor(Player player)
@@ -31,6 +39,28 @@ public  class Door {
                 x + width > player.getX() &&
                 y < player.getY() + player.getHeight() &&
                 y + height > player.getY();
+    }
+
+    public void setUpImage(Room currentRoom,Room nextRoom){
+        if(currentRoom==null||nextRoom==null) return;
+
+        if(currentRoom.getType() == Room.RoomType.BOSS || nextRoom.getType() == Room.RoomType.BOSS){
+            setOpenImage(ResLoader.getInstance().loadImage("ui/doors/bossdoor_open.png"));
+            setCloseImage(ResLoader.getInstance().loadImage("ui/doors/bossdoor_close.png"));
+            type = 4;
+        }else if(nextRoom.getType() == Room.RoomType.SHOP){
+            setOpenImage(ResLoader.getInstance().loadImage("ui/doors/shopdoor_open.png"));
+            setCloseImage(ResLoader.getInstance().loadImage("ui/doors/shopdoor_close.png"));
+            type = 3;
+        }else if(nextRoom.getType() == Room.RoomType.TREASURE){
+            setOpenImage(ResLoader.getInstance().loadImage("ui/doors/treasuredoor_open.png"));
+            setCloseImage(ResLoader.getInstance().loadImage("ui/doors/treasuredoor_close.png"));
+            type = 2;
+        }else{
+            setOpenImage(ResLoader.getInstance().loadImage("ui/doors/normaldoor_open.png"));
+            setCloseImage(ResLoader.getInstance().loadImage("ui/doors/normaldoor_close.png"));
+            type = 1;
+        }
     }
 
     public Direction getPosition() { return position; }
@@ -77,4 +107,27 @@ public  class Door {
         this.height = height;
     }
 
+    public Image getOpenImage() {
+        return openImage;
+    }
+
+    public void setOpenImage(Image openImage) {
+        this.openImage = openImage;
+    }
+
+    public Image getCloseImage() {
+        return closeImage;
+    }
+
+    public void setCloseImage(Image closeImage) {
+        this.closeImage = closeImage;
+    }
+
+    public int getType() {
+        return type;
+    }
+
+    public void setType(int type) {
+        this.type = type;
+    }
 }

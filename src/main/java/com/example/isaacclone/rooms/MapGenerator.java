@@ -338,6 +338,7 @@ public class MapGenerator {
             for(Door door : room.getDoors()) {
                 door.connectedRooms.put(door.getPosition().getOpposite(),room);
                 door.connectedRooms.put(door.getPosition(),(roomGrid.get(room.getPos().getAdjacent(door.getPosition()))));
+                door.setUpImage(room, door.connectedRooms.get(door.getPosition()));
 //                System.out.println(door.getPosition()+":");
 //                // 调试用
 //                for (Map.Entry<Direction, Room> entry : door.connectedRooms.entrySet()) {

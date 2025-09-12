@@ -31,6 +31,7 @@ public class Player extends Entity {
     // 在Player类中添加
     private int redHearts = 3; // 红心容器数量
     private int redHeartPieces = 0; // 红心碎片(每2个组成1个整心)
+    private int maxRedHearts;
 
 
     private boolean getArrow = false;
@@ -64,6 +65,7 @@ public class Player extends Entity {
 
         this.redHearts = 3; // 3颗整心
         this.redHeartPieces = 0; // 0个碎片
+        this.maxRedHearts = 3;
 
         this.damage = 3.5;
         this.speed = 2.5;
@@ -543,5 +545,13 @@ public class Player extends Entity {
 
     public void setController(GameController controller) {
         this.controller = controller;
+    }
+
+    public int getMaxRedHearts() {
+        return maxRedHearts;
+    }
+
+    public void setMaxRedHearts(int maxRedHearts) {
+        this.maxRedHearts = maxRedHearts;
     }
 }

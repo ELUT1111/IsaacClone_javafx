@@ -48,6 +48,7 @@ public class Player extends Entity {
     // 动画相关属性
 
     private Map<Direction,AnimationSet> animations;      // 存储各个方向动画帧
+    private Map<Direction, Image> shootHeadFrames;       // 射击时的头部帧
     private Direction movingDirection;// 玩家当前的朝向
     private Direction facingDirection;// 头的朝向
     private PlayerAnimationState currentState;          // 玩家当前的动画状态
@@ -57,6 +58,14 @@ public class Player extends Entity {
     private final double FRAME_DURATION = 0.15;
 
 
+
+    // 射击头部动画（后坐力）
+    private boolean shootingHeadAnimating = false;
+    private double shootingHeadAnimTimer = 0.0;
+    private static final double SHOOTING_HEAD_ANIM_DURATION = 0.18; // 秒
+    private static final double SHOOTING_HEAD_KICKBACK_PX = 6.0;    // 位移像素
+    private Direction lastShotDirection = Direction.DOWN;            // 记录上次射击方向
+    private boolean isHoldingShoot = false;                          // 是否按住射击键
 
     public Player(double x, double y) {
         super(x, y, 64, 64);
@@ -80,6 +89,7 @@ public class Player extends Entity {
         this.currentState = PlayerAnimationState.IDLE;
 
         this.animations = new HashMap<>();
+        this.shootHeadFrames = new HashMap<>();
         loadAnimationFrames();    //加载动画
     }
 
@@ -166,6 +176,13 @@ public class Player extends Entity {
             };
             animations.put(Direction.RIGHT, rightSet);
 
+            // --- 加载射击头部帧（四方向）---
+            // 文件命名：isaac0_shoot_back.png(下)、isaac1_shoot_back.png(右)、isaac2_shoot_back.png(上)、isaac3_shoot_back.png(左)
+            shootHeadFrames.put(Direction.DOWN,  resLoader.loadImage("character/isaac0_shoot_back.png"));
+            shootHeadFrames.put(Direction.RIGHT, resLoader.loadImage("character/isaac1_shoot_back.png"));
+            shootHeadFrames.put(Direction.UP,    resLoader.loadImage("character/isaac2_shoot_back.png"));
+            shootHeadFrames.put(Direction.LEFT,  resLoader.loadImage("character/isaac3_shoot_back.png"));
+
         } catch (Exception e) {
             System.err.println("加载玩家分层动画失败: " + e.getMessage());
             e.printStackTrace();
@@ -198,12 +215,27 @@ public class Player extends Entity {
         if (fireCooldown > 0) {
             fireCooldown -= delta;
         }
+
+        // 更新射击头部动画计时
+        if (shootingHeadAnimating) {
+            shootingHeadAnimTimer -= delta;
+            if (shootingHeadAnimTimer <= 0) {
+                shootingHeadAnimating = false;
+                shootingHeadAnimTimer = 0;
+            }
+        }
     }
 
     /**
      * 根据射击按键，决定头的朝向
      */
     private void handleFacingDirection(InputHandler input) {
+        // 记录是否按住任意射击键
+        isHoldingShoot = input.isKeyPressed(InputHandler.Key.SHOOT_UP)
+                || input.isKeyPressed(InputHandler.Key.SHOOT_DOWN)
+                || input.isKeyPressed(InputHandler.Key.SHOOT_LEFT)
+                || input.isKeyPressed(InputHandler.Key.SHOOT_RIGHT);
+
         if (input.isKeyPressed(InputHandler.Key.SHOOT_UP)) {
             facingDirection = Direction.UP;
         } else if (input.isKeyPressed(InputHandler.Key.SHOOT_DOWN)) {
@@ -313,21 +345,25 @@ public class Player extends Entity {
                 Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle, controller);
                 EntityManager.getInstance().addEntity(bullet);
                 hasShot = true;
+                lastShotDirection = Direction.RIGHT;
             } else if (input.isKeyPressed(InputHandler.Key.SHOOT_LEFT)) {
                 randAngle += 180.0;
                 Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle, controller);
                 EntityManager.getInstance().addEntity(bullet);
                 hasShot = true;
+                lastShotDirection = Direction.LEFT;
             } else if (input.isKeyPressed(InputHandler.Key.SHOOT_UP)) {
                 randAngle += 270.0;
                 Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle, controller);
                 EntityManager.getInstance().addEntity(bullet);
                 hasShot = true;
+                lastShotDirection = Direction.UP;
             } else if (input.isKeyPressed(InputHandler.Key.SHOOT_DOWN)) {
                 randAngle += 90.0;
                 Bullet bullet = new Bullet(bulletStartX, bulletStartY, 13, 13, damage, tearSpeed, randAngle, controller);
                 EntityManager.getInstance().addEntity(bullet);
                 hasShot = true;
+                lastShotDirection = Direction.DOWN;
             }
 
             // 如果发生了射击，才重置冷却时间
@@ -337,6 +373,10 @@ public class Player extends Entity {
                 if (controller != null) {
                     controller.playShootSound();
                 }
+
+                // 触发头部后坐力动画
+                shootingHeadAnimating = true;
+                shootingHeadAnimTimer = SHOOTING_HEAD_ANIM_DURATION;
             }
     }
 
@@ -354,12 +394,20 @@ public class Player extends Entity {
         Image lowerBodyFrame = null;
         Image headFrame = null;
 
-        // 获取当前朝向的头部图片
+        // 获取当前朝向的头部图片（默认待机头）
         AnimationSet faceAnim = animations.get(facingDirection);
         if (faceAnim != null && faceAnim.headFrames != null && faceAnim.headFrames.length > 0) {
             headFrame = faceAnim.headFrames[0];
         } else {
             System.err.println("头部动画未加载，facingDirection: " + facingDirection);
+        }
+
+        // 如果正在按住射击键，切换为射击头部帧
+        if (isHoldingShoot) {
+            Image shootHead = shootHeadFrames.get(facingDirection);
+            if (shootHead != null) {
+                headFrame = shootHead;
+            }
         }
 
         // 获取身体动画（由 movingDirection 决定）
@@ -381,8 +429,32 @@ public class Player extends Entity {
 
 
         if (headFrame != null) {
-            // 将 96x96 的头部图片，缩小并绘制到 64x32 的区域
-            gc.drawImage(headFrame, x, y, 64,64);
+            // 计算射击时的头部后坐力位移
+            double headOffsetX = 0.0;
+            double headOffsetY = 0.0;
+            if (shootingHeadAnimating && SHOOTING_HEAD_ANIM_DURATION > 0) {
+                double phase = Math.max(0.0, Math.min(1.0, shootingHeadAnimTimer / SHOOTING_HEAD_ANIM_DURATION));
+                // 使用正弦缓动：中间位移最大，首尾为 0
+                double magnitude = SHOOTING_HEAD_KICKBACK_PX * Math.sin(Math.PI * (1.0 - phase));
+                switch (lastShotDirection) {
+                    case RIGHT:
+                        headOffsetX -= magnitude; // 向右射击，头部向左回弹
+                        break;
+                    case LEFT:
+                        headOffsetX += magnitude;
+                        break;
+                    case UP:
+                        headOffsetY += magnitude;
+                        break;
+                    case DOWN:
+                        headOffsetY -= magnitude;
+                        break;
+                    default:
+                        break;
+                }
+            }
+            // 绘制带位移的头部
+            gc.drawImage(headFrame, x + headOffsetX, y + headOffsetY, 64, 64);
         } else {
             gc.setFill(Color.PINK);
             gc.fillOval(x, y, 64,64);

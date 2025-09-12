@@ -77,7 +77,7 @@ public class MenuViewController {
 
     public void setStage(Stage stage) {
         this.stage = stage;
- //       setupKeyPressHandler();
+        setupKeyPressHandler();
     }
 
     private void setupKeyPressHandler() {
@@ -101,6 +101,12 @@ public class MenuViewController {
     // 设置键盘监听器
     private void setKeyListeners(Scene scene) {
         scene.setOnKeyPressed((KeyEvent event) -> {
+            // 只有当当前场景是菜单场景时才处理按键事件
+            // 通过检查是否包含菜单按钮来确定当前是否为菜单界面
+            if (scene.getRoot().lookupAll("#startButton").isEmpty()) {
+                return; // 不是菜单界面，不处理按键事件
+            }
+
             if (event.getCode() == KeyCode.ESCAPE) {
                 returnToStartView();
             } else if (event.getCode() == KeyCode.UP || event.getCode() == KeyCode.W) {

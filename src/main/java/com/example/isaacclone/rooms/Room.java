@@ -355,11 +355,11 @@ public class Room {
             Image backgroundImage = ResLoader.getInstance().loadImage(bgPath);
 
             if (backgroundImage != null) {
-                gc.drawImage(backgroundImage, -10, -10, canvasWidth * stretchFactorWidth, canvasHeight * stretchFactorHeight);
+                gc.drawImage(backgroundImage, 0, 0, canvasWidth * stretchFactorWidth, canvasHeight * stretchFactorHeight);
             } else {
                 // 如果图片加载失败，可以给一个备用颜色，防止背景是空白
                 gc.setFill(Color.DARKGRAY);
-                gc.fillRect(-10, -10, gc.getCanvas().getWidth(), gc.getCanvas().getHeight());
+                gc.fillRect(0,0, gc.getCanvas().getWidth(), gc.getCanvas().getHeight());
             }
         } catch (Exception e) {
             System.out.printf("图片加载有问题");
@@ -393,37 +393,38 @@ public class Room {
         gc.setFill(Color.BROWN);
         for (Door door : doors) {
             int doorWidth = 40;
-            int doorHeight = 10;
+            int doorHeight = 12; // 稍厚，便于触发
+            int doorInset = 6;   // 向内墙偏移，避免视觉贴边
 
             switch (door.getPosition()) {
                 case TOP:
                     int topDoorX = (leftWall + rightWall - doorWidth) / 2;
                     door.setX(topDoorX);
-                    // 内墙边界线上（可被玩家触达）
-                    door.setY(topWall);
+                    // 稍微下移，贴内墙但不越界
+                    door.setY(topWall + doorInset);
                     door.setWidth(doorWidth);
                     door.setHeight(doorHeight);
                     break;
                 case BOTTOM:
                     int bottomDoorX = (leftWall + rightWall - doorWidth) / 2;
                     door.setX(bottomDoorX);
-                    // 贴内墙上沿，向内偏 doorHeight
-                    door.setY(bottomWall - doorHeight);
+                    // 再往上移一点，避免贴底边显得外置
+                    door.setY(bottomWall - doorHeight - doorInset);
                     door.setWidth(doorWidth);
                     door.setHeight(doorHeight);
                     break;
                 case LEFT:
                     int leftDoorY = (topWall + bottomWall - doorWidth) / 2;
-                    // 内墙边界线上
-                    door.setX(leftWall);
+                    // 向内偏移一点
+                    door.setX(leftWall + doorInset);
                     door.setY(leftDoorY);
                     door.setWidth(doorHeight);
                     door.setHeight(doorWidth);
                     break;
                 case RIGHT:
                     int rightDoorY = (topWall + bottomWall - doorWidth) / 2;
-                    // 贴内墙左沿，向内偏 doorHeight
-                    door.setX(rightWall - doorHeight);
+                    // 向内偏移一点
+                    door.setX(rightWall - doorHeight - doorInset);
                     door.setY(rightDoorY);
                     door.setWidth(doorHeight);
                     door.setHeight(doorWidth);
@@ -438,18 +439,20 @@ public class Room {
                 switch (door.getPosition()) {
                     case TOP:
                     case BOTTOM:
+                        // 与门主体水平对齐，缩短为一半宽
                         gc.fillRect(
-                                (leftWall + rightWall - doorWidth/2) / 2,
-                                door.getPosition() == Direction.TOP ? topWall - doorHeight/2 : bottomWall - doorHeight/2,
+                                door.getX() + doorWidth/4,
+                                door.getY(),
                                 doorWidth/2,
                                 doorHeight
                         );
                         break;
                     case LEFT:
                     case RIGHT:
+                        // 与门主体垂直对齐，缩短为一半高
                         gc.fillRect(
-                                door.getPosition() == Direction.LEFT ? leftWall - doorHeight/2 : rightWall - doorHeight/2,
-                                (topWall + bottomWall - doorWidth/2) / 2,
+                                door.getX(),
+                                door.getY() + doorWidth/4,
                                 doorHeight,
                                 doorWidth/2
                         );

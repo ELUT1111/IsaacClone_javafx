@@ -459,9 +459,9 @@ public class GameController {
             int currentRoomScore = currentRoom.getRoomScore();
             int remainingEnemies = currentRoom.getRemainingEnemies(entityManager);
             if(remainingEnemies > 0) {
-                scoreLabel.setText("分数: " + totalScore + " (+" + currentRoomScore + ")");
+                scoreLabel.setText("Score: " + totalScore + " (+" + currentRoomScore + ")");
             }else{
-                scoreLabel.setText("分数：" + totalScore);
+                scoreLabel.setText("Score:" + totalScore);
             }
             //敌人计数（继续用 enemiesLabel）
             enemiesLabel.setText("Enemy: " + currentRoom.getRemainingEnemies(entityManager)

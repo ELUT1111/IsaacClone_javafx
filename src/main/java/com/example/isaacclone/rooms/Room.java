@@ -289,13 +289,15 @@ public class Room {
 
         // 生成敌人
         for (int i = 0; i < totalEnemies; i++) {
-            Enemy.EnemyType enemyType;
+            Enemy.EnemyType enemyType = null;
 
             // 随机选择敌人类型
             if (type == RoomType.BOSS) {
-                // BOSS房间生成特殊BOSS（暂时用STRONG类型代替）
-                //TODO
-                enemyType = Enemy.EnemyType.STRONG;
+                // 在房间中心生成BOSS
+                double bossX = leftWall + (rightWall - leftWall - 96) / 2; // BOSS宽度96
+                double bossY = topWall + (bottomWall - topWall - 96) / 2; // BOSS高度96
+                entityManager.addEntity(new BossEnemy(bossX, bossY));
+                totalEnemies = 1; // BOSS房间只有一个BOSS
             } else {
                 int rand = random.nextInt(10);
                 if (rand < 6) {
@@ -305,14 +307,13 @@ public class Room {
                 } else {
                     enemyType = Enemy.EnemyType.STRONG;
                 }
+                // 随机位置，但远离中心和墙壁
+                double x = leftWall + 50 + random.nextDouble() * (rightWall - leftWall - 100 - 25);
+                double y = topWall + 50 + random.nextDouble() * (bottomWall - topWall - 100 - 25);
+
+                // 创建敌人并添加到实体管理器
+                entityManager.addEntity(new Enemy(x, y, enemyType));
             }
-
-            // 随机位置，但远离中心和墙壁
-            double x = leftWall + 50 + random.nextDouble() * (rightWall - leftWall - 100 - 25);
-            double y = topWall + 50 + random.nextDouble() * (bottomWall - topWall - 100 - 25);
-
-            // 创建敌人并添加到实体管理器
-            entityManager.addEntity(new Enemy(x, y, enemyType));
         }
     }
 

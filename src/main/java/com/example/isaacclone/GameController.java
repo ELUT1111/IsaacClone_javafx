@@ -78,6 +78,7 @@ public class GameController {
             "ui/doors/shopdoor_close.png",
             "ui/doors/treasuredoor_open.png",
             "ui/doors/treasuredoor_close.png",
+            "monster/boss/steven_0.png"
     };
 
     public static int sceneWidth = 800; //窗口分辨率

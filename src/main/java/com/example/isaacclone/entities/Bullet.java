@@ -10,10 +10,11 @@ import com.example.isaacclone.rooms.Room;
 
 public class Bullet extends Entity {
     private double damage;
-    private double directionX;
-    private double directionY;
-    private int lifetime; // 子弹生命周期（帧数）
+    double directionX;
+    double directionY;
+    int lifetime; // 子弹生命周期（帧数）
     private int maxLifetime; // 最大生命周期
+    public Enemy shooter = null; // 记录发射者
 
     private Image bulletImage = ResLoader.getInstance().loadImage("bullet/bullet0_back.jpg"); //提前缓存子弹图片
     private GameController gameController;
@@ -30,14 +31,6 @@ public class Bullet extends Entity {
 
         this.maxLifetime = 120; // 子弹存在的最大帧数
         this.lifetime = maxLifetime;
-
-//        try {
-//            bulletImage = new Image(getClass().getResourceAsStream("/images/bullet/bullet0_back.jpg"));
-//        }catch (Exception e){
-//            System.err.println("角色图片加载失败:"+e.getMessage());
-//            bulletImage = null;
-//        }
-
     }
 
     // 重载构造函数，直接指定方向
@@ -66,13 +59,6 @@ public class Bullet extends Entity {
 
         this.maxLifetime = 120; // 子弹存在的最大帧数
         this.lifetime = maxLifetime;
-
-//        try {
-//            bulletImage = new Image(getClass().getResourceAsStream("/images/bullet/bullet0_back.jpg"));
-//        }catch (Exception e){
-//            System.err.println("角色图片加载失败:"+e.getMessage());
-//            bulletImage = null;
-//        }
     }
 
     // 重载构造函数，直接指定方向和GameController
@@ -122,6 +108,7 @@ public class Bullet extends Entity {
     private void checkEnemyCollision() {
         // 检查与敌人的碰撞
         for (Enemy enemy : EntityManager.getInstance().getEnemies()) {
+            if(shooter!= null && shooter==enemy) continue;
             if (enemy.isAlive() && collidesWith(enemy)) {
                 enemy.takeDamage(damage);
 
@@ -150,4 +137,5 @@ public class Bullet extends Entity {
             gc.fillRect(x, y, width, height);
         }
     }
+
 }

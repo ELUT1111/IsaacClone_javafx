@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Random;
 
 public class Enemy extends Entity {
-    private double damage;
-    private int health;
+    public double damage;
+    int health;
     private EnemyType type;
     private Random random;
     private double moveTimer;
@@ -20,7 +20,7 @@ public class Enemy extends Entity {
     private double targetX;
     private double targetY;
 
-    private Image enemyImage;
+    Image enemyImage;
 
     private long lastDamageTime = 0;
     private static final long DAMAGE_COOLDOWN = 1000; // 1秒伤害冷却
@@ -30,7 +30,8 @@ public class Enemy extends Entity {
     public enum EnemyType {
         NORMAL(20, 1, 1.0),
         FAST(10, 1, 1.8),
-        STRONG(30, 2, 0.7);
+        STRONG(30, 2, 0.7),
+        BOSS(100, 2, 1.2);
 
         public final int health;
         public final double damage;
@@ -68,6 +69,8 @@ public class Enemy extends Entity {
                 break;
             case STRONG:imageName = "monster/people_head_back.png";
                 break;
+            case BOSS:imageName = "monster/boss/steven_0.png";
+                break;
         }
 
         this.enemyImage = ResLoader.getInstance().loadImage(imageName);
@@ -87,7 +90,7 @@ public class Enemy extends Entity {
         constrainToRoom(room);
     }
 
-    private void moveTowardsPlayer(double delta, Room room) {
+    public void moveTowardsPlayer(double delta, Room room) {
         // 获取玩家引用
         Player player = EntityManager.getInstance().getPlayer();
 
@@ -139,7 +142,7 @@ public class Enemy extends Entity {
         }
     }
 
-    private void checkPlayerCollision() {
+    public void checkPlayerCollision() {
         Player player = EntityManager.getInstance().getPlayer();
         long currentTime = System.currentTimeMillis();
 
@@ -151,7 +154,7 @@ public class Enemy extends Entity {
         }
     }
 
-    private void constrainToRoom(Room room) {
+    public void constrainToRoom(Room room) {
         x = Math.max(room.getLeftWall(), Math.min(x, room.getRightWall() - width));
         y = Math.max(room.getTopWall(), Math.min(y, room.getBottomWall() - height));
     }

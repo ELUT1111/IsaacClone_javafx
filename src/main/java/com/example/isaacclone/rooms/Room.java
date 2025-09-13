@@ -279,7 +279,7 @@ public class Room {
             Tool newTool1 = new Tool(leftWall + width/4,topWall + height/2,50,50, toolType);
             newTool1.setInShop(true);
             tools.add(newTool1);
-            Tool newTool2 = new Tool(leftWall + (width/4)*3,topWall + height/2,50,50, toolType);
+            Tool newTool2 = new Tool(leftWall + (width/4)*3,topWall + height/2,50,50,Tool.getRandomToolTypeForShop());
             newTool2.setInShop(true);
             tools.add(newTool2);
         }

@@ -45,6 +45,7 @@ public class GameController {
     @FXML private Label enemiesLabel;
     @FXML private Label countdownLabel;
     @FXML private Label scoreLabel;
+    @FXML private Label coinLabel;
 
     public static String[] imgStr = new String[]{
             "obstacle/spine0_back.jpg",
@@ -84,7 +85,9 @@ public class GameController {
             "ui/doors/secretdoor_open.png",
             "ui/doors/secretdoor_close.png",
             "monster/boss/steven_0.png",
-            "icons/Isaac.png"
+            "icons/Isaac.png",
+            "prop/coin.png",
+            "prop/coin_double.png"
     };
 
     public static int sceneWidth = 800; //窗口分辨率
@@ -421,6 +424,7 @@ public class GameController {
         Platform.runLater(() -> {
             //更新分数
             scoreLabel.setText("Score: " + totalScore);
+            coinLabel.setText("Coins: " + Player.coins);
 
             //字体颜色
             String pixelStyle = "-fx-font-family: 'Press Start 2P'; -fx-font-size: 14px; -fx-text-fill: white;";
@@ -431,6 +435,7 @@ public class GameController {
             countdownLabel.setStyle(pixelStyle);
             enemiesLabel.setStyle(pixelStyle);
             scoreLabel.setStyle(pixelStyle);
+            coinLabel.setStyle(pixelStyle);
 
             //伤害
             healthLabel.setText("Dmg: " + String.format("%.1f", player.getDamage()));
@@ -443,7 +448,7 @@ public class GameController {
             speedLabel.setText("Range: " + (int) player.getTearRange());
 
             //速度
-            // 用 roomLabel 临时显示速度（你原来就有这个 Label）
+            // 用 roomLabel 临时显示速
             roomLabel.setText("Speed: " + String.format("%.1f", player.getSpeed()));
 
             //倒计时
@@ -685,6 +690,7 @@ public class GameController {
         boolean savedTranscendence = savedPlayer.isGetTranscendence();
         double savedWidth = savedPlayer.getWidth();
         double savedHeight = savedPlayer.getHeight();
+        int savedCoins = savedPlayer.getCoins();
 
         int maxRedHearts = player.getMaxRedHearts();
         int redHearts = player.getRedHearts();
@@ -717,6 +723,7 @@ public class GameController {
         player.setMaxRedHearts(maxRedHearts);
         player.setRedHearts(redHearts);
         player.setRedHeartPieces(RedHeartPiece);
+        player.setCoins(savedCoins);
         if (savedArrow) player.setGetArrow(true);
         if (savedOuijaBoard) player.setGetOuijaBoard(true);
         if (savedTranscendence) player.setGetTranscendence(true);

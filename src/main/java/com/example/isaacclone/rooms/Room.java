@@ -266,8 +266,10 @@ public class Room {
        }
         else if(type == RoomType.SHOP){
             Tool newTool1 = new Tool(leftWall + width/4,topWall + height/2,50,50, toolType);
+            newTool1.setInShop(true);
             tools.add(newTool1);
             Tool newTool2 = new Tool(leftWall + (width/4)*3,topWall + height/2,50,50, toolType);
+            newTool2.setInShop(true);
             tools.add(newTool2);
         }
         else if(type == RoomType.SECRET){
@@ -346,9 +348,19 @@ public class Room {
                     getTools().add(new Tool(centerX,centerY,30,30,Tool.ToolType.HEART_TWO));
                 }else if(rand < 0.15){
                     getTools().add(new Tool(centerX,centerY,30,30,Tool.ToolType.HEART_ONE));
-                }else if(rand < 0.35){
+                }else if(rand < 0.3){
                     getTools().add(new Tool(centerX,centerY,30,30,Tool.ToolType.HEART_HALF));
+                }else if(rand < 0.65){
+                    getTools().add(new Tool(centerX,centerY,30,30,Tool.getRandomToolTypeForCoins()));
                 }
+            }
+            if(getType() == RoomType.BOSS && !isHasTriedToGenerateTools()){
+                //BOSS房固定生成1心+2硬币
+                setHasTriedToGenerateTools(true);
+                Tool newTool1 = new Tool(leftWall + width/4,topWall + height/2,30,30, Tool.ToolType.HEART_ONE);
+                tools.add(newTool1);
+                Tool newTool2 = new Tool(leftWall + (width/4)*3,topWall + height/2,30,30, Tool.ToolType.COIN_DOUBLE);
+                tools.add(newTool2);
             }
         }
         return cleared;

@@ -32,7 +32,7 @@ public class Player extends Entity {
     private int redHearts = 3; // 红心容器数量
     private int redHeartPieces = 0; // 红心碎片(每2个组成1个整心)
     private int maxRedHearts;
-
+    public static int coins = 0;
 
     private boolean getArrow = false;
     private boolean getOuijaBoard = false;
@@ -538,6 +538,9 @@ public class Player extends Entity {
             redHeartPieces = 0;
         }
     }
+    public void addCoin(int num){
+        this.coins = this.coins + num;
+    }
     // getter和setter方法
 
     public int getRedHearts() { return redHearts; }
@@ -633,4 +636,13 @@ public class Player extends Entity {
     public void setMaxRedHearts(int maxRedHearts) {
         this.maxRedHearts = maxRedHearts;
     }
+
+    public int getCoins() {
+        return coins;
+    }
+
+    public void setCoins(int coins) {
+        this.coins = coins;
+    }
+
 }

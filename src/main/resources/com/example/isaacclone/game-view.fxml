@@ -16,6 +16,7 @@
         <Label fx:id="healthLabel"/>
         <Label fx:id="damageLabel"/>
         <Label fx:id="speedLabel"/>
+        <Label fx:id="coinLabel"/>
         <Label fx:id="scoreLabel"/>
         <Label fx:id="countdownLabel"/>
         <!-- 新增 -->

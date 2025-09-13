@@ -17,9 +17,11 @@ public class Tool extends Entity {
         SAD_ONION(5),//伤心洋葱:增加射速
         TRANSCENDENCE,//超凡升天:身体消失，能够无视障碍物,仅在隐藏房生成
         OUIJA_BOARD,//通灵版:使子弹能穿越障碍物
-        HEART_ONE(2),
+        HEART_ONE(2),//红心凋落物
         HEART_TWO(4),
-        HEART_HALF(1);
+        HEART_HALF(1),
+        COIN(1),//金币
+        COIN_DOUBLE(2);
         public final double value;
 
         ToolType(){
@@ -32,6 +34,7 @@ public class Tool extends Entity {
     private ToolType type;
     private Image image = null;
     public static Random rand = new Random();
+    public boolean isInShop = false;
 
     public Tool(double x,double y){
         super(x,y,50,50);
@@ -77,8 +80,14 @@ public class Tool extends Entity {
             case HEART_TWO:
                 image = ResLoader.getInstance().loadImage("prop/heart_two.png");
                 break;
-            case  HEART_HALF:
+            case HEART_HALF:
                 image = ResLoader.getInstance().loadImage("prop/heart_half.png");
+                break;
+            case COIN:
+                image = ResLoader.getInstance().loadImage( "prop/coin.png");
+                break;
+            case COIN_DOUBLE:
+                image = ResLoader.getInstance().loadImage( "prop/coin_double.png");
                 break;
         }
 
@@ -92,8 +101,16 @@ public class Tool extends Entity {
     private void checkPlayerCollision() {
         Player player = EntityManager.getInstance().getPlayer();
         if (player != null && player.isAlive() && collidesWith(player) && isAlive()) {
-            applyEffect(player);
-            setAlive(false); // 道具被拾取后消失
+            if(!isInShop){
+                applyEffect(player);
+                setAlive(false); // 道具被拾取后消失
+            }else{
+                if(player.getCoins()>=2){
+                    player.addCoin(-2);
+                    applyEffect(player);
+                    setAlive(false);
+                }
+            }
         }
     }
 
@@ -135,8 +152,14 @@ public class Tool extends Entity {
             case HEART_ONE:
                 player.heal(2);
                 break;
-            case  HEART_TWO:
+            case HEART_TWO:
                 player.heal(4);
+                break;
+            case COIN:
+                player.addCoin(1);
+                break;
+            case COIN_DOUBLE:
+                player.addCoin(2);
                 break;
         }
 
@@ -190,5 +213,25 @@ public class Tool extends Entity {
         else {
             return ToolType.OUIJA_BOARD;
         }
+    }
+
+    public boolean isInShop() {
+        return isInShop;
+    }
+
+    public void setInShop(boolean inShop) {
+        isInShop = inShop;
+    }
+
+    public static ToolType getRandomToolTypeForCoins() {
+        double random = rand.nextDouble();
+        if(random < 0.3) {
+            return ToolType.COIN;
+        }else if(random < 0.6) {
+            return ToolType.COIN_DOUBLE;
+        }else{
+            return ToolType.COIN;
+        }
+
     }
 }

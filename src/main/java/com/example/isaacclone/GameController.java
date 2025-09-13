@@ -98,7 +98,7 @@ public class GameController {
     public static Image icon = ResLoader.getInstance().loadImage("icons/Isaac.png");
 
 
-    private GraphicsContext gc;
+    public static GraphicsContext gc;
     private static EntityManager entityManager;
     private static ResLoader resLoader;
     private InputHandler inputHandler;
@@ -425,7 +425,7 @@ public class GameController {
             speedLabel.setText("Speed: " + player.getSpeed());
 
             //字体颜色
-            String pixelStyle = "-fx-font-family: 'Press Start 2P'; -fx-font-size: 14px; -fx-text-fill: white;";
+            String pixelStyle = "-fx-font-family: 'Press Start 2P'; -fx-font-size: 16px; -fx-text-fill: white;";
             healthLabel.setStyle(pixelStyle);
             speedLabel.setStyle(pixelStyle);
             tearsLabel.setStyle(pixelStyle);
@@ -587,6 +587,7 @@ public class GameController {
         player = new Player(300 + Room.marginX, 200 + Room.marginY);
         player.setCoins(0);
         player.setSpeed(2.5);
+        player.setTearSpeed(3);
         player.setGameController(this);
         entityManager.addEntity(player);
 

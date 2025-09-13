@@ -198,61 +198,6 @@ public class StartViewController {
         }
     }
 
-//    // 设置按键按下事件处理
-//    private void setupKeyPressHandler() {
-//        Scene scene = null;
-//        if (stage != null) {
-//            scene = stage.getScene();
-//        }
-//        if (scene == null && backgroundImage1 != null) {
-//            scene = backgroundImage1.getScene();
-//        }
-//
-//        if (scene != null) {
-//            // 只设置一次按键监听
-//            scene.setOnKeyPressed(event -> {
-//                if (event.getCode() == KeyCode.SPACE && !gameStarted) {
-//                    gameStarted = true;
-//                    handleStartGame();
-//                }
-//                // 添加音乐控制快捷键
-//                else if (event.getCode() == KeyCode.P) {
-//                    // P键：暂停/播放音乐
-//                    toggleMusic();
-//                }
-//                else if (event.getCode() == KeyCode.R) {
-//                    // R键：重新开始音乐
-//                    restartBackgroundMusic();
-//                }
-//                else if (event.getCode() == KeyCode.UP) {
-//                    // 上箭头：增加音量
-//                    increaseVolume();
-//                }
-//                else if (event.getCode() == KeyCode.DOWN) {
-//                    // 下箭头：减少音量
-//                    decreaseVolume();
-//                }
-//                else if (event.getCode() == KeyCode.M) {
-//                    // M键：静音/取消静音
-//                    if (musicVolume > 0) {
-//                        setMusicVolume(0);
-//                        System.out.println("音乐已静音");
-//                    } else {
-//                        setMusicVolume(0.5); // 恢复到默认音量
-//                        System.out.println("取消静音");
-//                    }
-//                }
-//            });
-//        } else if (backgroundImage1 != null) {
-//            // 确保在场景设置后添加按键监听
-//            backgroundImage1.sceneProperty().addListener((observable, oldScene, newScene) -> {
-//                if (newScene != null) {
-//                    setupKeyPressHandler();
-//                }
-//            });
-//        }
-//    }
-
     // 设置按键按下事件处理
     private void setupKeyPressHandler() {
         // 检查当前舞台是否有场景

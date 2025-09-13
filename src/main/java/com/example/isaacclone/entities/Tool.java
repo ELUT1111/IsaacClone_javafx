@@ -6,6 +6,8 @@ import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 
 import java.util.Map;
 import java.util.Random;
@@ -28,6 +30,25 @@ public class Tool extends Entity {
         put(ToolType.PIGGY_BANK,ResLoader.getInstance().loadImage( "prop/piggy_bank.png"));
         put(ToolType.MAGIC_MUSHROOM,ResLoader.getInstance().loadImage( "prop/magic_mushroom.png"));
         put(ToolType.CALLUS,ResLoader.getInstance().loadImage( "prop/callus.png"));
+        put(ToolType.WHIP_WORM,ResLoader.getInstance().loadImage( "prop/whip_worm.png"));
+    }};
+    public static  Map<ToolType, String> toolNameMap = new ConcurrentHashMap<>(){{
+        put(ToolType.ARROW,"丘比特之箭");
+        put(ToolType.MILK,"牛奶");
+        put(ToolType.STEVEN,"史蒂文");
+        put(ToolType.SAD_ONION,"伤心洋葱");
+        put(ToolType.TRANSCENDENCE,"超凡升天");
+        put(ToolType.OUIJA_BOARD,"通灵版");
+        put(ToolType.HEART_ONE,"一颗红心");
+        put(ToolType.HEART_TWO,"两颗红心");
+        put(ToolType.HEART_HALF,"半颗红心");
+        put(ToolType.COIN,"一枚金币");
+        put(ToolType.COIN_DOUBLE,"两枚金币");
+        put(ToolType.GOAT_HOOF,"山羊蹄子");
+        put(ToolType.PIGGY_BANK,"小猪银行");
+        put(ToolType.MAGIC_MUSHROOM,"魔法蘑菇");
+        put(ToolType.CALLUS,"老茧");
+        put(ToolType.WHIP_WORM,"鞭状蠕虫");
     }};
     public enum ToolType {
         ARROW, //丘比特之箭使子弹具有穿透效果
@@ -43,8 +64,9 @@ public class Tool extends Entity {
         COIN_DOUBLE(2),
         GOAT_HOOF(0.2), //山羊蹄子:速度提升
         PIGGY_BANK, //小猪银行,金币+3，受伤有概率获得金币,仅在隐藏房生成
-        MAGIC_MUSHROOM(50), //魔法蘑菇,射程增加
-        CALLUS; //老茧: 无视障碍物伤害
+        MAGIC_MUSHROOM(60), //魔法蘑菇,射程增加
+        CALLUS, //老茧: 无视障碍物伤害
+        WHIP_WORM(0.5); //鞭状蠕虫: 子弹速度增加
 
         public final double value;
 
@@ -59,6 +81,12 @@ public class Tool extends Entity {
     private Image image = null;
     public static Random rand = new Random();
     public boolean isInShop = false;
+    private Image  uiImage = ResLoader.getInstance().loadImage("panel/prop_name.png");
+    public boolean shouldDrawUI = false;
+    public boolean coinNotEnough = false;
+    public int dur = 80; //UI绘制时间
+    public Font ttfFont = loadCustomFont("/fonts/方正流行体_GBK.TTF", 34); //字体
+
 
     public Tool(double x,double y){
         super(x,y,50,50);
@@ -100,6 +128,8 @@ public class Tool extends Entity {
                     player.addCoin(-3);
                     applyEffect(player);
                     setAlive(false);
+                }else{
+                    coinNotEnough = true;
                 }
             }
         }
@@ -107,6 +137,7 @@ public class Tool extends Entity {
 
     // 应用道具效果
     private void applyEffect(Player player) {
+        shouldDrawUI = true;
         switch (type) {
             case ARROW:
                 player.setGetArrow(true);
@@ -169,6 +200,10 @@ public class Tool extends Entity {
                 player.setGetCallus(true);
                 System.out.println("老茧: 无视障碍物伤害");
                 break;
+            case WHIP_WORM:
+                player.setTearSpeed(player.getTearSpeed()+type.value);
+                System.out.println("鞭状蠕虫: 子弹速度增加");
+                break;
         }
 
         //播放获得道具音效
@@ -187,7 +222,41 @@ public class Tool extends Entity {
     public void render(GraphicsContext gc) {
         gc.drawImage(image, x, y, width, height);
     }
-
+    public void renderUI(GraphicsContext gc,double x, double y, double width, double height){
+        if(shouldDrawUI){
+            gc.drawImage(uiImage,x,y,width,height);
+            //设置字体
+            gc.setFont(ttfFont); // 应用自定义字体
+            gc.setFill(Color.WHITE); // 设置文本颜色
+            String text = toolNameMap.get(type);
+            gc.fillText(text, x + width/2 - (34 * text.length()/2), y + height/2 + 5); // 填充文本
+            dur--;
+            if(dur < 0){
+                shouldDrawUI = false;
+                dur = 100;
+            }
+        }
+    }
+    public void renderText(GraphicsContext gc,double x, double y, double width, double height,String text,Color color){
+            gc.drawImage(uiImage,x,y,width,height);
+            gc.setFont(ttfFont); // 应用自定义字体
+            gc.setFill(color); // 设置文本颜色
+            gc.fillText(text, x + width/2 - (34 * text.length()/2), y + height/2 + 5); // 填充文本
+    }
+    public void renderCoinNotEnough(GraphicsContext gc,double x, double y, double width, double height){
+        if(coinNotEnough){
+            gc.drawImage(uiImage,x,y,width,height);
+            gc.setFont(ttfFont); // 应用自定义字体
+            gc.setFill(Color.RED); // 设置文本颜色
+            String text = "没有足够的金币";
+            gc.fillText(text, x + width/2 - (34 * text.length()/2), y + height/2 + 5); // 填充文本
+            dur--;
+            if(dur < 0){
+                coinNotEnough = false;
+                dur = 100;
+            }
+        }
+    }
     public ToolType getType() {
         return type;
     }
@@ -209,8 +278,11 @@ public class Tool extends Entity {
         if(random < 0.2) {
             return ToolType.STEVEN;
         }
-        else if(random < 0.4) {
+        else if(random < 0.3) {
             return ToolType.SAD_ONION;
+        }
+        else if(random < 0.4) {
+            return ToolType.WHIP_WORM;
         }
         else if(random < 0.5) {
             return ToolType.MILK;
@@ -236,8 +308,11 @@ public class Tool extends Entity {
         if(random < 0.2) {
             return ToolType.STEVEN;
         }
-        else if(random < 0.4) {
+        else if(random < 0.3) {
             return ToolType.SAD_ONION;
+        }
+        else if(random < 0.4) {
+            return ToolType.WHIP_WORM;
         }
         else if(random < 0.5) {
             return ToolType.HEART_ONE;
@@ -286,6 +361,15 @@ public class Tool extends Entity {
             return ToolType.TRANSCENDENCE; //30%
         }else{
             return ToolType.PIGGY_BANK;
+        }
+    }
+    public static Font loadCustomFont(String fontPath, double size) {
+        try {
+            Font font = Font.loadFont(Tool.class.getResourceAsStream(fontPath), size);
+            return (font != null) ? font : Font.font(size);
+        } catch (Exception e) {
+            System.err.println("加载失败：" + e.getMessage());
+            return Font.font(size);
         }
     }
 }

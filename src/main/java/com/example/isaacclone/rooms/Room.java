@@ -6,6 +6,7 @@ import com.example.isaacclone.entities.*;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -420,6 +421,8 @@ public class Room {
             if(tool.isAlive()){
                 tool.render(gc);
             }
+            tool.renderUI(gc, leftWall, topWall-marginY/5, width, height/4);
+            tool.renderCoinNotEnough(gc,leftWall, topWall-marginY/5, width, height/4);
         }
 
         // 绘制门

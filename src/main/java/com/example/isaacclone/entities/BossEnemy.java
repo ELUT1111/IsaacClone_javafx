@@ -37,7 +37,7 @@ public class BossEnemy extends Enemy {
     // 攻击参数
     private static final double ATTACK_COOLDOWN = 40.0; // 攻击间隔
     private static final double PREPARE_TIME = 2.0; // 攻击准备时间
-    private static final double PHASE_TRANSITION_HEALTH = 25 + GameController.currentFloor * 25; // 第二阶段切换血量
+    private static final double PHASE_TRANSITION_HEALTH = 35 + GameController.currentFloor * 15; // 第二阶段切换血量
 
     public BossEnemy(double x, double y) {
         super(x, y, EnemyType.BOSS);

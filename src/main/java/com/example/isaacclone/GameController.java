@@ -81,7 +81,10 @@ public class GameController {
             "ui/doors/shopdoor_close.png",
             "ui/doors/treasuredoor_open.png",
             "ui/doors/treasuredoor_close.png",
-            "monster/boss/steven_0.png"
+            "ui/doors/secretdoor_open.png",
+            "ui/doors/secretdoor_close.png",
+            "monster/boss/steven_0.png",
+            "icons/Isaac.png"
     };
 
     public static int sceneWidth = 800; //窗口分辨率
@@ -92,6 +95,7 @@ public class GameController {
     private Image fullHeart;
     private Image halfHeart;
     private Image emptyHeart;
+    public static Image icon = ResLoader.getInstance().loadImage("icons/Isaac.png");
 
 
     private GraphicsContext gc;
@@ -859,7 +863,7 @@ public class GameController {
             if (roomMusicPlayer == null) {
                 URL musicUrl = getClass().getResource("/sounds/room.mp3");
                 if (musicUrl != null) {
-                    System.out.println("成功找到房间背景音乐文件: " + musicUrl.toExternalForm());
+                    //System.out.println("成功找到房间背景音乐文件: " + musicUrl.toExternalForm());
                     Media roomMusic = new Media(musicUrl.toExternalForm());
                     roomMusicPlayer = new MediaPlayer(roomMusic);
 
@@ -868,14 +872,14 @@ public class GameController {
 
                     // 设置循环播放
                     roomMusicPlayer.setOnEndOfMedia(() -> {
-                        System.out.println("房间背景音乐播放完毕，重新开始播放");
+                        //System.out.println("房间背景音乐播放完毕，重新开始播放");
                         roomMusicPlayer.seek(Duration.ZERO);
                         roomMusicPlayer.play();
                     });
 
                     // 添加状态变化监听
                     roomMusicPlayer.statusProperty().addListener((observable, oldStatus, newStatus) -> {
-                        System.out.println("房间背景音乐状态变化: " + oldStatus + " -> " + newStatus);
+                        //System.out.println("房间背景音乐状态变化: " + oldStatus + " -> " + newStatus);
                         isMusicPlaying = (newStatus == MediaPlayer.Status.PLAYING);
                     });
 
@@ -892,7 +896,7 @@ public class GameController {
             if (roomMusicPlayer != null && !isMusicPlaying) {
                 roomMusicPlayer.play();
                 isMusicPlaying = true;
-                System.out.println("开始播放房间背景音乐");
+                //System.out.println("开始播放房间背景音乐");
             }
         } catch (Exception e) {
             System.err.println("播放房间背景音乐失败: " + e.getMessage());
@@ -916,7 +920,7 @@ public class GameController {
             if (deathSoundPlayer == null) {
                 URL soundUrl = getClass().getResource("/sounds/dead.mp3");
                 if (soundUrl != null) {
-                    System.out.println("成功找到死亡音效文件: " + soundUrl.toExternalForm());
+                    //System.out.println("成功找到死亡音效文件: " + soundUrl.toExternalForm());
                     Media deathSound = new Media(soundUrl.toExternalForm());
                     deathSoundPlayer = new MediaPlayer(deathSound);
 
@@ -1020,7 +1024,7 @@ public class GameController {
             if (shootSoundPlayer == null) {
                 URL soundUrl = getClass().getResource("/sounds/shoot.mp3");
                 if (soundUrl != null) {
-                    System.out.println("成功找到射击音效文件: " + soundUrl.toExternalForm());
+                    //System.out.println("成功找到射击音效文件: " + soundUrl.toExternalForm());
                     Media shootSound = new Media(soundUrl.toExternalForm());
                     shootSoundPlayer = new MediaPlayer(shootSound);
 

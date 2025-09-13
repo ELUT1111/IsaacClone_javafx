@@ -32,7 +32,7 @@ public class Enemy extends Entity {
         NORMAL(16 +GameController.currentFloor*4, 1, 1.0),
         FAST(7 + GameController.currentFloor*3, 1, 1.8),
         STRONG(25 + GameController.currentFloor*5, 2, 0.7),
-        BOSS( 50 + GameController.currentFloor*50, 2, 1.2);
+        BOSS( 70 + GameController.currentFloor*30, 2, 1.2);
 
         public final int health;
         public final double damage;

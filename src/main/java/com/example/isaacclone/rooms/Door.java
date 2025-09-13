@@ -18,7 +18,7 @@ public  class Door {
     private int width;
     private int height;
 
-    private  int type = 0; // 1,2,3,4 normal treasure shop boss
+    private  int type = 0; // 1,2,3,4,5 normal treasure shop boss secret
     private Image openImage;
     private Image closeImage;
 
@@ -56,7 +56,12 @@ public  class Door {
             setOpenImage(ResLoader.getInstance().loadImage("ui/doors/treasuredoor_open.png"));
             setCloseImage(ResLoader.getInstance().loadImage("ui/doors/treasuredoor_close.png"));
             type = 2;
-        }else{
+        }else if(nextRoom.getType() == Room.RoomType.SECRET){
+            setOpenImage(ResLoader.getInstance().loadImage("ui/doors/secretdoor_open.png"));
+            setCloseImage(ResLoader.getInstance().loadImage("ui/doors/secretdoor_close.png"));
+            type = 5;
+        }
+        else{
             setOpenImage(ResLoader.getInstance().loadImage("ui/doors/normaldoor_open.png"));
             setCloseImage(ResLoader.getInstance().loadImage("ui/doors/normaldoor_close.png"));
             type = 1;

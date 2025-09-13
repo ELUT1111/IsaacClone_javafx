@@ -8,6 +8,9 @@ import javafx.scene.paint.Color;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class Bullet extends Entity {
     private double damage;
     double directionX;
@@ -15,6 +18,7 @@ public class Bullet extends Entity {
     int lifetime; // 子弹生命周期（帧数）
     private int maxLifetime; // 最大生命周期
     public Enemy shooter = null; // 记录发射者
+    private Set<Enemy> hitEnemies = new HashSet<>(); //记录已经受击的敌人
 
     private Image bulletImage = ResLoader.getInstance().loadImage("bullet/bullet0_back.jpg"); //提前缓存子弹图片
     private GameController gameController;
@@ -110,15 +114,26 @@ public class Bullet extends Entity {
         for (Enemy enemy : EntityManager.getInstance().getEnemies()) {
             if(shooter!= null && shooter==enemy) continue;
             if (enemy.isAlive() && collidesWith(enemy)) {
-                enemy.takeDamage(damage);
-
                 Player player = EntityManager.getInstance().getPlayer();
                 if(player!=null && player.isAlive() && !player.isGetArrow()){
+                    enemy.takeDamage(damage);
                     setAlive(false); // 击中敌人后子弹消失
+                    // 播放敌人受伤音效
+                    if (gameController != null) {
+                        gameController.shootBreakSound();
+                    }
                 }
-                // 播放敌人受伤音效
-                if (gameController != null) {
-                    gameController.shootBreakSound();
+                if(player!=null && player.isAlive() && player.isGetArrow()){
+                    //避免帧伤
+                    if (hitEnemies.contains(enemy)) {
+                        continue;
+                    }
+                    enemy.takeDamage(damage);
+                    // 播放敌人受伤音效
+                    if (gameController != null) {
+                        gameController.shootBreakSound();
+                    }
+                    hitEnemies.add(enemy);
                 }
                 break;
             }

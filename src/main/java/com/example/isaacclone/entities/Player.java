@@ -521,15 +521,16 @@ public class Player extends Entity {
         // 转换为整颗红心
         while (redHeartPieces >= 2) {
             if (redHearts < maxRedHearts) {
-                redHearts += 1;}
-            redHeartPieces -= 2;
+                redHearts += 1;
+            }
+                redHeartPieces -= 2;
         }
         if(redHearts == maxRedHearts && redHeartPieces>0){
             redHeartPieces = 0;
         }
 
         // 防止超过最大容量
-        redHearts = Math.max(maxRedHearts,redHearts);
+        redHearts = Math.min(maxRedHearts,redHearts);
 //        if (redHearts > 6) {
 //            redHearts = 6;
 //        }

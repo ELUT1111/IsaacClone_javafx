@@ -22,6 +22,7 @@ public class IsaacGame extends Application {
         // 配置舞台
         stage.setTitle("以撒的结合 复刻版");
         stage.setScene(scene);
+        stage.getIcons().add(GameController.icon);
         stage.setResizable(false); // 游戏窗口不可调整大小
         stage.show();
     }

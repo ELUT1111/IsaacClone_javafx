@@ -11,9 +11,6 @@ public class MapGenerator {
     private static final int MIN_ITEM_ROOMS = 1; // 最小道具房数量
     private static final int MAX_ITEM_ROOMS = 2; // 最大道具房数量
 
-
-    //private List<Room> allRooms = new ArrayList<>();
-
     private List<Room> allRooms = Collections.synchronizedList(new ArrayList<>());
 
     public Map<Point, Room> roomGrid = new ConcurrentHashMap<>(); // 用坐标记录房间位置
@@ -42,9 +39,9 @@ public class MapGenerator {
         //初始化门的连通数据
         setDoorsConnectedRooms();
 
-        for(Map.Entry<Point, Room> entry : roomGrid.entrySet()){
-            System.out.println("坐标: ("+entry.getKey().x+","+entry.getKey().y+"),类型: "+entry.getValue().getType());
-        }
+//        for(Map.Entry<Point, Room> entry : roomGrid.entrySet()){
+//            System.out.println("坐标: ("+entry.getKey().x+","+entry.getKey().y+"),类型: "+entry.getValue().getType());
+//        }
 
         return allRooms;
     }

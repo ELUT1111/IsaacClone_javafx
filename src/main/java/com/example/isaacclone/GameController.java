@@ -556,7 +556,7 @@ public class GameController {
         inputHandler.handleKeyRelease(event);
     }
 
-    // 修改resetGame方法，确保正确隐藏死亡图像
+    //确保正确隐藏死亡图像
     private void resetGame() {
         isGameOver = false;
         isPaused = false;
@@ -589,6 +589,7 @@ public class GameController {
         currentRoom = mapGenerator.getStartRoom(); // 设置起始房间
 
         // 创建新玩家
+        //System.out.println(entityManager.getPlayer() == null);
         player = new Player(300 + Room.marginX, 200 + Room.marginY);
         player.setGameController(this);
         entityManager.addEntity(player);
@@ -596,7 +597,7 @@ public class GameController {
         // 生成新房间的敌人
         //currentRoom.spawnEnemies(entityManager);
 
-        // 重新播放音乐
+        //重新播放音乐
         playRoomMusic();
 
         //刷新ui
@@ -916,7 +917,7 @@ public class GameController {
         if (roomMusicPlayer != null && isMusicPlaying) {
             roomMusicPlayer.pause();
             isMusicPlaying = false;
-            System.out.println("房间背景音乐已暂停");
+            //System.out.println("房间背景音乐已暂停");
         }
     }
 
@@ -949,7 +950,7 @@ public class GameController {
 
             // 播放死亡音效
             deathSoundPlayer.play();
-            System.out.println("播放死亡音效");
+            //System.out.println("播放死亡音效");
         } catch (Exception e) {
             System.err.println("播放死亡音效失败: " + e.getMessage());
             e.printStackTrace();

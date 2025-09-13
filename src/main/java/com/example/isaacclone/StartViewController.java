@@ -76,7 +76,7 @@ public class StartViewController {
             // 获取背景音乐资源
             URL musicUrl = getClass().getResource("/sounds/menu.mp3");
             if (musicUrl != null) {
-                System.out.println("成功找到背景音乐文件: " + musicUrl.toExternalForm());
+                //System.out.println("成功找到背景音乐文件: " + musicUrl.toExternalForm());
                 Media backgroundMusic = new Media(musicUrl.toExternalForm());
                 backgroundMusicPlayer = new MediaPlayer(backgroundMusic);
 
@@ -85,14 +85,14 @@ public class StartViewController {
 
                 // 设置背景音乐循环播放
                 backgroundMusicPlayer.setOnEndOfMedia(() -> {
-                    System.out.println("背景音乐播放完毕，重新开始播放");
+                    //System.out.println("背景音乐播放完毕，重新开始播放");
                     backgroundMusicPlayer.seek(Duration.ZERO);
                     backgroundMusicPlayer.play();
                 });
 
                 // 添加状态变化监听
                 backgroundMusicPlayer.statusProperty().addListener((observable, oldStatus, newStatus) -> {
-                    System.out.println("背景音乐状态变化: " + oldStatus + " -> " + newStatus);
+                    //System.out.println("背景音乐状态变化: " + oldStatus + " -> " + newStatus);
                     isMusicPlaying = (newStatus == MediaPlayer.Status.PLAYING); });
 
                 //添加错误监听
@@ -102,7 +102,7 @@ public class StartViewController {
 
                 // 播放背景音乐
                 backgroundMusicPlayer.play();
-                System.out.println("开始播放背景音乐");
+                //System.out.println("开始播放背景音乐");
             } else {
                 System.err.println("找不到背景音乐文件: /sounds/menu.mp3");
             }
@@ -121,7 +121,7 @@ public class StartViewController {
         if (backgroundMusicPlayer != null && isMusicPlaying) {
             backgroundMusicPlayer.pause();
             isMusicPlaying = false;
-            System.out.println("背景音乐已暂停");
+            //System.out.println("背景音乐已暂停");
         }
     }
 
@@ -134,7 +134,7 @@ public class StartViewController {
         if (backgroundMusicPlayer != null && !isMusicPlaying) {
             backgroundMusicPlayer.play();
             isMusicPlaying = true;
-            System.out.println("背景音乐已恢复");
+            //System.out.println("背景音乐已恢复");
         }
     }
 
@@ -149,7 +149,7 @@ public class StartViewController {
                 backgroundMusicPlayer.stop();
                 backgroundMusicPlayer.play();
                 isMusicPlaying = true;
-                System.out.println("背景音乐重新开始播放");
+                //System.out.println("背景音乐重新开始播放");
             } catch (NullPointerException e) {
                 System.err.println("背景音乐播放器已失效，重新初始化");
                 // 重新初始化播放器

@@ -24,7 +24,7 @@ public class RoomGenerator {
 
         // 创建并返回新房间
         Room newRoom = new Room(currentRoomNumber++, type, leftWall, rightWall, topWall, bottomWall);
-        System.out.println("生成房间: "+type);
+        //System.out.println("生成房间: "+type);
         return newRoom;
     }
 

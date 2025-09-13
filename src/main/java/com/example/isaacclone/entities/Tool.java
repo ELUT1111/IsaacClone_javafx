@@ -128,7 +128,7 @@ public class Tool extends Entity {
                 player.setMaxRedHearts(player.getMaxRedHearts()+1);
                 // 同时恢复一个整心
                 player.heal(4);
-                System.out.println("牛奶:增加一个红心容器并额外回复1科心");
+                System.out.println("牛奶:增加一个红心容器并额外回复1颗心");
                 break;
             case STEVEN:
                 player.setDamage(player.getDamage() + (int)type.value);

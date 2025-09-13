@@ -147,7 +147,7 @@ public class Enemy extends Entity {
         Player player = EntityManager.getInstance().getPlayer();
         long currentTime = System.currentTimeMillis();
 
-        if (player != null && collidesWith(player) && player.isAlive()
+        if (player != null && player.collidesWithHitbox(this) && player.isAlive()
                 && currentTime - lastDamageTime > DAMAGE_COOLDOWN) {
             // 敌人接触到玩家，造成伤害
             player.takeDamage((int)damage);

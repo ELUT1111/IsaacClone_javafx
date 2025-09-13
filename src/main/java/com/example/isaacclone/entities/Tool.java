@@ -119,7 +119,7 @@ public class Tool extends Entity {
     // 检查与玩家的碰撞
     private void checkPlayerCollision() {
         Player player = EntityManager.getInstance().getPlayer();
-        if (player != null && player.isAlive() && collidesWith(player) && isAlive()) {
+        if (player != null && player.isAlive() && player.collidesWithHitbox(this) && isAlive()) {
             if(!isInShop){
                 applyEffect(player);
                 setAlive(false); // 道具被拾取后消失

@@ -74,7 +74,7 @@ public class EnemyBullet extends Bullet {
         // 检查与玩家的碰撞
         Player player = EntityManager.getInstance().getPlayer();
         if(player != null && player.isAlive()) {
-            if(collidesWith(player)){
+            if(player.collidesWithHitbox(this)){
                 player.takeDamage(1);
                 setAlive(false);
             }

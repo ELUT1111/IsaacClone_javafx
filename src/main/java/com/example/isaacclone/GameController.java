@@ -39,6 +39,7 @@ public class GameController {
     @FXML private Label speedLabel;
     @FXML private Label tearsLabel;
     @FXML private Label rangeLabel;
+    @FXML private Label floorsLabel;
     @FXML private Label enemiesLabel;
     @FXML private Label countdownLabel;
     @FXML private Label scoreLabel;
@@ -422,7 +423,7 @@ public class GameController {
             //更新分数
             scoreLabel.setText("Score: " + totalScore);
             coinLabel.setText("Coins: " + player.getCoins());
-            speedLabel.setText("Speed: " + player.getSpeed());
+            speedLabel.setText("Speed: " + String.format("%.1f", player.getSpeed()));
 
             //字体颜色
             String pixelStyle = "-fx-font-family: 'Press Start 2P'; -fx-font-size: 16px; -fx-text-fill: white;";
@@ -431,12 +432,13 @@ public class GameController {
             tearsLabel.setStyle(pixelStyle);
             rangeLabel.setStyle(pixelStyle);
             countdownLabel.setStyle(pixelStyle);
+            floorsLabel.setStyle(pixelStyle);
             enemiesLabel.setStyle(pixelStyle);
             scoreLabel.setStyle(pixelStyle);
             coinLabel.setStyle(pixelStyle);
 
             //伤害
-            healthLabel.setText("Damage: " + String.format("%.1f", player.getDamage()));
+            healthLabel.setText("Damage: " + String.format("%.2f", player.getDamage()));
 
             //射速
             double tps = 30.0 / player.getFireRate();
@@ -462,9 +464,10 @@ public class GameController {
             }else{
                 scoreLabel.setText("Score:" + totalScore);
             }
-            //敌人计数（继续用 enemiesLabel）
+            //敌人计数
             enemiesLabel.setText("Enemy: " + currentRoom.getRemainingEnemies(entityManager)
                     + "/" + currentRoom.getTotalEnemies());
+            floorsLabel.setText("Floor: "+currentFloor);
         });
     }
 
@@ -581,6 +584,7 @@ public class GameController {
         mapGenerator.clearMap();
         allRooms = mapGenerator.generateMap(1); // 生成第一层地图
         currentRoom = mapGenerator.getStartRoom(); // 设置起始房间
+        currentFloor = 1;
 
         // 创建新玩家
         //System.out.println(entityManager.getPlayer() == null);

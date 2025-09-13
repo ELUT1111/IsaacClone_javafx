@@ -54,7 +54,9 @@ public class Obstacle extends Entity {
         Player player = EntityManager.getInstance().getPlayer();
         if (player != null && collidesWith(player) && player.isAlive() && !player.isGetTranscendence()) {
             if(this.type == ObstacleType.SPINE) {
-                player.takeDamage(damage);
+                if(!player.isGetCallus()){
+                    player.takeDamage(damage);
+                }
             }
             else  if(this.type == ObstacleType.STONE) {
                 resolveCollision(player);

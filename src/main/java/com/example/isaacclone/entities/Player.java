@@ -36,6 +36,8 @@ public class Player extends Entity {
     private boolean getArrow = false;
     private boolean getOuijaBoard = false;
     private boolean getTranscendence = false;
+    private boolean getPiggyBank = false;
+    private boolean getCallus = false;
 
 
     // 用一个内部类来储存身体部件
@@ -503,6 +505,11 @@ public class Player extends Entity {
 
         long now = System.currentTimeMillis();
         if (now - lastDamageTime < INVULNERABILITY_MS) return; // 仍处于无敌时间
+
+        if(getPiggyBank){
+            double random = rand.nextDouble();
+            if(random < 0.2) addCoin(1);
+        }
         lastDamageTime = now;                                  // 重置计时
 
         //无敌帧时闪烁
@@ -671,4 +678,19 @@ public class Player extends Entity {
         this.coins = coins;
     }
 
+    public boolean isGetPiggyBank() {
+        return getPiggyBank;
+    }
+
+    public void setGetPiggyBank(boolean getPiggyBank) {
+        this.getPiggyBank = getPiggyBank;
+    }
+
+    public boolean isGetCallus() {
+        return getCallus;
+    }
+
+    public void setGetCallus(boolean getCallus) {
+        this.getCallus = getCallus;
+    }
 }

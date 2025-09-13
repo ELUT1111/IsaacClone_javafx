@@ -3,6 +3,10 @@ package com.example.isaacclone.entities;
 import javafx.scene.canvas.GraphicsContext;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
+import javafx.scene.image.Image;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public abstract class Entity {
     protected double x; // x坐标
@@ -11,6 +15,7 @@ public abstract class Entity {
     protected double height; // 高度
     protected double speed; // 移动速度
     protected boolean alive; // 是否存活
+    public List<Image> images = new ArrayList<>();
 
     public Entity(double x, double y, double width, double height) {
         this.x = x;

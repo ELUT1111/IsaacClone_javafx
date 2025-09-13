@@ -1,7 +1,6 @@
 package com.example.isaacclone;
 
 
-import com.example.isaacclone.entities.Tool;
 import com.example.isaacclone.rooms.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -23,7 +22,7 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
-import java.io.IOException;
+
 import java.net.URL;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
@@ -31,17 +30,15 @@ import javafx.util.Duration;
 import javafx.animation.FadeTransition;
 
 import java.util.List;
-import java.util.Optional;
-import java.util.Random;
 
 
 public class GameController {
     @FXML private AnchorPane gamePane;
     @FXML private Canvas gameCanvas;
     @FXML private Label healthLabel;
-    @FXML private Label damageLabel;
     @FXML private Label speedLabel;
-    @FXML private Label roomLabel;
+    @FXML private Label tearsLabel;
+    @FXML private Label rangeLabel;
     @FXML private Label enemiesLabel;
     @FXML private Label countdownLabel;
     @FXML private Label scoreLabel;
@@ -359,7 +356,7 @@ public class GameController {
                     if(addTime ==0){
                     int roomScore = currentRoom.CountScore();
                     totalScore += roomScore;
-                    System.out.println("房间分数: " + roomScore + ", 总分: " + totalScore);
+                    //System.out.println("房间分数: " + roomScore + ", 总分: " + totalScore);
                 }addTime++;
                 }
             }
@@ -424,32 +421,29 @@ public class GameController {
         Platform.runLater(() -> {
             //更新分数
             scoreLabel.setText("Score: " + totalScore);
-            coinLabel.setText("Coins: " + Player.coins);
+            coinLabel.setText("Coins: " + player.getCoins());
+            speedLabel.setText("Speed: " + player.getSpeed());
 
             //字体颜色
             String pixelStyle = "-fx-font-family: 'Press Start 2P'; -fx-font-size: 14px; -fx-text-fill: white;";
             healthLabel.setStyle(pixelStyle);
-            damageLabel.setStyle(pixelStyle);
             speedLabel.setStyle(pixelStyle);
-            roomLabel.setStyle(pixelStyle);
+            tearsLabel.setStyle(pixelStyle);
+            rangeLabel.setStyle(pixelStyle);
             countdownLabel.setStyle(pixelStyle);
             enemiesLabel.setStyle(pixelStyle);
             scoreLabel.setStyle(pixelStyle);
             coinLabel.setStyle(pixelStyle);
 
             //伤害
-            healthLabel.setText("Dmg: " + String.format("%.1f", player.getDamage()));
+            healthLabel.setText("Damage: " + String.format("%.1f", player.getDamage()));
 
             //射速
             double tps = 30.0 / player.getFireRate();
-            damageLabel.setText("Tears: " + String.format("%.2f", tps));
+            tearsLabel.setText("Tears: " + String.format("%.2f", tps));
 
             //射程
-            speedLabel.setText("Range: " + (int) player.getTearRange());
-
-            //速度
-            // 用 roomLabel 临时显示速
-            roomLabel.setText("Speed: " + String.format("%.1f", player.getSpeed()));
+            rangeLabel.setText("Range: " + (int) player.getTearRange());
 
             //倒计时
             if ((currentRoom.getType() == Room.RoomType.NORMAL || currentRoom.getType() == Room.RoomType.BOSS)
@@ -591,6 +585,8 @@ public class GameController {
         // 创建新玩家
         //System.out.println(entityManager.getPlayer() == null);
         player = new Player(300 + Room.marginX, 200 + Room.marginY);
+        player.setCoins(0);
+        player.setSpeed(2.5);
         player.setGameController(this);
         entityManager.addEntity(player);
 
@@ -689,6 +685,8 @@ public class GameController {
         boolean savedArrow = savedPlayer.isGetArrow();
         boolean savedOuijaBoard = savedPlayer.isGetOuijaBoard();
         boolean savedTranscendence = savedPlayer.isGetTranscendence();
+        boolean savedPiggyBank = savedPlayer.isGetPiggyBank();
+        boolean savedCallus = savedPlayer.isGetCallus();
         double savedWidth = savedPlayer.getWidth();
         double savedHeight = savedPlayer.getHeight();
         int savedCoins = savedPlayer.getCoins();
@@ -728,6 +726,8 @@ public class GameController {
         if (savedArrow) player.setGetArrow(true);
         if (savedOuijaBoard) player.setGetOuijaBoard(true);
         if (savedTranscendence) player.setGetTranscendence(true);
+        if (savedPiggyBank) player.setGetPiggyBank(true);
+        if (savedCallus) player.setGetCallus(true);
 
         entityManager.addEntity(player);
 
@@ -1192,5 +1192,13 @@ public class GameController {
             getPropSoundPlayer.dispose();
             getPropSoundPlayer = null;
         }
+    }
+
+    public AnchorPane getGamePane() {
+        return gamePane;
+    }
+
+    public void setGamePane(AnchorPane gamePane) {
+        this.gamePane = gamePane;
     }
 }

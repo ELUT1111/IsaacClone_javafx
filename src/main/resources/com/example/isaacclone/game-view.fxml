@@ -14,18 +14,16 @@
     <!-- 玩家状态栏 -->
     <VBox layoutX="10" layoutY="50" spacing="8">
         <Label fx:id="healthLabel"/>
-        <Label fx:id="damageLabel"/>
         <Label fx:id="speedLabel"/>
+        <Label fx:id="tearsLabel"/>
+        <Label fx:id="rangeLabel"/>
         <Label fx:id="coinLabel"/>
         <Label fx:id="scoreLabel"/>
         <Label fx:id="countdownLabel"/>
-        <!-- 新增 -->
-
     </VBox>
 
     <!-- 房间信息 -->
     <HBox layoutX="14.0" layoutY="558.0" spacing="20" style="-fx-text-fill: white;">
-        <Label fx:id="roomLabel"/>
         <Label fx:id="enemiesLabel"/>
     </HBox>
 

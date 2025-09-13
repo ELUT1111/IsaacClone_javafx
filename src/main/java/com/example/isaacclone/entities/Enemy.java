@@ -14,7 +14,7 @@ import java.util.Random;
 public class Enemy extends Entity {
     public double damage;
     int health;
-    private EnemyType type;
+    public EnemyType type;
     private Random random;
     private double moveTimer;
     private double moveInterval;

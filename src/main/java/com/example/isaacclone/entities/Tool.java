@@ -7,9 +7,28 @@ import com.example.isaacclone.rooms.Room;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class Tool extends Entity {
+    public static  Map<ToolType, Image> toolTypeMap = new ConcurrentHashMap<>(){{
+        put(ToolType.ARROW,ResLoader.getInstance().loadImage( "prop/arrow.png"));
+        put(ToolType.MILK,ResLoader.getInstance().loadImage( "prop/milk.png"));
+        put(ToolType.STEVEN,ResLoader.getInstance().loadImage( "prop/steven.png"));
+        put(ToolType.SAD_ONION,ResLoader.getInstance().loadImage( "prop/sad_onion.png"));
+        put(ToolType.TRANSCENDENCE,ResLoader.getInstance().loadImage( "prop/transcendence.png"));
+        put(ToolType.OUIJA_BOARD,ResLoader.getInstance().loadImage( "prop/ouija_board.png"));
+        put(ToolType.HEART_ONE,ResLoader.getInstance().loadImage( "prop/heart_one.png"));
+        put(ToolType.HEART_TWO,ResLoader.getInstance().loadImage( "prop/heart_two.png"));
+        put(ToolType.HEART_HALF,ResLoader.getInstance().loadImage( "prop/heart_half.png"));
+        put(ToolType.COIN,ResLoader.getInstance().loadImage( "prop/coin.png"));
+        put(ToolType.COIN_DOUBLE,ResLoader.getInstance().loadImage( "prop/coin_double.png"));
+        put(ToolType.GOAT_HOOF,ResLoader.getInstance().loadImage( "prop/goat_hoof.png"));
+        put(ToolType.PIGGY_BANK,ResLoader.getInstance().loadImage( "prop/piggy_bank.png"));
+        put(ToolType.MAGIC_MUSHROOM,ResLoader.getInstance().loadImage( "prop/magic_mushroom.png"));
+        put(ToolType.CALLUS,ResLoader.getInstance().loadImage( "prop/callus.png"));
+    }};
     public enum ToolType {
         ARROW, //丘比特之箭使子弹具有穿透效果
         MILK(1), //牛奶增加一格血量上限
@@ -21,7 +40,12 @@ public class Tool extends Entity {
         HEART_TWO(4),
         HEART_HALF(1),
         COIN(1),//金币
-        COIN_DOUBLE(2);
+        COIN_DOUBLE(2),
+        GOAT_HOOF(0.2), //山羊蹄子:速度提升
+        PIGGY_BANK, //小猪银行,金币+3，受伤有概率获得金币,仅在隐藏房生成
+        MAGIC_MUSHROOM(50), //魔法蘑菇,射程增加
+        CALLUS; //老茧: 无视障碍物伤害
+
         public final double value;
 
         ToolType(){
@@ -38,7 +62,7 @@ public class Tool extends Entity {
 
     public Tool(double x,double y){
         super(x,y,50,50);
-        this.type = getRandomToolType();
+        this.type = getRandomToolTypeForTreasure();
         if(type == ToolType.ARROW){
             width=23;
             height=55;
@@ -53,44 +77,11 @@ public class Tool extends Entity {
         super(x, y, width, height);
         this.type = type;
         this.alive = true;
-        switch (type) {
-            case ARROW:
-                image = ResLoader.getInstance().loadImage( "prop/arrow.png");
-                this.width = 23;
-                this.height = 55;
-                break;
-            case MILK:
-                image = ResLoader.getInstance().loadImage( "prop/milk.png");
-                break;
-            case STEVEN:
-                image = ResLoader.getInstance().loadImage( "prop/steven.png");
-                break;
-            case SAD_ONION:
-                image = ResLoader.getInstance().loadImage( "prop/sad_onion.png");
-                break;
-            case OUIJA_BOARD:
-                image = ResLoader.getInstance().loadImage( "prop/ouija_board.png");
-                break;
-            case TRANSCENDENCE:
-                image = ResLoader.getInstance().loadImage( "prop/transcendence.png");
-                break;
-            case HEART_ONE:
-                image = ResLoader.getInstance().loadImage( "prop/heart_one.png");
-                break;
-            case HEART_TWO:
-                image = ResLoader.getInstance().loadImage("prop/heart_two.png");
-                break;
-            case HEART_HALF:
-                image = ResLoader.getInstance().loadImage("prop/heart_half.png");
-                break;
-            case COIN:
-                image = ResLoader.getInstance().loadImage( "prop/coin.png");
-                break;
-            case COIN_DOUBLE:
-                image = ResLoader.getInstance().loadImage( "prop/coin_double.png");
-                break;
+        this.image = toolTypeMap.get(type);
+        if(type == ToolType.ARROW){
+            this.width = 23;
+            this.height = 55;
         }
-
     }
 
     public void update() {
@@ -105,8 +96,8 @@ public class Tool extends Entity {
                 applyEffect(player);
                 setAlive(false); // 道具被拾取后消失
             }else{
-                if(player.getCoins()>=2){
-                    player.addCoin(-2);
+                if(player.getCoins()>=3){
+                    player.addCoin(-3);
                     applyEffect(player);
                     setAlive(false);
                 }
@@ -161,6 +152,23 @@ public class Tool extends Entity {
             case COIN_DOUBLE:
                 player.addCoin(2);
                 break;
+            case GOAT_HOOF:
+                player.setSpeed(player.getSpeed()+type.value);
+                System.out.println("山羊蹄子:速度提升");
+                break;
+            case PIGGY_BANK:
+                player.addCoin(3);
+                player.setGetPiggyBank(true);
+                System.out.println("小猪银行,金币+3，受伤有概率获得金币");
+                break;
+            case MAGIC_MUSHROOM:
+                player.setTearRange(player.getTearRange()+type.value);
+                System.out.println("魔法蘑菇: 射程增加");
+                break;
+            case CALLUS:
+                player.setGetCallus(true);
+                System.out.println("老茧: 无视障碍物伤害");
+                break;
         }
 
         //播放获得道具音效
@@ -196,19 +204,55 @@ public class Tool extends Entity {
         this.image = image;
     }
 
-    public static ToolType getRandomToolType() {
+    public static ToolType getRandomToolTypeForTreasure() {
         double random = rand.nextDouble();
-        if(random < 0.3) {
+        if(random < 0.2) {
             return ToolType.STEVEN;
         }
-        else if(random < 0.6) {
+        else if(random < 0.4) {
             return ToolType.SAD_ONION;
         }
-        else if(random < 0.7) {
+        else if(random < 0.5) {
             return ToolType.MILK;
         }
-        else if(random < 0.85) {
+        else if(random < 0.6) {
             return ToolType.ARROW;
+        }
+        else if(random < 0.7) {
+            return ToolType.GOAT_HOOF;
+        }
+        else if(random < 0.8) {
+            return ToolType.CALLUS;
+        }
+        else if(random < 0.9) {
+            return ToolType.MAGIC_MUSHROOM;
+        }
+        else {
+            return ToolType.OUIJA_BOARD;
+        }
+    }
+    public static ToolType getRandomToolTypeForShop() {
+        double random = rand.nextDouble();
+        if(random < 0.2) {
+            return ToolType.STEVEN;
+        }
+        else if(random < 0.4) {
+            return ToolType.SAD_ONION;
+        }
+        else if(random < 0.5) {
+            return ToolType.HEART_ONE;
+        }
+        else if(random < 0.6) {
+            return ToolType.ARROW;
+        }
+        else if(random < 0.7) {
+            return ToolType.GOAT_HOOF;
+        }
+        else if(random < 0.8) {
+            return ToolType.CALLUS;
+        }
+        else if(random < 0.9) {
+            return ToolType.MAGIC_MUSHROOM;
         }
         else {
             return ToolType.OUIJA_BOARD;
@@ -233,5 +277,15 @@ public class Tool extends Entity {
             return ToolType.COIN;
         }
 
+    }
+    public static ToolType getRandomToolTypeForSecret() {
+        double random = rand.nextDouble();
+        if(random < 0.3) {
+            return ToolType.PIGGY_BANK; //70%
+        }else if(random < 0.6) {
+            return ToolType.TRANSCENDENCE; //30%
+        }else{
+            return ToolType.PIGGY_BANK;
+        }
     }
 }

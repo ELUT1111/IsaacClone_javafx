@@ -10,7 +10,6 @@ import javafx.scene.paint.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import com.example.isaacclone.rooms.Direction;
 
 public class Room {
     private int roomNumber;
@@ -215,10 +214,10 @@ public class Room {
                     double doorHeight = door.getHeight();
                     // 检测障碍物与门是否碰撞
                     //确保与门预留出一至少个玩家大小的距离
-                    if (x < doorX + doorWidth + 65 &&
-                            x + obstacleSize + 65 > doorX &&
-                            y < doorY + doorHeight +65 &&
-                            y + obstacleSize + 65 > doorY) {
+                    if (x < doorX + doorWidth + 150 &&
+                            x + obstacleSize + 150 > doorX &&
+                            y < doorY + doorHeight +150 &&
+                            y + obstacleSize + 150 > doorY) {
                         isPositionValid = false;
                         break;
                     }
@@ -247,24 +246,35 @@ public class Room {
     }
     public void setupTools() {
 
-        Tool.ToolType toolType = Tool.getRandomToolType();
 
-        if(EntityManager.getInstance().getPlayer().isGetArrow()){
-            while(toolType == Tool.ToolType.ARROW){
-                toolType = Tool.getRandomToolType();
-            }
-        }
-        if(EntityManager.getInstance().getPlayer().isGetOuijaBoard()){
-            while(toolType == Tool.ToolType.OUIJA_BOARD){
-                toolType = Tool.getRandomToolType();
-            }
-        }
 
         if(type == RoomType.TREASURE){
+            Tool.ToolType toolType = Tool.getRandomToolTypeForTreasure();
+            if(EntityManager.getInstance().getPlayer().isGetArrow()){
+                while(toolType == Tool.ToolType.ARROW){
+                    toolType = Tool.getRandomToolTypeForTreasure();
+                }
+            }
+            if(EntityManager.getInstance().getPlayer().isGetOuijaBoard()){
+                while(toolType == Tool.ToolType.OUIJA_BOARD){
+                    toolType = Tool.getRandomToolTypeForTreasure();
+                }
+            }
             Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, toolType);
             tools.add(newTool);
        }
         else if(type == RoomType.SHOP){
+            Tool.ToolType toolType = Tool.getRandomToolTypeForShop();
+            if(EntityManager.getInstance().getPlayer().isGetArrow()){
+                while(toolType == Tool.ToolType.ARROW){
+                    toolType = Tool.getRandomToolTypeForShop();
+                }
+            }
+            if(EntityManager.getInstance().getPlayer().isGetOuijaBoard()){
+                while(toolType == Tool.ToolType.OUIJA_BOARD){
+                    toolType = Tool.getRandomToolTypeForShop();
+                }
+            }
             Tool newTool1 = new Tool(leftWall + width/4,topWall + height/2,50,50, toolType);
             newTool1.setInShop(true);
             tools.add(newTool1);
@@ -273,7 +283,7 @@ public class Room {
             tools.add(newTool2);
         }
         else if(type == RoomType.SECRET){
-            Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, Tool.ToolType.TRANSCENDENCE);
+            Tool newTool = new Tool(leftWall + width/2,topWall + height/2,50,50, Tool.getRandomToolTypeForSecret());
             tools.add(newTool);
         }
     }

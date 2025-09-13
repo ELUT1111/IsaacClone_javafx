@@ -295,7 +295,7 @@ public class Room {
         int floor = GameController.currentFloor;
 
         if (type == RoomType.NORMAL) {
-            totalEnemies = 2 + random.nextInt(2+floor); // 2-(3+floor)个敌人
+            totalEnemies = 2 + random.nextInt(1+floor); // 2-(2+floor)个敌人
         } else if (type == RoomType.BOSS) {
             totalEnemies = 1; // BOSS房间只有一个BOSS
         }

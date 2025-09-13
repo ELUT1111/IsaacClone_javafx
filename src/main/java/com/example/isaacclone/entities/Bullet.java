@@ -20,7 +20,7 @@ public class Bullet extends Entity {
     public Enemy shooter = null; // 记录发射者
     private Set<Enemy> hitEnemies = new HashSet<>(); //记录已经受击的敌人
 
-    private Image bulletImage = ResLoader.getInstance().loadImage("bullet/bullet0_back.jpg"); //提前缓存子弹图片
+    private Image bulletImage = ResLoader.getInstance().loadImage("bullet/bullet0_back.png"); //提前缓存子弹图片
     private GameController gameController;
 
     public Bullet(double x, double y, double width, double height,

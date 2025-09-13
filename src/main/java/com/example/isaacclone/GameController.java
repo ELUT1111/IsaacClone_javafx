@@ -51,7 +51,7 @@ public class GameController {
             "obstacle/stone0_front.jpg",
             "obstacle/stone.png",
             "obstacle/spine.png",
-            "bullet/bullet0_back.jpg",
+            "bullet/bullet0_back.png",
             "prop/arrow.png",
             "prop/milk.png",
             "prop/ouija_board.png",

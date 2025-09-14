@@ -393,7 +393,6 @@ public class Player extends Entity {
 
     @Override
     public void render(GraphicsContext gc) {
-        //TODO: 在getTranscendence状态下，只绘制头部
         if (!isAlive()) return;
 
         Image lowerBodyFrame = null;
@@ -493,16 +492,17 @@ public class Player extends Entity {
             gc.fillOval(x, y, 64,64);
         }
 
-// 1. 先绘制下半身
-        if (lowerBodyFrame != null) {
-            // 将 96x96 的身体图片，缩小并绘制到 64x32 的区域
-            gc.drawImage(lowerBodyFrame, x, y+20, 64, 64);
-        } else {
-            gc.setFill(Color.BLUE);
-            gc.fillRect(x, y,64, 64);
+//先绘制下半身
+        if(!isGetTranscendence()){
+            if (lowerBodyFrame != null) {
+                // 将 96x96 的身体图片，缩小并绘制到 64x32 的区域
+                gc.drawImage(lowerBodyFrame, x, y+20, 64, 64);
+            } else {
+                gc.setFill(Color.BLUE);
+                gc.fillRect(x, y,64, 64);
+            }
         }
-
-// 2. 再绘制头部
+// 再绘制头部
 //
 //        // 调试：绘制受伤判定碰撞盒（红色半透明矩形）
 //        gc.setFill(Color.rgb(255, 0, 0, 0.3)); // 红色，30%透明度
@@ -568,8 +568,8 @@ public class Player extends Entity {
             redHeartPieces = 0;
         }
     }
-    // getter和setter方法
 
+    // getter和setter方法
     public int getRedHearts() { return redHearts; }
     public int getRedHeartPieces() { return redHeartPieces; }
     public void setRedHearts(int count) { this.redHearts = count; }

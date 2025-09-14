@@ -145,6 +145,51 @@ public class Room {
                 doors.add(new Door(Direction.RIGHT));
             }
         }
+        for (Door door : doors) {
+            int doorWidth = 40;
+            int doorHeight = 12; // 稍厚，便于触发
+            int doorInset = 6;   // 向内墙偏移，避免视觉贴边
+
+            int dx = 0;
+            int dy = 0;
+            int dw = 0;
+            int dh = 0; //图片位置和大小偏移量
+
+            switch (door.getPosition()) {
+                case TOP:
+                    int topDoorX = (leftWall + rightWall - doorWidth) / 2;
+                    door.setX(topDoorX);
+                    // 稍微下移，贴内墙但不越界
+                    door.setY(topWall + doorInset);
+                    door.setWidth(doorWidth);
+                    door.setHeight(doorHeight);
+                    break;
+                case BOTTOM:
+                    int bottomDoorX = (leftWall + rightWall - doorWidth) / 2;
+                    door.setX(bottomDoorX);
+                    // 再往上移一点，避免贴底边显得外置
+                    door.setY(bottomWall - doorHeight - doorInset);
+                    door.setWidth(doorWidth);
+                    door.setHeight(doorHeight);
+                    break;
+                case LEFT:
+                    int leftDoorY = (topWall + bottomWall - doorWidth) / 2;
+                    // 向内偏移一点
+                    door.setX(leftWall + doorInset);
+                    door.setY(leftDoorY);
+                    door.setWidth(doorHeight);
+                    door.setHeight(doorWidth);
+                    break;
+                case RIGHT:
+                    int rightDoorY = (topWall + bottomWall - doorWidth) / 2;
+                    // 向内偏移一点
+                    door.setX(rightWall - doorHeight - doorInset);
+                    door.setY(rightDoorY);
+                    door.setWidth(doorHeight);
+                    door.setHeight(doorWidth);
+                    break;
+            }
+        }
     }
 
     private void setupObstacles() {
@@ -183,7 +228,7 @@ public class Room {
 
         int obstacleCount = random.nextInt(maxObstacles - minObstacles + 1) + minObstacles;
 
-        double obstacleSize = 48;  // 障碍物大小（贴合美术）
+        double obstacleSize = 48;  // 障碍物大小
         double obstacleWidth = 48;
         double obstacleHeight = 48;
 
@@ -192,13 +237,11 @@ public class Room {
             double x, y;
             boolean isPositionValid;
             obstacleType = Obstacle.getRandomObstacleType();
-            if(obstacleType == Obstacle.ObstacleType.STONE){
+            if(obstacleType== Obstacle.ObstacleType.SPINE || obstacleType == Obstacle.ObstacleType.SPINE_ROCK){
+                damage = 1;
+            }else{
                 damage = 0;
             }
-            else if(obstacleType== Obstacle.ObstacleType.SPINE){
-                damage = 1;
-            }
-
 
             // 循环直到生成合法位置
             do {
@@ -208,17 +251,19 @@ public class Room {
                 y = topWall + random.nextDouble() * (height - obstacleSize);
 
                 // 检查是否与门重叠
+                int safeSize = 80;
                 for (Door door : doors) {
                     double doorX = door.getX();
                     double doorY = door.getY();
                     double doorWidth = door.getWidth();
                     double doorHeight = door.getHeight();
+
                     // 检测障碍物与门是否碰撞
                     //确保与门预留出一至少个玩家大小的距离
-                    if (x < doorX + doorWidth + 150 &&
-                            x + obstacleSize + 150 > doorX &&
-                            y < doorY + doorHeight +150 &&
-                            y + obstacleSize + 150 > doorY) {
+                    if (x < doorX + doorWidth + safeSize &&
+                            x + obstacleSize + safeSize > doorX &&
+                            y < doorY + doorHeight +safeSize &&
+                            y + obstacleSize + safeSize > doorY) {
                         isPositionValid = false;
                         break;
                     }
@@ -240,8 +285,6 @@ public class Room {
 
             // 添加合法的障碍物到集合
             obstacles.add(new Obstacle(x, y, obstacleWidth, obstacleHeight, obstacleType, damage));
-
-            new Obstacle(x, y, 64, 64, Obstacle.ObstacleType.SPINE, 1);   // 1 伤害 = 1 碎片 = 半心
         }
 
     }
@@ -499,8 +542,6 @@ public class Room {
                     break;
             }
 
-//            gc.fillRect(door.getX(), door.getY(), door.getWidth(), door.getHeight());
-
             if(door.isOpen()){
                 drawRotatedImage(gc,door.getOpenImage(),door.getX()+dx ,door.getY()+dy,door.getWidth()+dw,door.getHeight()+dh,angle);
             }else{
@@ -575,7 +616,6 @@ public class Room {
         //恢复状态
         gc.restore();
     }
-
     // getter方法
     public int getLeftWall() { return leftWall; }
     public int getRightWall() { return rightWall; }

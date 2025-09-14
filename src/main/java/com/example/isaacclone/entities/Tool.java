@@ -143,12 +143,8 @@ public class Tool extends Entity {
                 player.setGetArrow(true);
                 System.out.println("丘比特之剑:子弹可穿透");
                 break;
-            // 在Tool类的applyEffect方法中
             case MILK:
-                // 增加一个红心容器
-                //player.setRedHearts(player.getRedHearts() + 1);
                 player.setMaxRedHearts(player.getMaxRedHearts()+1);
-                // 同时恢复一个整心
                 player.heal(4);
                 System.out.println("牛奶:增加一个红心容器并额外回复1颗心");
                 break;

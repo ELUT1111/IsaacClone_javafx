@@ -33,22 +33,22 @@ public class Tool extends Entity {
         put(ToolType.WHIP_WORM,ResLoader.getInstance().loadImage( "prop/whip_worm.png"));
     }};
     public static  Map<ToolType, String> toolNameMap = new ConcurrentHashMap<>(){{
-        put(ToolType.ARROW,"丘比特之箭");
-        put(ToolType.MILK,"牛奶");
-        put(ToolType.STEVEN,"史蒂文");
-        put(ToolType.SAD_ONION,"伤心洋葱");
-        put(ToolType.TRANSCENDENCE,"超凡升天");
-        put(ToolType.OUIJA_BOARD,"通灵版");
+        put(ToolType.ARROW,"丘比特之箭—子弹穿透");
+        put(ToolType.MILK,"牛奶—血量上限UP");
+        put(ToolType.STEVEN,"史蒂文—伤害增加");
+        put(ToolType.SAD_ONION,"伤心洋葱—射速增加");
+        put(ToolType.TRANSCENDENCE,"超凡升天—越过障碍物");
+        put(ToolType.OUIJA_BOARD,"通灵版—子弹透明");
         put(ToolType.HEART_ONE,"一颗红心");
         put(ToolType.HEART_TWO,"两颗红心");
         put(ToolType.HEART_HALF,"半颗红心");
         put(ToolType.COIN,"一枚金币");
         put(ToolType.COIN_DOUBLE,"两枚金币");
-        put(ToolType.GOAT_HOOF,"山羊蹄子");
-        put(ToolType.PIGGY_BANK,"小猪银行");
-        put(ToolType.MAGIC_MUSHROOM,"魔法蘑菇");
-        put(ToolType.CALLUS,"老茧");
-        put(ToolType.WHIP_WORM,"鞭状蠕虫");
+        put(ToolType.GOAT_HOOF,"山羊蹄子—速度提升");
+        put(ToolType.PIGGY_BANK,"小猪银行—好多钱!");
+        put(ToolType.MAGIC_MUSHROOM,"魔法蘑菇—射程提升");
+        put(ToolType.CALLUS,"老茧—无视障碍物伤害");
+        put(ToolType.WHIP_WORM,"鞭状蠕虫—子弹速度增加");
     }};
     public enum ToolType {
         ARROW, //丘比特之箭使子弹具有穿透效果

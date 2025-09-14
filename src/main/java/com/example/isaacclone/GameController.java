@@ -1,6 +1,7 @@
 package com.example.isaacclone;
 
 
+import com.example.isaacclone.entities.Enemy;
 import com.example.isaacclone.rooms.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -349,6 +350,7 @@ public class GameController {
         } else {
             // 游戏结束时检测重启按键
             if (inputHandler.isKeyPressed(InputHandler.Key.RESTART)) {
+                EntityManager.getInstance().clearAll();
                 resetGame();
             }
         }
@@ -1095,6 +1097,7 @@ public class GameController {
                 }
                 
                 // 显示提示信息
+                EntityManager.getInstance().clearAll();
                 System.out.println("游戏结束！按空格键返回开始界面，或按R键重新开始游戏。");
             });
         }

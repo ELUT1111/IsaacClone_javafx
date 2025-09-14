@@ -1,5 +1,7 @@
 package com.example.isaacclone;
 
+import com.example.isaacclone.entities.EntityManager;
+import com.example.isaacclone.entities.Player;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
@@ -381,6 +383,8 @@ public class StartViewController {
     //回到主界面后重置游戏方法
     public void resetGameState() {
         gameStarted = false;
+        Player.coins = 0;
+        EntityManager.getInstance().clearAll();
         System.out.println("游戏状态已重置，可以再次按空格键开始游戏");
     }
 }

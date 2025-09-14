@@ -552,18 +552,17 @@ public class Player extends Entity {
     //治疗方法
     public void heal(int pieces) {
         redHeartPieces += pieces;
-
         // 转换为整颗红心
         while (redHeartPieces >= 2) {
             if (redHearts < Math.min(maxRedHearts,6)) { // 最多min(maxRedHeart,6)颗红心容器
                 redHearts += 1;
                 redHeartPieces -= 2;
             } else {
-                if(redHearts == Math.min(maxRedHearts,6)){
-                    redHeartPieces = 0;
-                }
                 break;
             }
+        }
+        if(redHearts == Math.min(maxRedHearts,6)){
+             redHeartPieces = 0;
         }
         if (redHeartPieces < 0) {
             redHeartPieces = 0;

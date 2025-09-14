@@ -6,8 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-//未完善
-    public class ResLoader {
+public class ResLoader {
     private static ResLoader instance;
 
     // 资源缓存：键为资源路径，值为加载的资源对象

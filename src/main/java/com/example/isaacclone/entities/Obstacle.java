@@ -13,7 +13,10 @@ public class Obstacle extends Entity {
     //Obstacle为不移动的实体，不必在实体管理器中管理
     public enum ObstacleType {
         STONE,
-        SPINE
+        ROCK,
+        MUSHROOM,
+        SPINE,
+        SPINE_ROCK
     }
     int damage;
     ObstacleType type;
@@ -48,17 +51,23 @@ public class Obstacle extends Entity {
             gc.drawImage(ResLoader.getInstance().loadImage("obstacle/stone.png"), getX(), getY(), getWidth(), getWidth());
         }else if(getType() == Obstacle.ObstacleType.SPINE){
             gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine.png"), getX(), getY(), getWidth(), getWidth());
+        }else if(getType() == ObstacleType.ROCK){
+            gc.drawImage(ResLoader.getInstance().loadImage("obstacle/rock.png"), getX(), getY(), getWidth(), getWidth());
+        } else if(getType() == ObstacleType.MUSHROOM){
+            gc.drawImage(ResLoader.getInstance().loadImage("obstacle/mushroom.png"), getX(), getY(), getWidth(), getWidth());
+        } else if(getType() == ObstacleType.SPINE_ROCK){
+            gc.drawImage(ResLoader.getInstance().loadImage("obstacle/spine_rock.png"), getX(), getY(), getWidth(), getWidth());
         }
     }
     private void checkPlayerCollision() {
         Player player = EntityManager.getInstance().getPlayer();
         if (player != null && player.collidesWithHitbox(this) && player.isAlive() && !player.isGetTranscendence()) {
-            if(this.type == ObstacleType.SPINE) {
+            if(this.type == ObstacleType.SPINE || this.type == ObstacleType.SPINE_ROCK) {
                 if(!player.isGetCallus()){
                     player.takeDamage(damage);
                 }
             }
-            else  if(this.type == ObstacleType.STONE) {
+            if(this.type == ObstacleType.STONE || this.type == ObstacleType.ROCK || this.type == ObstacleType.MUSHROOM || this.type == ObstacleType.SPINE_ROCK) {
                 resolveCollision(player);
             }
         }
@@ -69,7 +78,7 @@ public class Obstacle extends Entity {
             List<Entity> entities = EntityManager.getInstance().getEntities();
             for (Entity entity : entities) {
                 if (entity instanceof Bullet && entity.isAlive() && collidesWith(entity)) {
-                    if (this.type == ObstacleType.STONE) {
+                    if (this.type == ObstacleType.STONE || this.type == ObstacleType.MUSHROOM || this.type == ObstacleType.SPINE_ROCK || this.type == ObstacleType.ROCK) {
                         if((player!=null&& player.isAlive() && !player.isGetOuijaBoard()) || ((Bullet) entity).shooter instanceof BossEnemy){
                             entity.setAlive(false); // 销毁子弹
                         }
@@ -83,7 +92,7 @@ public class Obstacle extends Entity {
         List<Entity> entities = EntityManager.getInstance().getEntities();
         for (Entity entity : entities) {
             if (entity instanceof Enemy && entity.isAlive() && collidesWith(entity)) {
-                if (this.type == ObstacleType.STONE) {
+                if (this.type == ObstacleType.STONE || this.type == ObstacleType.ROCK || this.type == ObstacleType.SPINE_ROCK || this.type == ObstacleType.MUSHROOM) {
                     resolveCollision(entity);
                 }
             }

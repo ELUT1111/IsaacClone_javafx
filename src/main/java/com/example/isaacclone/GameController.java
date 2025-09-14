@@ -31,7 +31,6 @@ import javafx.animation.FadeTransition;
 
 import java.util.List;
 
-
 public class GameController {
     @FXML private AnchorPane gamePane;
     @FXML private Canvas gameCanvas;
@@ -98,7 +97,6 @@ public class GameController {
     private Image emptyHeart;
     public static Image icon = ResLoader.getInstance().loadImage("icons/Isaac.png");
 
-
     public static GraphicsContext gc;
     private static EntityManager entityManager;
     private static ResLoader resLoader;
@@ -132,15 +130,6 @@ public class GameController {
     private int totalScore = 0;
     private static int addTime =0;
 
-    // 添加 getter 和 setter 方法
-    public Stage getStage() {
-        return stage;
-    }
-
-    public void setStage(Stage stage) {
-        this.stage = stage;
-    }
-
     @FXML
     public void initialize() {
         // 初始化画布
@@ -162,7 +151,7 @@ public class GameController {
         //初始化红心
         loadHeartImages();
 
-        // 创建玩家,确报玩家在中心
+        // 创建玩家,确保玩家在中心
 
         //定义玩家的尺寸
         final double playerWidth = 64;
@@ -245,9 +234,6 @@ public class GameController {
         }
     }
 
-
-
-
     // 返回开始界面
     private void returnToStartView() {
         try {
@@ -315,7 +301,6 @@ public class GameController {
         }).start();
     }
 
-    // 修改update方法，添加暂停逻辑
     private void update(double delta) {
         if (isPaused) { // 如果游戏暂停，不更新游戏状态
             return;
@@ -417,7 +402,6 @@ public class GameController {
     }
 
     private void updateHUD() {
-
         // 使用Platform.runLater()将UI操作提交到FX应用线程
         Platform.runLater(() -> {
             //更新分数
@@ -471,7 +455,6 @@ public class GameController {
         });
     }
 
-    // 修改handleKeyPress方法，添加ESC键处理
     private void handleKeyPress(KeyEvent event) {
         inputHandler.handleKeyPress(event);
         //任何时候按下R键都能够重启游戏
@@ -548,7 +531,6 @@ public class GameController {
         System.exit(0);
     }
 
-
     private void handleKeyRelease(KeyEvent event) {
         inputHandler.handleKeyRelease(event);
     }
@@ -594,9 +576,6 @@ public class GameController {
         player.setTearSpeed(3);
         player.setGameController(this);
         entityManager.addEntity(player);
-
-        // 生成新房间的敌人
-        //currentRoom.spawnEnemies(entityManager);
 
         //重新播放音乐
         playRoomMusic();
@@ -745,9 +724,6 @@ public class GameController {
         System.out.println("进入下一层: " + currentFloor);
     }
     private void renderMiniMap() {
-
-        //Image minimap_icons = resLoader.loadImage("ui/minimap_icons.png"); //ui精灵图
-
         // 计算小地图位置
         int mapX = (int)(gameCanvas.getWidth() - MINI_MAP_SIZE - MAP_MARGIN);
         int mapY = MAP_MARGIN;
@@ -926,7 +902,6 @@ public class GameController {
         }
     }
 
-    // 新增播放死亡音效的方法
     private void playDeathSound() {
         try {
             // 如果死亡音效播放器不存在，创建新的
@@ -961,7 +936,7 @@ public class GameController {
             e.printStackTrace();
         }
     }
-    // 新增播放受伤音效的方法
+
     public void playHurtSound() {
         try {
             // 如果受伤音效播放器不存在，创建新的
@@ -1030,7 +1005,6 @@ public class GameController {
         }
     }
 
-    // 新增播放射击音效的方法
     public void playShootSound() {
         try {
             // 如果射击音效播放器不存在，创建新的
@@ -1042,7 +1016,7 @@ public class GameController {
                     shootSoundPlayer = new MediaPlayer(shootSound);
 
                     // 设置音量
-                    shootSoundPlayer.setVolume(musicVolume);
+                    shootSoundPlayer.setVolume(musicVolume * 3);
 
                     // 添加错误监听
                     shootSoundPlayer.setOnError(() -> {
@@ -1065,8 +1039,6 @@ public class GameController {
             e.printStackTrace();
         }
     }
-
-
 
     // 初始化死亡图像视图
     private void initTestamentView() {
@@ -1206,4 +1178,12 @@ public class GameController {
     public void setGamePane(AnchorPane gamePane) {
         this.gamePane = gamePane;
     }
+    public Stage getStage() {
+        return stage;
+    }
+
+    public void setStage(Stage stage) {
+        this.stage = stage;
+    }
+
 }

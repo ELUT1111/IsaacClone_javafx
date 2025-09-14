@@ -70,8 +70,10 @@ public class Player extends Entity {
     private static final double SHOOTING_HEAD_KICKBACK_PX = 6.0;    // 位移像素
     private Direction lastShotDirection = Direction.DOWN;            // 记录上次射击方向
     private boolean isHoldingShoot = false;                          // 是否按住射击键
-    
 
+    public double dur = 0; //用于处理射击帧切换
+    public boolean isShootingFrame = false;
+    public Random rand = new Random();
     public Player(double x, double y) {
         super(x, y, 64, 64);
         this.maxHealth = 100;
@@ -87,6 +89,7 @@ public class Player extends Entity {
         this.fireCooldown = 0;
         this.tearRange = 300; // 眼泪射程
         this.tearSpeed = 3; // 眼泪速度
+        this.dur = 0;
 
         // 初始化动画状态
         this.movingDirection = Direction.DOWN;
@@ -133,7 +136,7 @@ public class Player extends Entity {
 
             // --- 加载待机动画 ---
             AnimationSet idleSet = new AnimationSet();
-            idleSet.headFrames = new Image[]{ resLoader.loadImage("character/isaac0_back.png") }; // 假设待机头是向下的头
+            idleSet.headFrames = new Image[]{ resLoader.loadImage("character/isaac0_back.png") };
             idleSet.lowerBodyFrames = new Image[]{ resLoader.loadImage("character/isaac_walk0_back.png") };
             animations.put(Direction.IDLE, idleSet);
 
@@ -196,10 +199,6 @@ public class Player extends Entity {
         }
     }
 
-    /**
-     * 设置GameController引用
-     * @param controller GameController实例
-     */
     public void setGameController(GameController controller) {
         this.controller = controller;
     }
@@ -306,8 +305,6 @@ public class Player extends Entity {
         return controller;
     }
 
-
-
     private void handleMovement(InputHandler input, double delta) {
         double moveX = 0;
         double moveY = 0;
@@ -338,7 +335,6 @@ public class Player extends Entity {
         y += moveY;
     }
 
-    public Random rand = new Random();
     private void handleShooting(InputHandler input, double delta) {
             if (fireCooldown > 0) {
                 fireCooldown -= delta;
@@ -413,10 +409,38 @@ public class Player extends Entity {
 
         // 如果正在按住射击键，切换为射击头部单帧
         if (isHoldingShoot) {
-            Image shootHead = shootHeadFrames.get(facingDirection);
-            if (shootHead != null) {
-                headFrame = shootHead;
+//            Image shootHead = shootHeadFrames.get(facingDirection);
+//            if (shootHead != null) {
+//                headFrame = shootHead;
+//            }
+            this.dur++;
+            if(this.dur %10 == 0) {
+                isShootingFrame = !isShootingFrame;
             }
+            if (isShootingFrame) {
+                Image shootHead = shootHeadFrames.get(facingDirection);
+                if(shootHead != null){
+                        headFrame = shootHead;
+                    }
+                //System.out.println(dur+":射击");
+            }else{
+                //System.out.println(dur+": 非射击");
+                AnimationSet currentAnimSet = animations.get(facingDirection);
+                if (currentAnimSet != null && currentAnimSet.headFrames.length > 0) {
+                    headFrame = currentAnimSet.headFrames[0]; // 取正常头部帧
+                }
+            }
+                //this.dur = this.fireCooldown;
+            if(this.dur >=20){this.dur = 0;//
+                // System.out.println("重置");
+                }
+        }else{
+            this.dur = 0; // 重置计时器
+            isShootingFrame = false; // 重置为非射击帧
+//            AnimationSet currentAnimSet = animations.get(facingDirection);
+//            if (currentAnimSet != null && currentAnimSet.headFrames.length > 0) {
+//                headFrame = currentAnimSet.headFrames[0];
+//            }
         }
 
         // 获取身体动画（由 movingDirection 决定）
@@ -531,17 +555,15 @@ public class Player extends Entity {
 
         // 转换为整颗红心
         while (redHeartPieces >= 2) {
-            if (redHearts < 6) { // 最多6颗红心容器
+            if (redHearts < Math.min(maxRedHearts,6)) { // 最多min(maxRedHeart,6)颗红心容器
                 redHearts += 1;
                 redHeartPieces -= 2;
             } else {
+                if(redHearts == Math.min(maxRedHearts,6)){
+                    redHeartPieces = 0;
+                }
                 break;
             }
-        }
-
-        // 防止超过最大容量
-        if (redHearts > 6) {
-            redHearts = 6;
         }
         if (redHeartPieces < 0) {
             redHeartPieces = 0;

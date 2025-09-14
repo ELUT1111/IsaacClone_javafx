@@ -24,6 +24,7 @@
 
     <!-- 房间信息 -->
     <HBox layoutX="14.0" layoutY="558.0" spacing="20" style="-fx-text-fill: white;">
+        <Label fx:id="floorsLabel"/>
         <Label fx:id="enemiesLabel"/>
     </HBox>
 

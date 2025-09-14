@@ -45,7 +45,7 @@ public class Tool extends Entity {
         put(ToolType.COIN,"一枚金币");
         put(ToolType.COIN_DOUBLE,"两枚金币");
         put(ToolType.GOAT_HOOF,"山羊蹄子—速度提升");
-        put(ToolType.PIGGY_BANK,"小猪银行—好多钱!");
+        put(ToolType.PIGGY_BANK,"小猪银行—受伤时概率获得金币");
         put(ToolType.MAGIC_MUSHROOM,"魔法蘑菇—射程提升");
         put(ToolType.CALLUS,"老茧—无视障碍物伤害");
         put(ToolType.WHIP_WORM,"鞭状蠕虫—子弹速度增加");

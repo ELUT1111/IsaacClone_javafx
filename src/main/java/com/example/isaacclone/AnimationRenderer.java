@@ -23,39 +23,30 @@ public class AnimationRenderer {
      * @param height 动画显示高度
      * @return 生成的Timeline（可用于控制暂停、停止、循环等）
      */
-    public static Timeline renderAnimation(Pane container, List<Image> imageList,
-                                    double x, double y, double width, double height) {
-        //初始化ImageView
+    public static AnimationData renderAnimation(Pane container, List<Image> imageList,
+                                                double x, double y, double width, double height) {
         ImageView animationView = new ImageView();
-        //应用位置与尺寸参数
         animationView.setLayoutX(x);
         animationView.setLayoutY(y);
         animationView.setFitWidth(width);
         animationView.setFitHeight(height);
-        //防止图片拉伸变形
         animationView.setPreserveRatio(false);
-        //将ImageView添加到父容器
-        Platform.runLater(() -> {
-            container.getChildren().add(animationView);
-        });
-        //初始化Timeline
+
+        Platform.runLater(() -> container.getChildren().add(animationView));
+
         Timeline timeline = new Timeline();
         timeline.setCycleCount(Timeline.INDEFINITE);
 
-        //为每个帧添加KeyFrame
         for (int i = 0; i < imageList.size(); i++) {
-            int frameIndex = i; // 内部类引用需final，用局部变量中转
-            // 每个KeyFrame对应一帧：时间到后更新ImageView的图片源
+            int frameIndex = i;
             KeyFrame keyFrame = new KeyFrame(
-                    FRAME_INTERVAL.multiply(i), // 第i帧的触发时间（累计间隔）
-                    e -> animationView.setImage(imageList.get(frameIndex)) // 切换到第i帧图片
+                    FRAME_INTERVAL.multiply(i),
+                    e -> animationView.setImage(imageList.get(frameIndex))
             );
             timeline.getKeyFrames().add(keyFrame);
         }
 
-        //启动动画（外部也可通过timeline.play()手动启动）
-        timeline.play();
-        return timeline;
+        return new AnimationData(timeline, animationView); // 返回封装后的动画数据
     }
     //指定帧间隔的构造函数
     public static Timeline renderAnimation(Pane container, List<Image> imageList,

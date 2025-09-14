@@ -363,11 +363,16 @@ public class Room {
                 totalEnemies = 1; // BOSS房间只有一个BOSS
             } else {
                 int rand = random.nextInt(10);
-                if (rand < 6) {
+                if (rand < 4) {
                     enemyType = Enemy.EnemyType.NORMAL;
-                } else if (rand < 9) {
+                } else if (rand < 7) {
                     enemyType = Enemy.EnemyType.FAST;
-                } else {
+                } else if (rand < 8) {
+                    enemyType = Enemy.EnemyType.DRAGONFLY;
+                }else if (rand < 9) {
+                    enemyType = Enemy.EnemyType.HOSTHEAD;
+                }
+                else {
                     enemyType = Enemy.EnemyType.STRONG;
                 }
                 // 随机位置，但远离中心和墙壁

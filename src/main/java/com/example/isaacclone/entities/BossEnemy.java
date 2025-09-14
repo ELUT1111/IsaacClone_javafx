@@ -351,7 +351,6 @@ public class BossEnemy extends Enemy {
         super.takeDamage(damage);
         //TODO:添加boss受伤和死亡逻辑
         if (health <= 0) {
-            // BOSS死亡逻辑，例如掉落道具等
         }
     }
 }

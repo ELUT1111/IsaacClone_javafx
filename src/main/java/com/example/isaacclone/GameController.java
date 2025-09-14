@@ -373,7 +373,7 @@ public class GameController {
             // 倒计时结束时结算分数
             int roomScore = currentRoom.CountScore();
             totalScore += roomScore;
-            System.out.println("房间分数: " + roomScore + ", 总分: " + totalScore);
+            //System.out.println("房间分数: " + roomScore + ", 总分: " + totalScore);
         }
 
         // 更新UI信息

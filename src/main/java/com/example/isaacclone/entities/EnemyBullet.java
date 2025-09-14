@@ -14,7 +14,6 @@ public class EnemyBullet extends Bullet {
     public EnemyBullet(double x, double y, double width, double height,
                        double damage, double speed, double dirX, double dirY, Enemy shooter) {
         super(x, y, width, height, damage, speed, dirX, dirY);
-        // 可以设置不同的生命周期
         setMaxLifetime(180);
         this.shooter = shooter;
     }
@@ -89,5 +88,13 @@ public class EnemyBullet extends Bullet {
         //TODO
         gc.setFill(Color.RED);
         gc.fillOval(x, y, width, height);
+    }
+
+    public double getHomingFactor() {
+        return homingFactor;
+    }
+
+    public void setHomingFactor(double homingFactor) {
+        this.homingFactor = homingFactor;
     }
 }

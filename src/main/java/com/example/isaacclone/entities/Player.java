@@ -28,7 +28,6 @@ public class Player extends Entity {
 
     private long lastDamageTime = 0;
 
-    // 在Player类中添加
     private int redHearts = 3; // 红心容器数量
     private int redHeartPieces = 0; // 红心碎片(每2个组成1个整心)
     private int maxRedHearts;
@@ -62,6 +61,11 @@ public class Player extends Entity {
     private int currentFrameIndex;   //当前动画帧索引
     private final double FRAME_DURATION = 0.15;
 
+    // 无敌帧闪烁效果
+    private boolean isFlickering = false; // 是否处于闪烁状态
+    private double flickerTimer = 0; // 闪烁计时器
+    private boolean showSprite = true; // 是否显示玩家图像
+    private static final double FLICKER_INTERVAL = 5; // 闪烁切换间隔
 
     // 射击头部动画（后坐力）
     private boolean shootingHeadAnimating = false;
@@ -230,6 +234,24 @@ public class Player extends Entity {
                 shootingHeadAnimTimer = 0;
             }
         }
+        // 处理无敌帧期间的闪烁效果
+        long currentTime = System.currentTimeMillis();
+        if (isFlickering) {
+            // 计算剩余无敌时间
+            long invulnRemaining = INVULNERABILITY_MS - (currentTime - lastDamageTime);
+            if (invulnRemaining <= 0) {
+                // 无敌时间结束，停止闪烁
+                isFlickering = false;
+                showSprite = true; // 确保最终显示玩家
+            } else {
+                // 更新闪烁计时器，定时切换显示状态
+                flickerTimer += delta;
+                if (flickerTimer >= FLICKER_INTERVAL) {
+                    showSprite = !showSprite; // 切换显示/隐藏
+                    flickerTimer = 0; // 重置计时器
+                }
+            }
+        }
 
         // 长按时不驱动序列帧动画，仅显示闭眼单帧
     }
@@ -393,7 +415,7 @@ public class Player extends Entity {
 
     @Override
     public void render(GraphicsContext gc) {
-        if (!isAlive()) return;
+        if (!isAlive() ||(!showSprite && isFlickering)) return;
 
         Image lowerBodyFrame = null;
         Image headFrame = null;
@@ -517,7 +539,16 @@ public class Player extends Entity {
 
         long now = System.currentTimeMillis();
         if (now - lastDamageTime < INVULNERABILITY_MS) return; // 仍处于无敌时间
-        lastDamageTime = now;                                  // 重置计时
+        if(getPiggyBank){
+            double random = rand.nextDouble();
+            if(random < 0.2) addCoin(1);
+        }
+        lastDamageTime = now;// 重置计时
+
+        //无敌帧时闪烁
+        isFlickering = true;
+        flickerTimer = 0;
+        showSprite = false;
 
         // 将伤害转换为红心碎片单位（1点伤害=1个碎片）
         int damageInPieces = damage;

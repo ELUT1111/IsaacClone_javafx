@@ -1,7 +1,11 @@
 package com.example.isaacclone.entities;
 
+import com.example.isaacclone.AnimationData;
+import com.example.isaacclone.AnimationRenderer;
 import com.example.isaacclone.GameController;
 import com.example.isaacclone.ResLoader;
+import javafx.animation.Animation;
+import javafx.animation.Timeline;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
@@ -10,6 +14,7 @@ import com.example.isaacclone.rooms.Room;
 
 import java.util.List;
 import java.util.Random;
+import java.util.ArrayList;
 
 public class Enemy extends Entity {
     public double damage;
@@ -26,12 +31,23 @@ public class Enemy extends Entity {
     private long lastDamageTime = 0;
     private static final long DAMAGE_COOLDOWN = 1000; // 1秒伤害冷却
 
+    private long lastShotTime = 0; // 上次射击时间
+    private double shotInterval; // 射击间隔
+
+    private List<Image> animationFrames; // 动画帧列表
+    private AnimationData animationData; // 动画控制器
+    private double prevX, prevY; // 上一帧位置，用于判断是否移动
+    private boolean isMoving = false; // 是否正在移动
+    private GameController gameController; // 用于获取动画容器
+    private Image idleImage; // 静止时的图片
 
     // 敌人类型枚举
     public enum EnemyType {
         NORMAL(16 +GameController.currentFloor*4, 1, 1.0),
         FAST(7 + GameController.currentFloor*3, 1, 1.8),
-        STRONG(25 + GameController.currentFloor*5, 2, 0.7),
+        STRONG(20 + GameController.currentFloor*4, 2, 0.7),
+        DRAGONFLY(25 + GameController.currentFloor*5, 1, 0.5),
+        HOSTHEAD(10 + GameController.currentFloor*3, 1 , 0),
         BOSS( 60 + GameController.currentFloor*30, 2, 1.2);
 
         public final int health;
@@ -56,8 +72,22 @@ public class Enemy extends Entity {
         this.random = new Random();
         this.moveTimer = 0;
         this.moveInterval = 100; // 敌人改变移动方向的时间间隔
-
+        if(GameController.player!=null){
+            this.gameController = GameController.player.getController();
+        }
+        this.prevX = x;
+        this.prevY = y;
+        loadAnimationFramesForType();
         loadImageForType();
+
+        if (type == EnemyType.HOSTHEAD) {
+            this.shotInterval = 2000; //每2秒射一次
+        } else if (type == EnemyType.DRAGONFLY) {
+            this.shotInterval = 4000;
+        } else {
+            this.shotInterval = 0; //其他敌人不射击
+        }
+
     }
 
     private void loadImageForType(){
@@ -66,9 +96,17 @@ public class Enemy extends Entity {
             case NORMAL:
                 imageName = "monster/monster_redfly0_front.png";
                 break;
-            case FAST:imageName = "monster/zhizhu.png";
+            case FAST:
+                imageName = "monster/zhizhu.png";
                 break;
-            case STRONG:imageName = "monster/people_head_back.png";
+            case STRONG:
+                imageName = "monster/people_head_back.png";
+                break;
+            case DRAGONFLY:
+                imageName = "monster/dragonfly/0.png";
+                break;
+            case HOSTHEAD:
+                imageName = "monster/hosthead/1.png";
                 break;
             case BOSS:imageName = "monster/boss/steven_0.png";
                 break;
@@ -81,14 +119,94 @@ public class Enemy extends Entity {
 
     @Override
     public void update(double delta, InputHandler input, Room room) {
-        // 寻找玩家并移动
+        //记录上一帧位置
+        prevX = x;
+        prevY = y;
+
+
+        //执行移动逻辑
         moveTowardsPlayer(delta, room);
-
-        // 检查与玩家的碰撞
         checkPlayerCollision();
-
-        // 确保敌人在房间内
         constrainToRoom(room);
+
+        checkShoot();
+
+//        //判断是否移动
+//        //double moveThreshold = 0.5; // 避免微小位移触发动画
+//        //isMoving = Math.abs(x - prevX) > 0.05|| Math.abs(y - prevY) > 0.05;
+//
+//        //控制动画播放
+//        //controlAnimation();
+//
+//        //同步动画视图位置
+//        if (animationData != null && animationData.imageView != null) {
+//            animationData.imageView.setX(x - Room.marginX);
+//            animationData.imageView.setY(y - Room.marginY);
+//        }
+    }
+
+    //动画相关函数待完善
+    private void loadAnimationFramesForType() {
+        animationFrames = new ArrayList<>();
+        switch (type) {
+//            case NORMAL:
+//                animationFrames.add(ResLoader.getInstance().loadImage("monster/normal_walk1.png"));
+//                animationFrames.add(ResLoader.getInstance().loadImage("monster/normal_walk2.png"));
+//                animationFrames.add(ResLoader.getInstance().loadImage("monster/normal_walk3.png"));
+//                animationFrames.add(ResLoader.getInstance().loadImage("monster/normal_walk4.png"));
+//                idleImage = ResLoader.getInstance().loadImage("monster/normal_idle.png"); // 静止帧
+//                break;
+//            case FAST:
+//                animationFrames.add(ResLoader.getInstance().loadImage("monster/fast_walk1.png"));
+//                animationFrames.add(ResLoader.getInstance().loadImage("monster/fast_walk2.png"));
+//                idleImage = ResLoader.getInstance().loadImage("monster/fast_idle.png");
+//                break;
+            case DRAGONFLY:
+                animationFrames.add(ResLoader.getInstance().loadImage("monster/dragonfly/0.png"));
+                animationFrames.add(ResLoader.getInstance().loadImage("monster/dragonfly/1.png"));
+                idleImage = ResLoader.getInstance().loadImage("monster/dragonfly/0.png");
+                break;
+            default:
+                // 默认为单张图片
+                idleImage = ResLoader.getInstance().loadImage("monster/zhizhu.png");
+                break;
+        }
+    }
+
+    // 控制动画播放/暂停
+    private void controlAnimation() {
+        // 若没有动画帧，直接返回
+        if (animationFrames.isEmpty()) {return;}
+
+        // 初始化动画
+        if (animationData == null) {
+            // 使用AnimationRenderer创建动画，传入游戏主容器
+            animationData = AnimationRenderer.renderAnimation(
+                    gameController.getGamePane(),
+                    animationFrames,
+                    x, y,
+                    width, height
+            );
+            // 初始显示静止帧
+            animationData.imageView.setImage(idleImage);
+        }
+
+        // 根据移动状态控制动画
+        Timeline timeline = animationData.timeline;
+        if (isMoving) {
+            // 移动时播放动画
+            if (timeline.getStatus() != Animation.Status.RUNNING) {
+                System.out.println("移动");
+                timeline.play();
+            }
+        } else {
+            // 静止时暂停动画并显示静止帧
+            if (timeline.getStatus() == Animation.Status.RUNNING) {
+                System.out.println("静止");
+                timeline.pause();
+                animationData.imageView.setImage(idleImage);
+            }
+        }
     }
 
     public void moveTowardsPlayer(double delta, Room room) {
@@ -174,8 +292,72 @@ public class Enemy extends Entity {
         health -= damage;
         if (health <= 0) {
             setAlive(false);
-            // TODO:在这里添加敌人死亡时的逻辑
+//            // 停止并清理动画
+//            if (animationData != null) {
+//                animationData.timeline.stop();
+//                gameController.getGamePane().getChildren().remove(animationData.imageView);
+//            }
         }
+    }
+    public void checkShoot(){
+        if (type == EnemyType.HOSTHEAD || type == EnemyType.DRAGONFLY) {
+            long currentTime = System.currentTimeMillis();
+            // 检查是否达到射击间隔
+            if (currentTime - lastShotTime >= shotInterval) {
+                shootAtPlayer(); // 发射子弹
+                lastShotTime = currentTime; // 更新上次射击时间
+            }
+        }
+    }
+    private void shootAtPlayer() {
+        Player player = EntityManager.getInstance().getPlayer();
+        if (player == null || !player.isAlive()) {
+            return; // 玩家不存在或死亡时不发射
+        }
+
+        // 计算朝向玩家的方向向量
+        double dx = player.getX() - x;
+        double dy = player.getY() - y;
+        double distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance <= 0) {
+            return; // 避免除以0
+        }
+
+        // 归一化方向向量
+        double dirX = dx / distance;
+        double dirY = dy / distance;
+
+        // 创建非追踪的红色子弹
+        EnemyBullet bullet = null;
+        if(type == EnemyType.HOSTHEAD){
+            bullet = new EnemyBullet(
+                    x + width/2 - 5, // 子弹从敌人中心发出
+                    y + height/2 - 5,
+                    10, 10,
+                    damage, // 子弹伤害
+                    2.0, // 子弹速度
+                    dirX, dirY, // 朝向玩家的方向
+                    false, // 不追踪
+                    this // 发射者为当前敌人
+            );
+        }else if(type == EnemyType.DRAGONFLY){
+            bullet = new EnemyBullet(
+                    x + width/2 - 5, // 子弹从敌人中心发出
+                    y + height/2 - 5,
+                    25, 25,
+                    damage, // 子弹伤害
+                    1.5, // 子弹速度
+                    dirX, dirY, // 朝向玩家的方向
+                    true,
+                    this // 发射者为当前敌人
+            );
+            bullet.setMaxLifetime(400);
+            bullet.setHomingFactor(0.03);
+        }
+        
+        // 将子弹添加到实体管理器
+        EntityManager.getInstance().addEntity(bullet);
     }
 
     public EnemyType getType() {

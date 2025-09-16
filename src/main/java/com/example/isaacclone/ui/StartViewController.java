@@ -1,4 +1,4 @@
-package com.example.isaacclone;
+package com.example.isaacclone.ui;
 
 import com.example.isaacclone.entities.EntityManager;
 import com.example.isaacclone.entities.Player;
@@ -346,7 +346,7 @@ public class StartViewController {
 
         try {
             // 加载游戏主界面
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("menu-view.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/isaacclone/menu-view.fxml"));
             Parent root = loader.load();
 
             // 获取控制器并设置舞台引用

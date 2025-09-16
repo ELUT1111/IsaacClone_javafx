@@ -1,5 +1,7 @@
-package com.example.isaacclone;
+package com.example.isaacclone.ui;
 
+import com.example.isaacclone.GameController;
+import com.example.isaacclone.IsaacGame;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -126,7 +128,7 @@ public class SplashScreenController {
             }
 
             // 加载开始界面
-            FXMLLoader fxmlLoader = new FXMLLoader(IsaacGame.class.getResource("start-view.fxml"));
+            FXMLLoader fxmlLoader = new FXMLLoader(IsaacGame.class.getResource("/com/example/isaacclone/start-view.fxml"));
             Parent root = fxmlLoader.load();
             Scene scene = new Scene(root, GameController.sceneWidth, GameController.sceneHeight);
 

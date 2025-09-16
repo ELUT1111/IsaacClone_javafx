@@ -1,4 +1,4 @@
-package com.example.isaacclone;
+package com.example.isaacclone.animation;
 
 import javafx.animation.Timeline;
 import javafx.scene.image.ImageView;

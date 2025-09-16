@@ -1,4 +1,4 @@
-package com.example.isaacclone;
+package com.example.isaacclone.ui;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -11,7 +11,6 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import java.io.IOException;
 
 public class MenuViewController {
     @FXML
@@ -145,7 +144,7 @@ public class MenuViewController {
     private void handleStartGame() {
         try {
             // 加载游戏主界面
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("game-view.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/isaacclone/game-view.fxml"));
             Parent root = loader.load();
 
             // 切换场景
@@ -169,7 +168,7 @@ public class MenuViewController {
     // 返回初始界面
     private void returnToStartView() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("start-view.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/isaacclone/start-view.fxml"));
             Parent root = loader.load();
 
             // 获取控制器并设置舞台引用

@@ -1,7 +1,7 @@
 package com.example.isaacclone.entities;
 
-import com.example.isaacclone.AnimationData;
-import com.example.isaacclone.AnimationRenderer;
+import com.example.isaacclone.animation.AnimationData;
+import com.example.isaacclone.animation.AnimationRenderer;
 import com.example.isaacclone.GameController;
 import com.example.isaacclone.ResLoader;
 import javafx.animation.Animation;

@@ -1,8 +1,9 @@
 package com.example.isaacclone;
 
 
-import com.example.isaacclone.entities.Enemy;
 import com.example.isaacclone.rooms.*;
+import com.example.isaacclone.ui.PixelPausePane;
+import com.example.isaacclone.ui.StartViewController;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;

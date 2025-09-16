@@ -1,5 +1,6 @@
 package com.example.isaacclone;
 
+import com.example.isaacclone.ui.SplashScreenController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;

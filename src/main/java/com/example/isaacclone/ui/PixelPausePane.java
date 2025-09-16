@@ -1,13 +1,10 @@
-package com.example.isaacclone;
+package com.example.isaacclone.ui;
 
-import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
-import javafx.scene.media.MediaPlayer;
 
-/** 整图像素风暂停界面 */
 public class PixelPausePane extends StackPane {
 
     private static final String PATH = "/images/panel/";

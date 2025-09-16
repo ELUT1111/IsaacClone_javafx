@@ -59,7 +59,7 @@ public class Player extends Entity {
 
     private double animationTimer;    //帧计时器
     private int currentFrameIndex;   //当前动画帧索引
-    private final double FRAME_DURATION = 0.15;
+    private final double FRAME_DURATION = 0.35; // 进一步增加帧持续时间，让腿部动画更慢
 
     // 无敌帧闪烁效果
     private boolean isFlickering = false; // 是否处于闪烁状态
@@ -88,7 +88,7 @@ public class Player extends Entity {
         this.maxRedHearts = 3;
 
         this.damage = 3.5;
-        this.speed = 2.5;
+        this.speed = 2.1; // 调整移速到2.1
         this.fireRate = 40; // 射击间隔（帧数）
         this.fireCooldown = 0;
         this.tearRange = 300; // 眼泪射程

@@ -565,7 +565,7 @@ public class GameController {
         //System.out.println(entityManager.getPlayer() == null);
         player = new Player(300 + Room.marginX, 200 + Room.marginY);
         player.setCoins(0);
-        player.setSpeed(2.5);
+        player.setSpeed(2.1); // 与初始移速保持一致
         player.setTearSpeed(3);
         player.setGameController(this);
         entityManager.addEntity(player);

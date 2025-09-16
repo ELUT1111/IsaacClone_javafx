@@ -425,7 +425,9 @@ public class Enemy extends Entity {
     // 清理动画
     public void cleanupAnimation() {
         if (animationData != null) {
-            animationData.timeline.stop();
+            if(animationData.timeline != null){
+                animationData.timeline.stop();
+            }
             //从父容器中移除ImageView
             Platform.runLater(() -> {
                 if (animationData == null || animationData.imageView == null) {

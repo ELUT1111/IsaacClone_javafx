@@ -113,8 +113,6 @@ public class Room {
         setupDoors();
 
         setupObstacles();
-
-        //setupTools();
     }
 
     private void setupDoors() {
@@ -149,11 +147,6 @@ public class Room {
             int doorWidth = 40;
             int doorHeight = 12; // 稍厚，便于触发
             int doorInset = 6;   // 向内墙偏移，避免视觉贴边
-
-            int dx = 0;
-            int dy = 0;
-            int dw = 0;
-            int dh = 0; //图片位置和大小偏移量
 
             switch (door.getPosition()) {
                 case TOP:
@@ -317,12 +310,8 @@ public class Room {
             // 添加合法的障碍物到集合
             obstacles.add(new Obstacle(x, y, obstacleWidth, obstacleHeight, obstacleType, damage));
         }
-
     }
     public void setupTools() {
-
-
-
         if(type == RoomType.TREASURE){
             Tool.ToolType toolType = Tool.getRandomToolTypeForTreasure();
             if(EntityManager.getInstance().getPlayer().isGetArrow()){

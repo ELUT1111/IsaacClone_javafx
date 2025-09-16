@@ -37,7 +37,7 @@ public class BossEnemy extends Enemy {
     // 攻击参数
     private static final double ATTACK_COOLDOWN = 40.0; // 攻击间隔
     private static final double PREPARE_TIME = 2.0; // 攻击准备时间
-    private static final double PHASE_TRANSITION_HEALTH = 30 + GameController.currentFloor * 15; // 第二阶段切换血量
+    private static double PHASE_TRANSITION_HEALTH = 30 + GameController.currentFloor * 15; // 第二阶段切换血量
 
     public BossEnemy(double x, double y) {
         super(x, y, EnemyType.BOSS);
@@ -77,7 +77,7 @@ public class BossEnemy extends Enemy {
     }
 
     private void checkPhaseTransition() {
-        // 当血量低于50%时进入第二阶段
+        // 当血量低于阈值时进入第二阶段
         if (health <= PHASE_TRANSITION_HEALTH && phase == 1) {
             phase = 2;
             // 第二阶段提升速度和伤害

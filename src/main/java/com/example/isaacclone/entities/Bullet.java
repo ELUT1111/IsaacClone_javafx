@@ -65,19 +65,6 @@ public class Bullet extends Entity {
         this.lifetime = maxLifetime;
     }
 
-    // 重载构造函数，直接指定方向和GameController
-    public Bullet(double x, double y, double width, double height,
-                  double damage, double speed, double dirX, double dirY, GameController controller) {
-        super(x, y, width, height);
-        this.damage = damage;
-        this.speed = speed;
-        this.directionX = dirX;
-        this.directionY = dirY;
-        this.gameController = controller;
-        this.maxLifetime = 120;
-        this.lifetime = maxLifetime;
-    }
-
     //Bullet类
     public void setMaxLifetime(int maxLifetime) {
         this.maxLifetime = maxLifetime;

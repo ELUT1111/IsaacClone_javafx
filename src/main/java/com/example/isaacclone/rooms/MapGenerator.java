@@ -48,7 +48,7 @@ public class MapGenerator {
 
     // 初始化起始房间和中心房间
     private void initializeStartAndCenterRooms() {
-        // 统一房间内墙边界（需与 RoomGenerator 保持一致）
+        // 统一房间内墙边界,与 RoomGenerator 保持一致
         int canvasWidth = 800;
         int canvasHeight = 600;
         int leftWall = Room.marginX;

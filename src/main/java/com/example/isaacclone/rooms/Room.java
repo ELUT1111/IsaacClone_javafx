@@ -443,7 +443,7 @@ public class Room {
         try {
             String bgPath = "panel/BK0.png"; // 默认背景
             if (type == RoomType.BOSS) {
-                bgPath = "panel/BK1.png"; // 如果是BOSS房，可以用一个专属背景
+                bgPath = "panel/BK1.png"; // BOSS房背景
             }
             // 加载图片
             Image backgroundImage = ResLoader.getInstance().loadImage(bgPath);
@@ -552,34 +552,6 @@ public class Room {
             }else{
                 drawRotatedImage(gc,door.getCloseImage(),door.getX()+dx ,door.getY()+dy,door.getWidth()+dw,door.getHeight()+dh,angle);
             }
-
-//            // 如果门是关闭的，绘制门板
-//            if (!door.isOpen()) {
-//                gc.setFill(Color.rgb(100, 60, 30));
-//                switch (door.getPosition()) {
-//                    case TOP:
-//                    case BOTTOM:
-//                        // 与门主体水平对齐，缩短为一半宽
-//                        gc.fillRect(
-//                                door.getX() + doorWidth/4,
-//                                door.getY(),
-//                                doorWidth/2,
-//                                doorHeight
-//                        );
-//                        break;
-//                    case LEFT:
-//                    case RIGHT:
-//                        // 与门主体垂直对齐，缩短为一半高
-//                        gc.fillRect(
-//                                door.getX(),
-//                                door.getY() + doorWidth/4,
-//                                doorHeight,
-//                                doorWidth/2
-//                        );
-//                        break;
-//                }
-//                gc.setFill(Color.BROWN);
-//            }
         }
         //绘制BOSS房出口
         if(type == RoomType.BOSS){

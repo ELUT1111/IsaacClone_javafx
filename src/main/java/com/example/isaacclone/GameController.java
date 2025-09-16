@@ -82,7 +82,6 @@ public class GameController {
             "ui/doors/treasuredoor_close.png",
             "ui/doors/secretdoor_open.png",
             "ui/doors/secretdoor_close.png",
-            "monster/boss/steven_0.png",
             "icons/Isaac.png",
             "prop/coin.png",
             "prop/coin_double.png"
@@ -196,7 +195,6 @@ public class GameController {
         resLoader.preloadImage(imgStr);
     }
 
-    // 在initialize()方法中加载红心图片
     private void loadHeartImages() {
         try {
             fullHeart = resLoader.loadImage("panel/health0_back.png");
@@ -207,7 +205,6 @@ public class GameController {
         }
     }
 
-    // 在render()方法中添加红心渲染逻辑
     private void renderHearts() {
         if (player == null) return;
 
@@ -519,13 +516,6 @@ public class GameController {
         pausePane.show();   // 抢焦点
     }
 
-    // 添加继续游戏方法
-    public void resumeGame() {
-        isPaused = false;
-        gamePane.requestFocus(); // 重新获取焦点以接收输入
-        playRoomMusic(); // 继续游戏时恢复音乐
-    }
-
     // 添加退出游戏方法
     public void exitGame() {
         stopRoomMusic(); // 退出游戏时停止音乐
@@ -537,12 +527,12 @@ public class GameController {
         inputHandler.handleKeyRelease(event);
     }
 
-    //确保正确隐藏死亡图像
     private void resetGame() {
         isGameOver = false;
         isPaused = false;
+        currentFloor = 1;
         totalScore = 0;
-        
+
         // 隐藏死亡图像
         if (testamentImageView != null) {
             Platform.runLater(() -> {
@@ -566,8 +556,8 @@ public class GameController {
 
         // 生成新房间
         mapGenerator.clearMap();
-        allRooms = mapGenerator.generateMap(1); // 生成第一层地图
-        currentRoom = mapGenerator.getStartRoom(); // 设置起始房间
+        allRooms = mapGenerator.generateMap(1);
+        currentRoom = mapGenerator.getStartRoom();
         currentFloor = 1;
 
         // 创建新玩家
@@ -1139,7 +1129,9 @@ public class GameController {
     public void cleanup() {
         // 停止游戏循环
         isRunning = false;
-        
+        if(EntityManager.getInstance() != null){
+            EntityManager.getInstance().clearAll();
+        }
         // 释放音频资源
         if (roomMusicPlayer != null) {
             roomMusicPlayer.stop();

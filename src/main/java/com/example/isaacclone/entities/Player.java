@@ -194,9 +194,6 @@ public class Player extends Entity {
             shootHeadFrames.put(Direction.RIGHT, resLoader.loadImage("character/isaac1_shoot_back.png"));
             shootHeadFrames.put(Direction.UP,    resLoader.loadImage("character/isaac2_shoot_back.png"));
             shootHeadFrames.put(Direction.LEFT,  resLoader.loadImage("character/isaac3_shoot_back.png"));
-
-            // 长按仅显示单帧闭眼图，不做序列动画
-
         } catch (Exception e) {
             System.err.println("加载玩家分层动画失败: " + e.getMessage());
             e.printStackTrace();
@@ -252,13 +249,9 @@ public class Player extends Entity {
                 }
             }
         }
-
-        // 长按时不驱动序列帧动画，仅显示闭眼单帧
     }
 
-    /**
-     * 根据射击按键，决定头的朝向
-     */
+    //根据射击按键，决定头的朝向
     private void handleFacingDirection(InputHandler input) {
         // 记录是否按住任意射击键
         isHoldingShoot = input.isKeyPressed(InputHandler.Key.SHOOT_UP)
@@ -285,9 +278,7 @@ public class Player extends Entity {
         }
     }
 
-    /**
-     * 更新动画状态和帧索引
-     */
+    //更新动画状态和帧索引
     private void updateAnimationState(double delta, double prevX, double prevY) {
         boolean isMoving = (x != prevX || y != prevY);
 
@@ -307,7 +298,7 @@ public class Player extends Entity {
             if (animationTimer >= FRAME_DURATION) {
                 animationTimer -= FRAME_DURATION;
 
-                // 先把动画集取出来，存到一个变量里
+                // 把动画集取出来，存到一个变量里
                 AnimationSet currentAnim = animations.get(movingDirection);
 
                 if (currentAnim != null && currentAnim.lowerBodyFrames != null) {
@@ -428,7 +419,6 @@ public class Player extends Entity {
             System.err.println("头部动画未加载，facingDirection: " + facingDirection);
         }
 
-        // 如果正在按住射击键，切换为射击头部单帧
         if (isHoldingShoot) {
 //            Image shootHead = shootHeadFrames.get(facingDirection);
 //            if (shootHead != null) {

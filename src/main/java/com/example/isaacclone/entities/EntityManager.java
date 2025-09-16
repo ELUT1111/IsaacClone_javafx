@@ -5,6 +5,7 @@ import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 public class EntityManager {
@@ -12,11 +13,14 @@ public class EntityManager {
     private static EntityManager instance;
 
     private List<Entity> entities;
-    private List<Entity> toAdd; // 待添加的实体（避免在迭代中修改列表）
+    private List<Entity> toAdd; // 待添加的实体
+    public static int randBoss = 0; //用于boss随机循环生成
 
     public EntityManager() {
         entities = new ArrayList<>();
         toAdd = new ArrayList<>();
+        Random rand = new Random();
+        randBoss = rand.nextInt(2);
     }
 
     // 获取单例实例
@@ -40,7 +44,7 @@ public class EntityManager {
 
         // 更新所有实体
         for (Entity entity : new ArrayList<>(entities)) { // 使用副本避免ConcurrentModificationException
-                  if (entity!=null && entity.isAlive()) {//添加null判断
+            if (entity!=null && entity.isAlive()) {//添加null判断
                 entity.update(delta, input, room);
             } else if (entity!=null) {
                 entities.remove(entity);
@@ -84,12 +88,23 @@ public class EntityManager {
 
     // 清除所有实体
     public void clearAll() {
+        for(Entity ent : entities){
+            ent.setAlive(false);
+            if(ent instanceof Enemy){
+                ((Enemy) ent).cleanupAnimation();
+            }
+        }
         entities.clear();
         toAdd.clear();
     }
 
     //保留玩家的清除方法
     public void clearNonPlayerEntities() {
+        for(Entity ent : entities){
+            if(ent instanceof Enemy){
+                ((Enemy) ent).cleanupAnimation();
+            }
+        }
         // 移除其他实体
         entities.removeIf(e -> !(e instanceof Player && e.isAlive()));
         // 清除待添加的非玩家实体

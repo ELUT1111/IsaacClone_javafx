@@ -79,7 +79,7 @@ public class Obstacle extends Entity {
             for (Entity entity : entities) {
                 if (entity instanceof Bullet && entity.isAlive() && collidesWith(entity)) {
                     if (this.type == ObstacleType.STONE || this.type == ObstacleType.MUSHROOM || this.type == ObstacleType.SPINE_ROCK || this.type == ObstacleType.ROCK) {
-                        if((player!=null&& player.isAlive() && !player.isGetOuijaBoard()) || ((Bullet) entity).shooter instanceof BossEnemy){
+                        if((player!=null&& player.isAlive() && !player.isGetOuijaBoard()) || ((Bullet) entity).shooter instanceof Enemy){
                             entity.setAlive(false); // 销毁子弹
                         }
                     }

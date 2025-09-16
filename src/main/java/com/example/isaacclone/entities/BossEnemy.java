@@ -1,20 +1,10 @@
 package com.example.isaacclone.entities;
 
-import com.example.isaacclone.AnimationRenderer;
 import com.example.isaacclone.GameController;
 import com.example.isaacclone.rooms.Room;
 import com.example.isaacclone.input.InputHandler;
-import com.example.isaacclone.ResLoader;
-import javafx.animation.Timeline;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
-import javafx.util.Duration;
-
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 public class BossEnemy extends Enemy {
@@ -42,10 +32,7 @@ public class BossEnemy extends Enemy {
     private int phase; // BOSS阶段
     private double circleAttackStartX;
     private double circleAttackStartY;
-    public List<Image> images1 = new ArrayList<>();
     public boolean isAnimPlaying = false;
-    private Timeline attackAnimTimeline; // 攻击动画的Timeline
-    private ImageView attackAnimView; // 动画视图
 
     // 攻击参数
     private static final double ATTACK_COOLDOWN = 40.0; // 攻击间隔
@@ -61,12 +48,6 @@ public class BossEnemy extends Enemy {
         this.stateTimer = 0;
         this.speedMultiplier = 1.0;
         this.phase = 1;
-        images1.add(ResLoader.getInstance().loadImage("monster/boss/steven_0.png"));
-        images1.add(ResLoader.getInstance().loadImage("monster/boss/steven_1.png"));
-        images1.add(ResLoader.getInstance().loadImage("monster/boss/steven_2.png"));
-        images1.add(ResLoader.getInstance().loadImage("monster/boss/steven_3.png"));
-        images1.add(ResLoader.getInstance().loadImage("monster/boss/steven_4.png"));
-        images1.add(ResLoader.getInstance().loadImage("monster/boss/steven_5.png"));
     }
 
 
@@ -175,25 +156,6 @@ public class BossEnemy extends Enemy {
         double attackDuration = 2.0;
         if (currentAttack == AttackType.ARC_SHOT_WHILE_MOVING) {
             attackDuration = 3.0;
-//            if (stateTimer <= delta && !isAnimPlaying) {
-//                startArcAttackAnimation();
-//            }
-            //TODO
-            // 待完善:同步动画位置（随BOSS移动）
-//            if (isAnimPlaying && attackAnimView != null) {
-//                attackAnimView.setX(x); // 同步BOSS的X坐标
-//                attackAnimView.setY(y); // 同步BOSS的Y坐标
-//            }
-
-            // 攻击结束：停止动画并重置状态
-//            if (stateTimer >= attackDuration) {
-//                stopArcAttackAnimation();
-//                currentState = BossState.MOVING; // 回到移动状态
-//                stateTimer = 0;
-//                isAnimPlaying = false;
-//            }
-            // 移动中攻击时继续移动
-            //moveTowardsPlayer(delta, room);
         }else if(currentAttack == AttackType.CIRCLE_SHOT){
                 attackDuration = 20.0;
                 this.x = circleAttackStartX;
@@ -300,39 +262,6 @@ public class BossEnemy extends Enemy {
 
             EntityManager.getInstance().addEntity(bullet);
         }
-    }
-    //TODO
-    private void startArcAttackAnimation() {
-        System.out.println("尝试BOSS动画");
-        //获取动画父容器
-        Pane gamePane = EntityManager.getInstance().getPlayer().getGameController().getGamePane();
-        //调用AnimationRenderer渲染动画
-        attackAnimTimeline = AnimationRenderer.renderAnimation(
-                gamePane,
-                images1, // 你的BOSS弧形攻击动画帧列表
-                x, y, // 初始位置（BOSS当前坐标）
-                width, height, // 动画尺寸（与BOSS碰撞箱一致）
-                Duration.millis(10) // 帧间隔时间（秒）
-        );
-
-        // 保存动画视
-        attackAnimView = (ImageView) gamePane.getChildren().get(gamePane.getChildren().size() - 1);
-
-        // 标记动画正在播放
-        isAnimPlaying = true;
-    }
-    // 停止弧形攻击动画
-    private void stopArcAttackAnimation() {
-        if (attackAnimTimeline != null) {
-            attackAnimTimeline.stop(); // 停止动画时间线
-        }
-        // 从容器中移除动画视图
-        if (attackAnimView != null && attackAnimView.getParent() != null) {
-            ((Pane) attackAnimView.getParent()).getChildren().remove(attackAnimView);
-        }
-        // 重置变量
-        attackAnimTimeline = null;
-        attackAnimView = null;
     }
     @Override
     public void render(GraphicsContext gc) {

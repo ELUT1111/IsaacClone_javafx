@@ -6,8 +6,10 @@ import com.example.isaacclone.GameController;
 import com.example.isaacclone.ResLoader;
 import javafx.animation.Animation;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
+import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import com.example.isaacclone.input.InputHandler;
 import com.example.isaacclone.rooms.Room;
@@ -40,6 +42,7 @@ public class Enemy extends Entity {
     private boolean isMoving = false; // 是否正在移动
     private GameController gameController; // 用于获取动画容器
     private Image idleImage; // 静止时的图片
+    private int aniInterval; //动画帧切换间隔
 
     // 敌人类型枚举
     public enum EnemyType {
@@ -77,14 +80,21 @@ public class Enemy extends Entity {
         }
         this.prevX = x;
         this.prevY = y;
-        loadAnimationFramesForType();
+        this.aniInterval = AnimationRenderer.defaultInterval;
+        if(type == EnemyType.DRAGONFLY){
+            loadAnimationFramesForType();
+        }
         loadImageForType();
 
         if (type == EnemyType.HOSTHEAD) {
             this.shotInterval = 2000; //每2秒射一次
         } else if (type == EnemyType.DRAGONFLY) {
+            this.aniInterval = 250;
             this.shotInterval = 4000;
-        } else {
+        } else if(type == EnemyType.NORMAL){
+            this.aniInterval = 50;
+        }
+        else {
             this.shotInterval = 0; //其他敌人不射击
         }
 
@@ -94,6 +104,7 @@ public class Enemy extends Entity {
         String imageName = "";
         switch (type){
             case NORMAL:
+                //imageName = "monster/fly_hush/0.png";
                 imageName = "monster/monster_redfly0_front.png";
                 break;
             case FAST:
@@ -108,7 +119,14 @@ public class Enemy extends Entity {
             case HOSTHEAD:
                 imageName = "monster/hosthead/1.png";
                 break;
-            case BOSS:imageName = "monster/boss/steven_0.png";
+            case BOSS:
+                if((EntityManager.randBoss + GameController.currentFloor) %3 ==0){
+                imageName = "monster/boss_steven/steven_0.png";
+                } else if ((EntityManager.randBoss + GameController.currentFloor) %3 ==1) {
+                    imageName = "monster/boss_chad/chad_0.png";
+                }else{
+                    imageName = "monster/boss_ultragreed/ultragreed_0.png";
+                }
                 break;
         }
 
@@ -123,7 +141,6 @@ public class Enemy extends Entity {
         prevX = x;
         prevY = y;
 
-
         //执行移动逻辑
         moveTowardsPlayer(delta, room);
         checkPlayerCollision();
@@ -131,36 +148,28 @@ public class Enemy extends Entity {
 
         checkShoot();
 
-//        //判断是否移动
-//        //double moveThreshold = 0.5; // 避免微小位移触发动画
-//        //isMoving = Math.abs(x - prevX) > 0.05|| Math.abs(y - prevY) > 0.05;
-//
-//        //控制动画播放
-//        //controlAnimation();
-//
-//        //同步动画视图位置
-//        if (animationData != null && animationData.imageView != null) {
-//            animationData.imageView.setX(x - Room.marginX);
-//            animationData.imageView.setY(y - Room.marginY);
-//        }
+        if(type ==EnemyType.DRAGONFLY || type == EnemyType.NORMAL){
+        //判断是否移动
+        double moveThreshold = 0; // 避免微小位移触发动画
+        isMoving = Math.abs(x - prevX) > moveThreshold|| Math.abs(y - prevY) > moveThreshold;
+
+        //控制动画播放,目前仅有DRAGONFLY
+        //controlAnimation();
+        if(type == EnemyType.DRAGONFLY){
+            controlAnimation();
+        }
+        }
     }
 
     //动画相关函数待完善
     private void loadAnimationFramesForType() {
         animationFrames = new ArrayList<>();
         switch (type) {
-//            case NORMAL:
-//                animationFrames.add(ResLoader.getInstance().loadImage("monster/normal_walk1.png"));
-//                animationFrames.add(ResLoader.getInstance().loadImage("monster/normal_walk2.png"));
-//                animationFrames.add(ResLoader.getInstance().loadImage("monster/normal_walk3.png"));
-//                animationFrames.add(ResLoader.getInstance().loadImage("monster/normal_walk4.png"));
-//                idleImage = ResLoader.getInstance().loadImage("monster/normal_idle.png"); // 静止帧
-//                break;
-//            case FAST:
-//                animationFrames.add(ResLoader.getInstance().loadImage("monster/fast_walk1.png"));
-//                animationFrames.add(ResLoader.getInstance().loadImage("monster/fast_walk2.png"));
-//                idleImage = ResLoader.getInstance().loadImage("monster/fast_idle.png");
-//                break;
+            case NORMAL:
+                animationFrames.add(ResLoader.getInstance().loadImage("monster/fly_hush/0.png"));
+                animationFrames.add(ResLoader.getInstance().loadImage("monster/fly_hush/1.png"));
+                idleImage = ResLoader.getInstance().loadImage("monster/fly_hush/0.png");
+                break;
             case DRAGONFLY:
                 animationFrames.add(ResLoader.getInstance().loadImage("monster/dragonfly/0.png"));
                 animationFrames.add(ResLoader.getInstance().loadImage("monster/dragonfly/1.png"));
@@ -176,33 +185,34 @@ public class Enemy extends Entity {
     // 控制动画播放/暂停
     private void controlAnimation() {
         // 若没有动画帧，直接返回
-        if (animationFrames.isEmpty()) {return;}
+        if (animationFrames==null||animationFrames.isEmpty()) {return;}
 
         // 初始化动画
         if (animationData == null) {
+            System.out.println("正在初始化动画 "+ animationFrames.size());
             // 使用AnimationRenderer创建动画，传入游戏主容器
             animationData = AnimationRenderer.renderAnimation(
                     gameController.getGamePane(),
                     animationFrames,
-                    x, y,
+                    x , y ,
                     width, height
             );
             // 初始显示静止帧
             animationData.imageView.setImage(idleImage);
         }
+        animationData.imageView.setLayoutX(x);
+        animationData.imageView.setLayoutY(y);
 
         // 根据移动状态控制动画
         Timeline timeline = animationData.timeline;
         if (isMoving) {
             // 移动时播放动画
             if (timeline.getStatus() != Animation.Status.RUNNING) {
-                System.out.println("移动");
                 timeline.play();
             }
-        } else {
+        } else if(!isMoving){
             // 静止时暂停动画并显示静止帧
             if (timeline.getStatus() == Animation.Status.RUNNING) {
-                System.out.println("静止");
                 timeline.pause();
                 animationData.imageView.setImage(idleImage);
             }
@@ -280,7 +290,10 @@ public class Enemy extends Entity {
 
     @Override
     public void render(GraphicsContext gc) {
-        gc.drawImage(enemyImage,x,y,width,height);
+        if(type != EnemyType.DRAGONFLY ){
+            gc.drawImage(enemyImage,x,y,width,height);
+        }
+        //gc.drawImage(enemyImage,x,y,width,height);
         // 绘制生命值条
         gc.setFill(Color.RED);
         double healthBarWidth = (health / (double)type.health) * width;
@@ -292,11 +305,8 @@ public class Enemy extends Entity {
         health -= damage;
         if (health <= 0) {
             setAlive(false);
-//            // 停止并清理动画
-//            if (animationData != null) {
-//                animationData.timeline.stop();
-//                gameController.getGamePane().getChildren().remove(animationData.imageView);
-//            }
+            // 停止并清理动画
+            cleanupAnimation();
         }
     }
     public void checkShoot(){
@@ -363,4 +373,26 @@ public class Enemy extends Entity {
     public EnemyType getType() {
         return type;
     }
+    // 清理动画
+    public void cleanupAnimation() {
+        if (animationData != null) {
+            //删除动画
+            animationData.timeline.stop();
+            //从父容器中移除ImageView
+            Platform.runLater(() -> {
+                if (animationData == null || animationData.imageView == null) {
+                    return;
+                }
+                Pane parent = (Pane) animationData.imageView.getParent();
+                if (parent != null) {
+                    parent.getChildren().remove(animationData.imageView); // 原报错行
+                }
+
+                // 清空引用
+                animationData.timeline = null;
+                animationData.imageView = null;
+            });
+        }
+    }
 }
+

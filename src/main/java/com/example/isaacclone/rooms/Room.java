@@ -250,19 +250,50 @@ public class Room {
                 x = leftWall + random.nextDouble() * (width - obstacleSize);
                 y = topWall + random.nextDouble() * (height - obstacleSize);
 
-                // 检查是否与门重叠
-                int safeSize = 80;
+                // 检查是否与门重叠 - 增加安全距离并改进检测逻辑
+                int safeSize = 120; // 增加安全距离，确保玩家能顺利通过
                 for (Door door : doors) {
-                    double doorX = door.getX();
-                    double doorY = door.getY();
-                    double doorWidth = door.getWidth();
-                    double doorHeight = door.getHeight();
+                    // 根据门的位置计算实际的门区域
+                    double doorX, doorY, doorWidth, doorHeight;
+                    
+                    switch (door.getPosition()) {
+                        case TOP:
+                            doorX = (leftWall + rightWall - 40) / 2.0;
+                            doorY = topWall + 6;
+                            doorWidth = 40;
+                            doorHeight = 12;
+                            break;
+                        case BOTTOM:
+                            doorX = (leftWall + rightWall - 40) / 2.0;
+                            doorY = bottomWall - 12 - 6;
+                            doorWidth = 40;
+                            doorHeight = 12;
+                            break;
+                        case LEFT:
+                            doorX = leftWall + 6;
+                            doorY = (topWall + bottomWall - 40) / 2.0;
+                            doorWidth = 12;
+                            doorHeight = 40;
+                            break;
+                        case RIGHT:
+                            doorX = rightWall - 12 - 6;
+                            doorY = (topWall + bottomWall - 40) / 2.0;
+                            doorWidth = 12;
+                            doorHeight = 40;
+                            break;
+                        default:
+                            doorX = door.getX();
+                            doorY = door.getY();
+                            doorWidth = door.getWidth();
+                            doorHeight = door.getHeight();
+                            break;
+                    }
 
                     // 检测障碍物与门是否碰撞
-                    //确保与门预留出一至少个玩家大小的距离
+                    // 确保与门预留出足够的安全距离，让玩家能顺利通过
                     if (x < doorX + doorWidth + safeSize &&
                             x + obstacleSize + safeSize > doorX &&
-                            y < doorY + doorHeight +safeSize &&
+                            y < doorY + doorHeight + safeSize &&
                             y + obstacleSize + safeSize > doorY) {
                         isPositionValid = false;
                         break;

@@ -102,7 +102,7 @@ public class GameController {
     private static EntityManager entityManager;
     private static ResLoader resLoader;
     private InputHandler inputHandler;
-    private static Room currentRoom;
+    public static Room currentRoom;
     private boolean isRunning;
     public static Player player;
     private boolean isGameOver = false;
@@ -153,7 +153,6 @@ public class GameController {
         loadHeartImages();
 
         // 创建玩家,确保玩家在中心
-
         //定义玩家的尺寸
         final double playerWidth = 64;
         final double playerHeight = 64;

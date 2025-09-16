@@ -44,6 +44,11 @@ public class Enemy extends Entity {
     private Image idleImage; // 静止时的图片
     private int aniInterval; //动画帧切换间隔
 
+    //SPDIER_MOTHER属性
+    private static long BORN_INTERVAL = 7000 - GameController.currentFloor * 500; // 每楼层减少500ms
+    private long lastBornTime; // 上次生成敌人的时间
+    private final int minBornInterval = 2000; // 最小生成间隔
+
     // 敌人类型枚举
     public enum EnemyType {
         NORMAL(16 +GameController.currentFloor*4, 1, 1.0),
@@ -51,6 +56,7 @@ public class Enemy extends Entity {
         STRONG(20 + GameController.currentFloor*4, 2, 0.7),
         DRAGONFLY(25 + GameController.currentFloor*5, 1, 0.5),
         HOSTHEAD(10 + GameController.currentFloor*3, 1 , 0),
+        SPIDER_MOTHER(20 + GameController.currentFloor*4, 1, 0),
         BOSS( 60 + GameController.currentFloor*30, 2, 1.2);
 
         public final int health;
@@ -108,7 +114,7 @@ public class Enemy extends Entity {
                 imageName = "monster/monster_redfly0_front.png";
                 break;
             case FAST:
-                imageName = "monster/zhizhu.png";
+                imageName = "monster/spider.png";
                 break;
             case STRONG:
                 imageName = "monster/people_head_back.png";
@@ -118,6 +124,9 @@ public class Enemy extends Entity {
                 break;
             case HOSTHEAD:
                 imageName = "monster/hosthead/1.png";
+                break;
+            case SPIDER_MOTHER:
+                imageName = "monster/spider_mother/0.png";
                 break;
             case BOSS:
                 if((EntityManager.randBoss + GameController.currentFloor) %3 ==0){
@@ -148,6 +157,10 @@ public class Enemy extends Entity {
 
         checkShoot();
 
+        //处理特殊逻辑敌人
+        if(type == EnemyType.SPIDER_MOTHER){
+            born();
+        }
         if(type ==EnemyType.DRAGONFLY || type == EnemyType.NORMAL){
         //判断是否移动
         double moveThreshold = 0; // 避免微小位移触发动画
@@ -368,6 +381,29 @@ public class Enemy extends Entity {
         
         // 将子弹添加到实体管理器
         EntityManager.getInstance().addEntity(bullet);
+    }
+
+    // 在自身中心生成FAST敌人
+    private void bornFastEnemy() {
+        // 计算生成位置
+        double centerX = this.x + this.width / 2 - 24;
+        double centerY = this.y + this.height / 2 - 24;
+
+        // 创建FAST敌人并添加到实体管理器
+        Enemy fastEnemy = new Enemy(centerX, centerY, EnemyType.FAST);
+        EntityManager.getInstance().addEntity(fastEnemy);
+    }
+    public void born() {
+        // 定时生成FAST敌人
+        if(this.type == EnemyType.SPIDER_MOTHER){
+            long currentTime = System.currentTimeMillis();
+            long actualInterval = Math.max(BORN_INTERVAL, minBornInterval); // 确保间隔不小于最小值
+
+            if (currentTime - lastBornTime >= actualInterval) {
+                bornFastEnemy();
+                lastBornTime = currentTime; // 重置计时器
+            }
+        }
     }
 
     public EnemyType getType() {

@@ -396,8 +396,10 @@ public class Room {
                 int rand = random.nextInt(10);
                 if (rand < 4) {
                     enemyType = Enemy.EnemyType.NORMAL;
-                } else if (rand < 7) {
+                } else if (rand < 6) {
                     enemyType = Enemy.EnemyType.FAST;
+                } else if (rand < 7) {
+                    enemyType = Enemy.EnemyType.SPIDER_MOTHER;
                 } else if (rand < 8) {
                     enemyType = Enemy.EnemyType.DRAGONFLY;
                 }else if (rand < 9) {
@@ -632,6 +634,10 @@ public class Room {
     public RoomType getType() { return type; }
     public int getRoomNumber() { return roomNumber; }
     public int getTotalEnemies() { return totalEnemies; }
+    public void setTotalEnemies(int totalEnemies) {
+        this.totalEnemies = totalEnemies;
+    }
+
     public List<Door> getDoors() { return doors; }
 
     public void setType(RoomType type) {

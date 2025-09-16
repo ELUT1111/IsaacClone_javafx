@@ -197,7 +197,7 @@ public class MapGenerator {
             // 找到合适的位置生成首领房
             Optional<Point> farthestPoint = findFarthestRoom();
             if (farthestPoint.isPresent()) {
-                System.out.println("正在强制创建BOSS房");
+                //System.out.println("正在强制创建BOSS房");
                 Point farPoint = farthestPoint.get();
                 Room farRoom = roomGrid.get(farPoint);
 

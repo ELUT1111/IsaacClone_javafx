@@ -13,6 +13,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class AnimationRenderer {
     public static int defaultInterval = 250;
+    public static double defaultIntervalLeft = 0;
+    public static double defaultIntervalRight = 0;
     public static AnimationData renderAnimation(Pane container, List<Image> imageList,
                                                 double x, double y, double width, double height) {
         ImageView animationView = new ImageView();
@@ -23,6 +25,8 @@ public class AnimationRenderer {
         Insets padding = container.getPadding();
         double paddingLeft = padding.getLeft();
         double paddingTop = padding.getTop();
+        defaultIntervalLeft = paddingLeft;
+        defaultIntervalRight = paddingLeft;
         animationView.setLayoutX(x + paddingLeft); //消除边距误差
         animationView.setLayoutY(y + paddingTop);
 
@@ -62,6 +66,8 @@ public class AnimationRenderer {
         Insets padding = container.getPadding();
         double paddingLeft = padding.getLeft();
         double paddingTop = padding.getTop();
+        defaultIntervalLeft = paddingLeft;
+        defaultIntervalRight = paddingLeft;
         animationView.setLayoutX(x + paddingLeft); //消除边距误差
         animationView.setLayoutY(y + paddingTop);
 

@@ -15,7 +15,6 @@ public abstract class Entity {
     protected double height; // 高度
     protected double speed; // 移动速度
     protected boolean alive; // 是否存活
-    public List<Image> images = new ArrayList<>();
 
     public Entity(double x, double y, double width, double height) {
         this.x = x;

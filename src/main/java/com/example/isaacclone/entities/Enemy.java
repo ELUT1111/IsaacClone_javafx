@@ -87,10 +87,9 @@ public class Enemy extends Entity {
         this.prevX = x;
         this.prevY = y;
         this.aniInterval = AnimationRenderer.defaultInterval;
-        if(type == EnemyType.DRAGONFLY){
-            loadAnimationFramesForType();
-        }
+
         loadImageForType();
+        loadAnimationFramesForType();
 
         if (type == EnemyType.HOSTHEAD) {
             this.shotInterval = 2000; //每2秒射一次
@@ -110,20 +109,30 @@ public class Enemy extends Entity {
         String imageName = "";
         switch (type){
             case NORMAL:
-                //imageName = "monster/fly_hush/0.png";
-                imageName = "monster/monster_redfly0_front.png";
+                imageName = "monster/fly_hush/0.png";
+                //imageName = "monster/monster_redfly0_front.png";
+                this.width = 25;
+                this.height = 25;
+                aniInterval = 10000;
                 break;
             case FAST:
-                imageName = "monster/spider.png";
+                //imageName = "monster/spider.png";
+                imageName = "monster/spider/0.png";
+                this.width = 25;
+                this.height = 25;
+                aniInterval = 150;
                 break;
             case STRONG:
                 imageName = "monster/people_head_back.png";
                 break;
             case DRAGONFLY:
                 imageName = "monster/dragonfly/0.png";
+                aniInterval = 250;
                 break;
             case HOSTHEAD:
                 imageName = "monster/hosthead/1.png";
+                this.width = 48;
+                this.height = 60;
                 break;
             case SPIDER_MOTHER:
                 imageName = "monster/spider_mother/0.png";
@@ -161,16 +170,14 @@ public class Enemy extends Entity {
         if(type == EnemyType.SPIDER_MOTHER){
             born();
         }
-        if(type ==EnemyType.DRAGONFLY || type == EnemyType.NORMAL){
+        if(type ==EnemyType.DRAGONFLY || type == EnemyType.NORMAL || type ==EnemyType.FAST){
         //判断是否移动
-        double moveThreshold = 0; // 避免微小位移触发动画
+        double moveThreshold = 0; // 移动判断位移差临界点
         isMoving = Math.abs(x - prevX) > moveThreshold|| Math.abs(y - prevY) > moveThreshold;
 
-        //控制动画播放,目前仅有DRAGONFLY
-        //controlAnimation();
-        if(type == EnemyType.DRAGONFLY){
-            controlAnimation();
-        }
+        //为有动画的敌人控制动画播放
+        controlAnimation();
+        syncAnimationPosition();
         }
     }
 
@@ -178,9 +185,18 @@ public class Enemy extends Entity {
     private void loadAnimationFramesForType() {
         animationFrames = new ArrayList<>();
         switch (type) {
+            case FAST:
+                animationFrames.add(ResLoader.getInstance().loadImage("monster/spider/0.png"));
+                animationFrames.add(ResLoader.getInstance().loadImage("monster/spider/1.png"));
+                animationFrames.add(ResLoader.getInstance().loadImage("monster/spider/2.png"));
+                idleImage = ResLoader.getInstance().loadImage("monster/spider/0.png");
+                break;
             case NORMAL:
                 animationFrames.add(ResLoader.getInstance().loadImage("monster/fly_hush/0.png"));
-                animationFrames.add(ResLoader.getInstance().loadImage("monster/fly_hush/1.png"));
+                animationFrames.add(ResLoader.getInstance().loadImage("monster/fly_hush/0.png"));
+                animationFrames.add(ResLoader.getInstance().loadImage("monster/fly_hush/0.png"));
+                animationFrames.add(ResLoader.getInstance().loadImage("monster/fly_hush/2.png"));
+                animationFrames.add(ResLoader.getInstance().loadImage("monster/fly_hush/2.png"));
                 idleImage = ResLoader.getInstance().loadImage("monster/fly_hush/0.png");
                 break;
             case DRAGONFLY:
@@ -190,7 +206,7 @@ public class Enemy extends Entity {
                 break;
             default:
                 // 默认为单张图片
-                idleImage = ResLoader.getInstance().loadImage("monster/zhizhu.png");
+                idleImage = enemyImage;
                 break;
         }
     }
@@ -202,20 +218,16 @@ public class Enemy extends Entity {
 
         // 初始化动画
         if (animationData == null) {
-            System.out.println("正在初始化动画 "+ animationFrames.size());
             // 使用AnimationRenderer创建动画，传入游戏主容器
             animationData = AnimationRenderer.renderAnimation(
                     gameController.getGamePane(),
                     animationFrames,
                     x , y ,
-                    width, height
+                    width, height,aniInterval
             );
             // 初始显示静止帧
             animationData.imageView.setImage(idleImage);
         }
-        animationData.imageView.setLayoutX(x);
-        animationData.imageView.setLayoutY(y);
-
         // 根据移动状态控制动画
         Timeline timeline = animationData.timeline;
         if (isMoving) {
@@ -223,12 +235,13 @@ public class Enemy extends Entity {
             if (timeline.getStatus() != Animation.Status.RUNNING) {
                 timeline.play();
             }
-        } else if(!isMoving){
-            // 静止时暂停动画并显示静止帧
-            if (timeline.getStatus() == Animation.Status.RUNNING) {
-                timeline.pause();
-                animationData.imageView.setImage(idleImage);
-            }
+        }
+    }
+    private void syncAnimationPosition() {
+        //同步动画位置
+        if (animationData != null && animationData.imageView != null) {
+            animationData.imageView.setLayoutX(x);
+            animationData.imageView.setLayoutY(y);
         }
     }
 
@@ -303,7 +316,7 @@ public class Enemy extends Entity {
 
     @Override
     public void render(GraphicsContext gc) {
-        if(type != EnemyType.DRAGONFLY ){
+        if(animationFrames == null ||animationFrames.isEmpty()){
             gc.drawImage(enemyImage,x,y,width,height);
         }
         //gc.drawImage(enemyImage,x,y,width,height);
@@ -412,7 +425,6 @@ public class Enemy extends Entity {
     // 清理动画
     public void cleanupAnimation() {
         if (animationData != null) {
-            //删除动画
             animationData.timeline.stop();
             //从父容器中移除ImageView
             Platform.runLater(() -> {

@@ -74,6 +74,11 @@ public class Player extends Entity {
     private static final double SHOOTING_HEAD_KICKBACK_PX = 6.0;    // 位移像素
     private Direction lastShotDirection = Direction.DOWN;            // 记录上次射击方向
     private boolean isHoldingShoot = false;                          // 是否按住射击键
+    
+    // 头部朝向稳定性控制
+    private double facingDirectionTimer = 0.0;                       // 头部朝向切换计时器
+    private static final double FACING_DIRECTION_COOLDOWN = 0.3;     // 头部朝向切换冷却时间（增加到0.3秒）
+    private Direction lastMovingDirection = Direction.DOWN;          // 记录上次的移动方向
 
     public double dur = 0; //用于处理射击帧切换
     public boolean isShootingFrame = false;
@@ -231,6 +236,9 @@ public class Player extends Entity {
                 shootingHeadAnimTimer = 0;
             }
         }
+        
+        // 更新头部朝向切换计时器
+        facingDirectionTimer += delta;
         // 处理无敌帧期间的闪烁效果
         long currentTime = System.currentTimeMillis();
         if (isFlickering) {
@@ -268,13 +276,21 @@ public class Player extends Entity {
         } else if (input.isKeyPressed(InputHandler.Key.SHOOT_RIGHT)) {
             facingDirection = Direction.RIGHT;
         }
-        // 如果没有按射击键，头的方向就跟随身体的移动方向
+        // 如果没有按射击键，根据移动按键决定头部朝向（而不是跟随移动方向）
         else {
-            // 如果身体在动，头就跟身体一个方向
-            if (currentState == PlayerAnimationState.WALK) {
-                facingDirection = movingDirection;
+            // 优先检查垂直方向的移动按键
+            if (input.isKeyPressed(InputHandler.Key.UP)) {
+                facingDirection = Direction.UP;
+            } else if (input.isKeyPressed(InputHandler.Key.DOWN)) {
+                facingDirection = Direction.DOWN;
             }
-            // 如果身体不动，头保持上一个方向
+            // 然后检查水平方向的移动按键
+            else if (input.isKeyPressed(InputHandler.Key.LEFT)) {
+                facingDirection = Direction.LEFT;
+            } else if (input.isKeyPressed(InputHandler.Key.RIGHT)) {
+                facingDirection = Direction.RIGHT;
+            }
+            // 如果没有按任何移动键，保持当前朝向不变
         }
     }
 

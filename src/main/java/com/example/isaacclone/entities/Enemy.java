@@ -177,8 +177,8 @@ public class Enemy extends Entity {
 
         //为有动画的敌人控制动画播放
         controlAnimation();
-        syncAnimationPosition();
         }
+        syncAnimationPosition();
     }
 
     //动画相关函数待完善
@@ -236,12 +236,15 @@ public class Enemy extends Entity {
                 timeline.play();
             }
         }
+        syncAnimationPosition();
     }
     private void syncAnimationPosition() {
         //同步动画位置
         if (animationData != null && animationData.imageView != null) {
-            animationData.imageView.setLayoutX(x);
-            animationData.imageView.setLayoutY(y);
+            Platform.runLater(() -> {
+                animationData.imageView.setLayoutX(x);
+                animationData.imageView.setLayoutY(y);
+            });
         }
     }
 
@@ -329,6 +332,7 @@ public class Enemy extends Entity {
     // 受伤方法
     public void takeDamage(double damage) {
         health -= damage;
+        syncAnimationPosition();
         if (health <= 0) {
             setAlive(false);
             // 停止并清理动画
